@@ -74,6 +74,14 @@ describe('prossimoCarico', () => {
     expect(prossimoCarico([{ kg: 100, rip: 10, rir: 2 }], PR).kg).toBe(105)
     expect(prossimoCarico([{ kg: 140, rip: 10, rir: 2 }], PR).kg).toBe(147.5)
   })
+  it('isolamento con manubri → +1 kg; isolamento ai cavi → +2,5; composto con bilanciere invariato', () => {
+    const top = [{ kg: 12, rip: 10, rir: 2 }, { kg: 12, rip: 10, rir: 2 }]
+    expect(prossimoCarico(top, PR, { attrezzo: 'manubri', multiarticolare: false, pattern: 'isolamento' }).kg).toBe(13)
+    expect(prossimoCarico(top, PR, { attrezzo: 'cavi', multiarticolare: false, pattern: 'isolamento' }).kg).toBe(14.5)
+    expect(prossimoCarico([{ kg: 100, rip: 10, rir: 2 }], PR, { attrezzo: 'bilanciere', multiarticolare: true, pattern: 'squat' }).kg).toBe(105)
+    expect(prossimoCarico([{ kg: 100, rip: 10, rir: 2 }], PR, { attrezzo: 'macchine', multiarticolare: true, pattern: 'squat' }).kg).toBe(102.5)
+    expect(prossimoCarico([{ kg: 12, rip: 8, rir: 2 }], PR, { attrezzo: 'manubri', multiarticolare: false, pattern: 'isolamento' }).kg).toBe(12)
+  })
   it('RIR sotto target → stesso carico', () => {
     expect(prossimoCarico([{ kg: 60, rip: 10, rir: 1 }], PR).kg).toBe(60)
   })

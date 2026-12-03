@@ -65,6 +65,9 @@ const ZONE_MUSCLE: Record<string, Zona[]> = {
   abdominals: ['schiena_bassa'], traps: ['collo', 'spalla'], lats: ['spalla'], 'middle back': ['spalla'],
 }
 
+const OVERHEAD_NAME = /overhead|behind the head|skull ?crusher|french|standing (one-arm )?dumbbell triceps extension|seated triceps press|(decline|incline) (dumbbell|ez bar|barbell) triceps extension|lying (dumbbell )?triceps? (press|extension)/
+const OVERHEAD_INSTR = /overhead|above (your|the) head|over (your|the) head|behind (your|the) head/
+
 /** Ordered keyword rules (first match wins), applied case-insensitively to the name. */
 const RULES: Array<[RegExp, Pattern]> = [
   [/\b(clean|snatch|jerk)\b/, 'olimpico'],
@@ -122,6 +125,8 @@ export function classify(src: SourceExercise): Classification {
 
   const zone = new Set<Zona>(ZONE_PATTERN[pattern])
   for (const m of src.primaryMuscles) for (const z of ZONE_MUSCLE[m] ?? []) zone.add(z)
+  // Triceps extensions with the arm overhead / behind the head put the shoulder in full flexion: load 'spalla' too.
+  if (first === 'triceps' && (OVERHEAD_NAME.test(name) || OVERHEAD_INSTR.test(src.instructions.join(' ').toLowerCase()))) zone.add('spalla')
 
   return {
     gruppo,

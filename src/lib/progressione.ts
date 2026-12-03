@@ -1,4 +1,6 @@
 import type { Piano, Prescrizione } from './generatore'
+import { isComposto } from './generatore'
+import type { Esercizio } from '../types'
 
 /**
  * Posizione nel mesociclo: avanza per sedute completate (non a calendario).
@@ -27,8 +29,17 @@ export function prescrizioneSettimana(pr: Prescrizione, settimana: number): Pres
 
 const arrotonda25 = (kg: number) => Math.round(kg / 2.5) * 2.5
 
-/** Doppia progressione: prima le ripetizioni fino a ripMax a RIR target su tutte le serie, poi il carico. */
-export function prossimoCarico(storico: { kg: number; rip: number; rir: number }[], pr: Prescrizione): { kg: number; motivo: string } {
+/**
+ * Doppia progressione: prima le ripetizioni fino a ripMax a RIR target su tutte le serie, poi il carico.
+ * Incremento: multiarticolari +2,5 kg (bilanciere ≥100 kg: +5% arrotondato a 2,5);
+ * isolamenti con manubri/kettlebell +1 kg; isolamenti a cavi/macchine +2,5 kg (una piastra del pacco pesi).
+ * Senza `esercizio` si usa la regola dei multiarticolari.
+ */
+export function prossimoCarico(
+  storico: { kg: number; rip: number; rir: number }[],
+  pr: Prescrizione,
+  esercizio?: Pick<Esercizio, 'attrezzo' | 'multiarticolare' | 'pattern'>,
+): { kg: number; motivo: string } {
   const serie = storico.filter((s) => Number.isFinite(s.kg) && Number.isFinite(s.rip))
   if (serie.length === 0) {
     return { kg: 0, motivo: `Scegli un carico che ti lasci ~${pr.rir} ripetizioni in riserva` }
@@ -39,7 +50,17 @@ export function prossimoCarico(storico: { kg: number; rip: number; rir: number }
     if (kg <= 0) {
       return { kg: 0, motivo: `Hai completato ${pr.ripMax} ripetizioni su tutte le serie: passa a una variante più difficile, rallenta la discesa o aggiungi zavorra.` }
     }
-    const nuovo = kg >= 100 ? arrotonda25(kg * 1.05) : kg + 2.5
+    const isolamento = esercizio ? !isComposto(esercizio as Esercizio) : false
+    if (isolamento && (esercizio!.attrezzo === 'manubri' || esercizio!.attrezzo === 'kettlebell')) {
+      const nuovo = kg + 1
+      return { kg: nuovo, motivo: `Tutte le serie a ${pr.ripMax} ripetizioni con RIR ≥ ${pr.rir}: passa a ${nuovo} kg (il più piccolo salto disponibile) e riparti da ${pr.ripMin} ripetizioni.` }
+    }
+    if (isolamento) {
+      const nuovo = kg + 2.5
+      return { kg: nuovo, motivo: `Tutte le serie a ${pr.ripMax} ripetizioni con RIR ≥ ${pr.rir}: aumenta di una piastra (circa ${nuovo} kg) e riparti da ${pr.ripMin} ripetizioni.` }
+    }
+    const bilanciere = !esercizio || esercizio.attrezzo === 'bilanciere' || esercizio.attrezzo === 'bilanciere_ez'
+    const nuovo = kg >= 100 && bilanciere ? arrotonda25(kg * 1.05) : kg + 2.5
     return { kg: nuovo, motivo: `Tutte le serie a ${pr.ripMax} ripetizioni con RIR ≥ ${pr.rir}: aumenta il carico a ${nuovo} kg.` }
   }
   if (serie.some((s) => s.rip < pr.ripMin)) {

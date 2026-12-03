@@ -168,8 +168,18 @@ const CLASSICI = new Set([
   'Standing Dumbbell Triceps Extension', 'Standing Calf Raises', 'Seated Calf Raise', 'Calf Press On The Leg Press Machine',
   'Smith Machine Calf Raise', 'Standing Dumbbell Calf Raise',
   // core
+  'Barbell Deadlift',
   'Plank', 'Dead Bug', 'Cable Crunch', 'Pallof Press', 'Reverse Crunch', 'Side Bridge', 'Ab Roller', 'Hanging Leg Raise', 'Crunches',
 ])
+
+/** Varianti poco utili o ridondanti: scelte solo se non c'è altro. */
+const SCONSIGLIATI = new Set(['Kneeling Squat', 'Jefferson Squats', 'Squat with Plate Movers'])
+/** Stacchi da terra classici (gruppo 'lombari' nei dati) ammessi nello slot hinge dei femorali per l'obiettivo forza. */
+const STACCHI_FORZA = /^(barbell deadlift|sumo deadlift|deadlift with bands|trap bar deadlift)$/i
+const ARTI_INFERIORI = new Set<Gruppo>(['quadricipiti', 'femorali', 'glutei', 'polpacci'])
+const PATTERN_PRINCIPALI = new Set<Pattern>(['squat', 'hinge', 'spinta_orizzontale', 'spinta_verticale', 'tirata_orizzontale', 'tirata_verticale'])
+const PESI_LIBERI = new Set<Attrezzo>(['bilanciere', 'manubri', 'kettlebell', 'corpo_libero', 'bilanciere_ez'])
+const rangoAttrezzo = (a: Attrezzo) => (a === 'bilanciere' ? 0 : PESI_LIBERI.has(a) ? 1 : 2)
 
 const PUNTEGGIO_ATTREZZO: Partial<Record<Attrezzo, number>> = {
   bilanciere: 2, manubri: 2, cavi: 2, macchine: 2, corpo_libero: 2, bilanciere_ez: 1.5,
@@ -184,6 +194,12 @@ const MAGGIORI: Gruppo[] = ['petto', 'dorso', 'spalle', 'quadricipiti', 'femoral
 const MINORI: Gruppo[] = ['bicipiti', 'tricipiti', 'polpacci', 'addome']
 
 const RANGE_VOLUME: Record<Livello, [number, number]> = { principiante: [8, 10], intermedio: [10, 16], avanzato: [14, 20] }
+/** Forza: meno serie, più pesanti e con recuperi lunghi (ACSM 2009). */
+const RANGE_VOLUME_FORZA: Record<Livello, [number, number]> = { principiante: [6, 8], intermedio: [8, 12], avanzato: [10, 14] }
+
+export function rangeVolume(obiettivo: Obiettivo, esperienza: Livello): [number, number] {
+  return (obiettivo === 'forza' ? RANGE_VOLUME_FORZA : RANGE_VOLUME)[esperienza]
+}
 const VOLUME_MINORI: Record<Livello, number> = { principiante: 4, intermedio: 6, avanzato: 8 }
 
 const FB: Gruppo[] = ['quadricipiti', 'petto', 'dorso', 'femorali', 'spalle', 'glutei', 'tricipiti', 'bicipiti', 'polpacci', 'addome']
@@ -208,9 +224,9 @@ const SLOT: Partial<Record<Gruppo, Slot[]>> = {
   petto: [{ pattern: ['spinta_orizzontale'], composto: true }, { pattern: ['spinta_orizzontale'], composto: true }, { pattern: ['isolamento', 'spinta_orizzontale'], composto: false }],
   dorso: [{ pattern: ['tirata_verticale'], composto: true }, { pattern: ['tirata_orizzontale'], composto: true }, { pattern: ['tirata_verticale', 'tirata_orizzontale', 'isolamento'] }],
   spalle: [{ pattern: ['spinta_verticale'], composto: true }, { pattern: ['isolamento'], composto: false }, { pattern: ['isolamento', 'tirata_orizzontale', 'spinta_orizzontale'] }],
-  quadricipiti: [{ pattern: ['squat'], composto: true }, { pattern: ['affondo', 'squat'], composto: true }, { pattern: ['isolamento'] }],
+  quadricipiti: [{ pattern: ['squat'], composto: true }, { pattern: ['affondo'], composto: true }, { pattern: ['isolamento'] }],
   femorali: [{ pattern: ['hinge'], composto: true }, { pattern: ['isolamento'] }],
-  glutei: [{ pattern: ['hinge'] }, { pattern: ['affondo', 'isolamento', 'squat'] }],
+  glutei: [{ pattern: ['hinge'] }, { pattern: ['affondo', 'isolamento'] }],
   bicipiti: [{ pattern: ['isolamento'] }],
   tricipiti: [{ pattern: ['isolamento'] }, { pattern: ['spinta_orizzontale'], composto: true }],
   polpacci: [{ pattern: ['isolamento'] }],
@@ -241,7 +257,11 @@ function tipoEsercizio(e: Esercizio): Tipo {
 const ORDINE_TIPO: Record<Tipo, number> = { potenza: 0, composto: 1, isolamento: 2, core: 3, mobilita: 4 }
 const isometrico = (e: Esercizio) => /plank|side bridge|hold|isometric|vacuum|wipers/i.test(e.nomeEn)
 
-function prescrivi(e: Esercizio, p: Profilo, primoComposto: boolean): Omit<Prescrizione, 'esercizioId' | 'serie'> {
+/**
+ * @param primoComposto primo multiarticolare della seduta (recupero più lungo)
+ * @param principale primo esercizio a pesi liberi del suo pattern fondamentale nella seduta (in forza: 3–6 ripetizioni)
+ */
+function prescrivi(e: Esercizio, p: Profilo, primoComposto: boolean, principale: boolean): Omit<Prescrizione, 'esercizioId' | 'serie'> {
   const ob: Obiettivo = p.obiettivo
   const liv = p.esperienza
   const dim = ob === 'dimagrimento'
@@ -265,7 +285,8 @@ function prescrivi(e: Esercizio, p: Profilo, primoComposto: boolean): Omit<Presc
       note.push('Esplosivo: massima qualità e atterraggi morbidi; fermati quando la velocità cala.')
       break
     case 'composto':
-      if (ob === 'forza') r = { ripMin: 3, ripMax: liv === 'avanzato' ? 5 : 6, rir: liv === 'avanzato' ? 1 : 2, recuperoSec: primoComposto ? 240 : 180 }
+      if (ob === 'forza' && principale) r = { ripMin: 3, ripMax: liv === 'avanzato' ? 5 : 6, rir: liv === 'avanzato' ? 1 : 2, recuperoSec: primoComposto ? 240 : 180 }
+      else if (ob === 'forza') r = { ripMin: 6, ripMax: 10, rir: 2, recuperoSec: 150 }
       else r = { ripMin: 6, ripMax: 10, rir: liv === 'principiante' ? 3 : 2, recuperoSec: dim ? (primoComposto ? 120 : 90) : (primoComposto ? 180 : 120) }
       if (e.attrezzo === 'corpo_libero') note.push('A corpo libero: scegli la variante (più facile o più difficile) che ti porta vicino al cedimento tecnico nel range indicato.')
       if (e.attrezzo === 'corpo_libero' && e.pattern === 'tirata_verticale') note.push('Se non riesci ancora, usa un elastico di assistenza o esegui solo la discesa lenta (negative).')
@@ -275,6 +296,8 @@ function prescrivi(e: Esercizio, p: Profilo, primoComposto: boolean): Omit<Presc
       else r = { ripMin: 10, ripMax: 15, rir: liv === 'principiante' ? 2 : 1, recuperoSec: dim ? 60 : 75 }
       if (dim) note.push('Opzionale: in superserie con l\'esercizio successivo per risparmiare tempo.')
   }
+  // Good morning: carico sulla zona lombare in leva lunga, mai sotto le 8 ripetizioni
+  if (/good ?morning/i.test(e.nomeEn) && r.ripMin < 8) r = { ...r, ripMin: 8, ripMax: Math.max(r.ripMax, 12), recuperoSec: Math.min(r.recuperoSec, 150) }
   return { ...r, ...(note.length ? { nota: note.join(' ') } : {}) }
 }
 
@@ -332,10 +355,14 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number): Piano {
     l.push(e)
     poolGruppo.set(e.gruppo, l)
   }
+  if (p.obiettivo === 'forza') {
+    const stacchi = pool.filter((e) => e.gruppo === 'lombari' && e.pattern === 'hinge' && e.attrezzo === 'bilanciere' && STACCHI_FORZA.test(e.nomeEn))
+    if (stacchi.length) poolGruppo.set('femorali', [...(poolGruppo.get('femorali') ?? []), ...stacchi])
+  }
   const mobilita = es.filter((e) => idoneoMobilita(e, prof))
 
   // --- volume settimanale obiettivo ---
-  const [vMin, vMax] = RANGE_VOLUME[liv]
+  const [vMin, vMax] = rangeVolume(p.obiettivo, liv)
   const meta = Math.round((vMin + vMax) / 2)
   const targetMaggiori = p.obiettivo === 'dimagrimento' ? Math.max(vMin, Math.round(meta * 0.8)) : meta
   const targetMinori = p.obiettivo === 'dimagrimento' ? Math.max(4, Math.round(VOLUME_MINORI[liv] * 0.8)) : VOLUME_MINORI[liv]
@@ -354,15 +381,22 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number): Piano {
   // --- distribuzione delle serie nelle sedute ---
   const distribuisci = (): Map<Gruppo, number>[] => {
     const out = modello.map(() => new Map<Gruppo, number>())
-    let offMinore = 0
+    // prima i gruppi maggiori, distribuiti in modo uniforme; poi i minori nelle sedute più scariche
     for (const [g, t] of target) {
       const idx = modello.map((m, i) => (m.focus.includes(g) ? i : -1)).filter((i) => i >= 0)
       const n = idx.length
       const k = Math.min(n, Math.floor(t / 2))
       if (k === 0) continue
-      const off = MINORI.includes(g) ? offMinore++ : 0
-      const scelte = Array.from({ length: k }, (_, j) => idx[(Math.floor((j * n) / k) + off) % n])
-      scelte.forEach((si, j) => out[si].set(g, Math.floor(t / k) + (j < t % k ? 1 : 0)))
+      const quote = Array.from({ length: k }, (_, j) => Math.floor(t / k) + (j < t % k ? 1 : 0))
+      if (MAGGIORI.includes(g)) {
+        quote.forEach((q, j) => out[idx[Math.floor((j * n) / k)]].set(g, q))
+        continue
+      }
+      const libere = [...idx]
+      for (const q of quote) {
+        libere.sort((a, b) => durataStimata(out[a]) - durataStimata(out[b]) || a - b)
+        out[libere.shift()!].set(g, q)
+      }
     }
     return out
   }
@@ -401,6 +435,9 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number): Piano {
     // con attrezzi caricabili si preferiscono esercizi con sovraccarico; il corpo libero resta per i classici (trazioni, dip)
     sc += caricabile && e.attrezzo === 'corpo_libero' ? 0 : PUNTEGGIO_ATTREZZO[e.attrezzo] ?? 0
     if (p.obiettivo === 'forza' && e.attrezzo === 'bilanciere' && isComposto(e)) sc += 1.5
+    if (p.obiettivo === 'forza' && STACCHI_FORZA.test(e.nomeEn)) sc += 3
+    if (caricabile && e.attrezzo === 'corpo_libero' && ARTI_INFERIORI.has(e.gruppo)) sc -= 4
+    if (SCONSIGLIATI.has(e.nomeEn)) sc -= 6
     if (e.categoria === 'strength' || e.categoria === 'powerlifting') sc += 1
     if (e.pattern === 'pliometria' || e.pattern === 'olimpico') sc -= p.obiettivo === 'forza' ? 1 : 3
     if (/chains|bands|reverse band|board|pin|speed/i.test(e.nomeEn)) sc -= 2
@@ -416,9 +453,13 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number): Piano {
     }
     return best
   }
-  const scegli = (g: Gruppo, indice: number, occ: number, esclusi: Set<string>): Esercizio | undefined => {
-    const disponibili = (poolGruppo.get(g) ?? []).filter((e) => !esclusi.has(e.id))
-    if (disponibili.length === 0) return undefined
+  const chiave = (e: Esercizio) => `${e.pattern}|${e.attrezzo}`
+  const scegli = (g: Gruppo, indice: number, occ: number, esclusi: Set<string>, firme: Set<string> = new Set()): Esercizio | undefined => {
+    const tutti = (poolGruppo.get(g) ?? []).filter((e) => !esclusi.has(e.id))
+    if (tutti.length === 0) return undefined
+    // niente quasi-doppioni nella stessa seduta (es. squat con bilanciere + squat frontale): stesso pattern e stesso attrezzo
+    const diversi = tutti.filter((e) => !(isComposto(e) && firme.has(chiave(e))))
+    const disponibili = diversi.length ? diversi : tutti
     const slots = [...(SLOT[g] ?? [{ pattern: [] }])]
     if (ALTERNA.has(g) && occ % 2 === 1 && slots.length > 1) [slots[0], slots[1]] = [slots[1], slots[0]]
     const slot = slots[indice % slots.length]
@@ -427,9 +468,12 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number): Piano {
     return migliore(esatti.length ? esatti : perPattern.length ? perPattern : disponibili)
   }
 
+  const volumeSlot = new Map<Gruppo, number>()
   const sedute: SedutaTpl[] = modello.map((m, si) => {
     const voci: Voce[] = []
     const presi = new Set<string>()
+    const firme = new Set<string>()
+    const prendi = (e: Esercizio) => { presi.add(e.id); if (isComposto(e)) firme.add(chiave(e)) }
     for (const g of m.focus) {
       const serie = alloc[si].get(g) ?? 0
       if (serie <= 0) continue
@@ -438,12 +482,12 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number): Piano {
       const nEs = Math.max(1, Math.min(Math.ceil(serie / 4), Math.floor(serie / 2)))
       const v: Voce = { gruppo: g, serie, scelti: [], occorrenza: occ }
       for (let i = 0; i < nEs; i++) {
-        const e = scegli(g, i, occ, presi)
+        const e = scegli(g, i, occ, presi, firme)
         if (!e) break
         // non aggiungere pliometria/olimpici solo per spezzare il volume se gli esercizi già scelti possono assorbirlo
         if (i > 0 && tipoEsercizio(e) === 'potenza' && p.obiettivo !== 'forza' && serie <= 5 * v.scelti.length) break
         v.scelti.push(e)
-        presi.add(e.id)
+        prendi(e)
       }
       if (v.scelti.length) voci.push(v)
     }
@@ -454,18 +498,18 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number): Piano {
     for (let guard = 0; conta() < 3 && guard < 20; guard++) {
       const v = [...voci].sort((a, b) => b.serie - a.serie).find((x) => !esauriti.has(x.gruppo) && x.serie >= 2 * (x.scelti.length + 1))
       if (!v) break
-      const e = scegli(v.gruppo, v.scelti.length, v.occorrenza, presi)
+      const e = scegli(v.gruppo, v.scelti.length, v.occorrenza, presi, firme)
       if (!e) { esauriti.add(v.gruppo); continue }
       v.scelti.push(e)
-      presi.add(e.id)
+      prendi(e)
     }
     // (b) aggiunge lavoro per il core
     if (conta() < 3) {
-      const e = scegli('addome', 0, 0, presi)
+      const e = scegli('addome', 0, 0, presi, firme)
       if (e) {
         const v = voci.find((x) => x.gruppo === 'addome')
         if (v) { v.scelti.push(e); v.serie += 2 } else voci.push({ gruppo: 'addome', serie: 2, scelti: [e], occorrenza: 0 })
-        presi.add(e.id)
+        prendi(e)
       }
     }
     // (c) completa con esercizi di mobilità pertinenti
@@ -491,23 +535,29 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number): Piano {
     }
 
     // serie per esercizio (2–5)
-    const elenco: { e: Esercizio; serie: number; ordineGruppo: number }[] = []
+    const elenco: { e: Esercizio; serie: number; ordineGruppo: number; gruppo: Gruppo }[] = []
     for (const v of voci) {
       const n = v.scelti.length
       const totale = Math.min(v.serie, 5 * n)
       v.scelti.forEach((e, j) => {
         const serie = Math.min(5, Math.max(2, Math.floor(totale / n) + (j < totale % n ? 1 : 0)))
-        elenco.push({ e, serie, ordineGruppo: m.focus.indexOf(v.gruppo) })
+        elenco.push({ e, serie, ordineGruppo: m.focus.indexOf(v.gruppo), gruppo: v.gruppo })
       })
     }
-    for (const e of mob) elenco.push({ e, serie: 2, ordineGruppo: 99 })
-    elenco.sort((a, b) => ORDINE_TIPO[tipoEsercizio(a.e)] - ORDINE_TIPO[tipoEsercizio(b.e)] || a.ordineGruppo - b.ordineGruppo)
+    for (const e of mob) elenco.push({ e, serie: 2, ordineGruppo: 99, gruppo: 'mobilita' })
+    // potenza → multiarticolari → isolamenti → core → mobilità; nello stesso gruppo, pesi liberi prima delle macchine
+    elenco.sort((a, b) =>
+      ORDINE_TIPO[tipoEsercizio(a.e)] - ORDINE_TIPO[tipoEsercizio(b.e)] || a.ordineGruppo - b.ordineGruppo || rangoAttrezzo(a.e.attrezzo) - rangoAttrezzo(b.e.attrezzo))
+    for (const x of elenco) volumeSlot.set(x.gruppo, (volumeSlot.get(x.gruppo) ?? 0) + x.serie)
 
     let primoComposto = true
+    const patternPesanti = new Set<Pattern>()
     const esercizi: Prescrizione[] = elenco.map(({ e, serie }, i) => {
       const primo = primoComposto && tipoEsercizio(e) === 'composto'
       if (primo) primoComposto = false
-      const base = prescrivi(e, prof, primo)
+      const principale = tipoEsercizio(e) === 'composto' && PATTERN_PRINCIPALI.has(e.pattern) && PESI_LIBERI.has(e.attrezzo) && !patternPesanti.has(e.pattern)
+      if (principale) patternPesanti.add(e.pattern)
+      const base = prescrivi(e, prof, primo, principale)
       usatiSettimana.set(e.id, (usatiSettimana.get(e.id) ?? 0) + 1)
       const pr: Prescrizione = { esercizioId: e.id, serie, ...base }
       if (i === 0) {
@@ -527,14 +577,8 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number): Piano {
   })
 
   // --- controlli finali: volume e durata ---
-  const byId = new Map(es.map((e) => [e.id, e]))
-  const volume = new Map<Gruppo, number>()
-  for (const sd of sedute) for (const pr of sd.esercizi) {
-    const g = byId.get(pr.esercizioId)?.gruppo
-    if (g) volume.set(g, (volume.get(g) ?? 0) + pr.serie)
-  }
   for (const g of MAGGIORI) {
-    const v = volume.get(g) ?? 0
+    const v = volumeSlot.get(g) ?? 0
     if (target.has(g) && v < vMin) avviso(`Volume per ${g} sotto il minimo consigliato (${v} serie a settimana su ${vMin}): pochi esercizi disponibili con la tua attrezzatura.`)
   }
   const durate = sedute.map((sd) => Math.round(sd.esercizi.reduce((a, pr) => a + (pr.serie * (pr.recuperoSec + 40)) / 60, 0) + (sd.cardio?.minuti ?? 0)))
