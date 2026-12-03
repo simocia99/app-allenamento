@@ -82,6 +82,12 @@ describe('prossimoCarico', () => {
     expect(prossimoCarico([{ kg: 100, rip: 10, rir: 2 }], PR, { attrezzo: 'macchine', multiarticolare: true, pattern: 'squat' }).kg).toBe(102.5)
     expect(prossimoCarico([{ kg: 12, rip: 8, rir: 2 }], PR, { attrezzo: 'manubri', multiarticolare: false, pattern: 'isolamento' }).kg).toBe(12)
   })
+  it('isolamento con kettlebell → solo ripetizioni, stesso carico', () => {
+    const r = prossimoCarico([{ kg: 12, rip: 10, rir: 2 }, { kg: 12, rip: 12, rir: 3 }], PR, { attrezzo: 'kettlebell', multiarticolare: false, pattern: 'isolamento' })
+    expect(r.kg).toBe(12)
+    expect(r.motivo).toMatch(/kettlebell successivo/)
+    expect(r.motivo).toMatch(/2\+ ripetizioni/)
+  })
   it('RIR sotto target → stesso carico', () => {
     expect(prossimoCarico([{ kg: 60, rip: 10, rir: 1 }], PR).kg).toBe(60)
   })

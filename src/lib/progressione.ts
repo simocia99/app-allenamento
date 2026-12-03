@@ -32,7 +32,7 @@ const arrotonda25 = (kg: number) => Math.round(kg / 2.5) * 2.5
 /**
  * Doppia progressione: prima le ripetizioni fino a ripMax a RIR target su tutte le serie, poi il carico.
  * Incremento: multiarticolari +2,5 kg (bilanciere ≥100 kg: +5% arrotondato a 2,5);
- * isolamenti con manubri/kettlebell +1 kg; isolamenti a cavi/macchine +2,5 kg (una piastra del pacco pesi).
+ * isolamenti con manubri +1 kg; isolamenti con kettlebell solo ripetizioni (poi kettlebell successivo); isolamenti a cavi/macchine +2,5 kg (una piastra del pacco pesi).
  * Senza `esercizio` si usa la regola dei multiarticolari.
  */
 export function prossimoCarico(
@@ -51,7 +51,17 @@ export function prossimoCarico(
       return { kg: 0, motivo: `Hai completato ${pr.ripMax} ripetizioni su tutte le serie: passa a una variante più difficile, rallenta la discesa o aggiungi zavorra.` }
     }
     const isolamento = esercizio ? !isComposto(esercizio as Esercizio) : false
-    if (isolamento && (esercizio!.attrezzo === 'manubri' || esercizio!.attrezzo === 'kettlebell')) {
+    if (isolamento && esercizio!.attrezzo === 'kettlebell') {
+      // i kettlebell vanno a salti di 2–4 kg: prima si accumulano ripetizioni oltre il tetto
+      const oltre = serie.every((s) => s.rip >= pr.ripMax + 2)
+      return {
+        kg,
+        motivo: oltre
+          ? `Hai superato ${pr.ripMax} di 2+ ripetizioni su tutte le serie: passa al kettlebell successivo e riparti da ${pr.ripMin} ripetizioni.`
+          : `Mantieni ${kg} kg e continua ad aggiungere ripetizioni: passa al kettlebell successivo quando superi ${pr.ripMax} di 2+ ripetizioni su tutte le serie.`,
+      }
+    }
+    if (isolamento && esercizio!.attrezzo === 'manubri') {
       const nuovo = kg + 1
       return { kg: nuovo, motivo: `Tutte le serie a ${pr.ripMax} ripetizioni con RIR ≥ ${pr.rir}: passa a ${nuovo} kg (il più piccolo salto disponibile) e riparti da ${pr.ripMin} ripetizioni.` }
     }

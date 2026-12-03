@@ -117,7 +117,7 @@ export function isComposto(e: Esercizio): boolean {
   return e.multiarticolare && !['isolamento', 'core', 'mobilita', 'cardio'].includes(e.pattern)
 }
 
-function idoneoPrincipale(e: Esercizio, p: Profilo): boolean {
+export function idoneoPrincipale(e: Esercizio, p: Profilo): boolean {
   if (e.gruppo === 'mobilita' || e.gruppo === 'cardio') return false
   if (e.categoria === 'stretching' || e.categoria === 'cardio') return false
   if (!attrezzoConsentito(e.attrezzo, p) || !livelloOk(e, p) || zonaInfortunata(e, p) || conPartner(e)) return false
@@ -179,6 +179,8 @@ const STACCHI_FORZA = /^(barbell deadlift|sumo deadlift|deadlift with bands|trap
 const ARTI_INFERIORI = new Set<Gruppo>(['quadricipiti', 'femorali', 'glutei', 'polpacci'])
 const PATTERN_PRINCIPALI = new Set<Pattern>(['squat', 'hinge', 'spinta_orizzontale', 'spinta_verticale', 'tirata_orizzontale', 'tirata_verticale'])
 const PESI_LIBERI = new Set<Attrezzo>(['bilanciere', 'manubri', 'kettlebell', 'corpo_libero', 'bilanciere_ez'])
+/** Attrezzi con sovraccarico misurabile: solo questi possono essere l'esercizio "principale" a 3–6 ripetizioni in forza. */
+const CARICO_ESTERNO = new Set<Attrezzo>(['bilanciere', 'manubri', 'kettlebell', 'bilanciere_ez'])
 const rangoAttrezzo = (a: Attrezzo) => (a === 'bilanciere' ? 0 : PESI_LIBERI.has(a) ? 1 : 2)
 
 const PUNTEGGIO_ATTREZZO: Partial<Record<Attrezzo, number>> = {
@@ -259,7 +261,7 @@ const isometrico = (e: Esercizio) => /plank|side bridge|hold|isometric|vacuum|wi
 
 /**
  * @param primoComposto primo multiarticolare della seduta (recupero più lungo)
- * @param principale primo esercizio a pesi liberi del suo pattern fondamentale nella seduta (in forza: 3–6 ripetizioni)
+ * @param principale primo esercizio con carico esterno (non corpo libero) del suo pattern fondamentale nella seduta (in forza: 3–6 ripetizioni)
  */
 function prescrivi(e: Esercizio, p: Profilo, primoComposto: boolean, principale: boolean): Omit<Prescrizione, 'esercizioId' | 'serie'> {
   const ob: Obiettivo = p.obiettivo
@@ -555,7 +557,7 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number): Piano {
     const esercizi: Prescrizione[] = elenco.map(({ e, serie }, i) => {
       const primo = primoComposto && tipoEsercizio(e) === 'composto'
       if (primo) primoComposto = false
-      const principale = tipoEsercizio(e) === 'composto' && PATTERN_PRINCIPALI.has(e.pattern) && PESI_LIBERI.has(e.attrezzo) && !patternPesanti.has(e.pattern)
+      const principale = tipoEsercizio(e) === 'composto' && PATTERN_PRINCIPALI.has(e.pattern) && CARICO_ESTERNO.has(e.attrezzo) && !patternPesanti.has(e.pattern)
       if (principale) patternPesanti.add(e.pattern)
       const base = prescrivi(e, prof, primo, principale)
       usatiSettimana.set(e.id, (usatiSettimana.get(e.id) ?? 0) + 1)
