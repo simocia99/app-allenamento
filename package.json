@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "data": "tsx scripts/build-exercises.ts"
+    "data": "tsx scripts/build-exercises.ts",
+    "validate:it": "tsx scripts/validate-translations.ts"
   },
   "dependencies": {
     "react": "^18.3.1",

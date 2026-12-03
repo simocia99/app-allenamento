@@ -1,0 +1,1174 @@
+{
+ "Seated_Calf_Raise": {
+  "nome": "Calf raise da seduto (sollevamento sui polpacci)",
+  "istruzioni": [
+   "Siediti alla macchina e appoggia le punte dei piedi sulla parte bassa della pedana, lasciando i talloni fuori dal bordo. Scegli la posizione delle punte che preferisci (avanti, all'interno o all'esterno), come indicato all'inizio del capitolo.",
+   "Posiziona la parte inferiore delle cosce sotto il cuscino della leva, che va regolato in base all'altezza delle cosce. Poi appoggia le mani sopra il cuscino della leva per evitare che scivoli in avanti.",
+   "Solleva leggermente la leva spingendo i talloni verso l'alto e sgancia la barra di sicurezza. Questa è la posizione di partenza.",
+   "Abbassa lentamente i talloni flettendo le caviglie fino a stirare completamente i polpacci. Inspira durante questo movimento.",
+   "Solleva i talloni estendendo le caviglie il più in alto possibile, contraendo i polpacci ed espirando. Mantieni la contrazione in alto per un secondo.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Seated_Calf_Stretch": {
+  "nome": "Stretching dei polpacci da seduto",
+  "istruzioni": [
+   "Siediti con la schiena dritta su un tappetino.",
+   "Fletti un ginocchio e appoggia il piede a terra per stabilizzare il busto.",
+   "Distendi l'altra gamba e fletti la caviglia.",
+   "Usando una banda elastica, un asciugamano o la mano, se riesci a raggiungerla, tira le punte dei piedi verso di te. Mantieni per 10-20 secondi, poi cambia lato."
+  ]
+ },
+ "Seated_Close-Grip_Concentration_Barbell_Curl": {
+  "nome": "Curl di concentrazione con bilanciere da seduto, presa stretta",
+  "istruzioni": [
+   "Siediti su una panca piana con un bilanciere o un bilanciere EZ davanti a te, tra le gambe. Le gambe devono essere divaricate, con le ginocchia flesse e i piedi a terra.",
+   "Con le braccia solleva il bilanciere e appoggia la parte posteriore dei bracci sulla parte interna delle cosce (a circa 9 cm dalla parte anteriore del ginocchio). Per questo esercizio serve una presa supina più stretta della larghezza delle spalle. Suggerimento: il braccio deve essere disteso e il bilanciere sollevato da terra. Questa è la posizione di partenza.",
+   "Mantenendo i bracci fermi, esegui il curl in avanti contraendo i bicipiti ed espirando. Si devono muovere solo gli avambracci. Continua il movimento fino alla contrazione completa dei bicipiti, con il bilanciere all'altezza delle spalle. Mantieni la contrazione per un secondo, stringendo i bicipiti.",
+   "Riporta lentamente il bilanciere alla posizione di partenza inspirando. Suggerimento: evita sempre movimenti di slancio.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Seated_Dumbbell_Curl": {
+  "nome": "Curl con manubri da seduto",
+  "istruzioni": [
+   "Siediti su una panca piana con un manubrio in ogni mano, tenuti a braccia distese. I gomiti devono restare vicini al busto.",
+   "Ruota i palmi delle mani in modo che siano rivolti verso il busto. Questa è la posizione di partenza.",
+   "Mantenendo fermo il braccio, esegui il curl e inizia a ruotare i polsi quando i manubri superano le cosce, in modo che alla fine del movimento i palmi siano rivolti in avanti. Contrai i bicipiti mentre espiri e fai in modo che si muovano solo gli avambracci. Continua fino alla contrazione completa dei bicipiti, con i manubri all'altezza delle spalle. Mantieni la contrazione per un secondo, stringendo i bicipiti.",
+   "Riporta lentamente i manubri alla posizione di partenza inspirando, ruotando i polsi fino alla presa neutra.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Seated_Dumbbell_Inner_Biceps_Curl": {
+  "nome": "Curl con manubri da seduto per la parte interna dei bicipiti",
+  "istruzioni": [
+   "Siediti sul bordo di una panca piana con un manubrio in ogni mano, tenuti a braccia distese. I gomiti devono restare vicini al busto.",
+   "Ruota i palmi in modo che siano rivolti verso l'interno, in posizione neutra. Questa è la posizione di partenza.",
+   "Mantenendo fermi i bracci, esegui il curl dei manubri verso l'esterno e verso l'alto, ruotando i palmi verso l'esterno mentre sali e tenendo gli avambracci in linea con i deltoidi laterali. Suggerimenti:",
+   "Si devono muovere solo gli avambracci. Continua il movimento fino alla contrazione completa dei bicipiti, con i manubri all'altezza delle spalle. Mantieni la contrazione per un secondo, stringendo i bicipiti.",
+   "Riporta lentamente i manubri alla posizione di partenza inspirando. Ricorda di ruotare le braccia durante la discesa per tornare alla presa neutra.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Seated_Dumbbell_Palms-Down_Wrist_Curl": {
+  "nome": "Wrist curl con manubri da seduto, presa prona",
+  "istruzioni": [
+   "Inizia posizionando due manubri a terra davanti a una panca piana.",
+   "Siediti sul bordo della panca con le gambe divaricate a circa la larghezza delle spalle. Mantieni i piedi a terra.",
+   "Con le braccia afferra entrambi i manubri e portali in alto in modo che gli avambracci poggino sulle cosce, con i palmi delle mani rivolti verso il basso. I polsi devono sporgere oltre il bordo delle cosce.",
+   "Inizia flettendo i polsi verso l'alto ed espirando.",
+   "Abbassa lentamente i polsi fino alla posizione di partenza inspirando. Assicurati di inspirare durante questa fase dell'esercizio. Suggerimento: gli avambracci devono restare fermi, perché per eseguire questo esercizio serve solo il movimento del polso.",
+   "Ripeti per il numero di ripetizioni consigliato.",
+   "Al termine, appoggia semplicemente i manubri a terra."
+  ]
+ },
+ "Seated_Dumbbell_Palms-Up_Wrist_Curl": {
+  "nome": "Wrist curl con manubri da seduto, presa supina",
+  "istruzioni": [
+   "Inizia posizionando due manubri a terra davanti a una panca piana.",
+   "Siediti sul bordo della panca con le gambe divaricate a circa la larghezza delle spalle. Mantieni i piedi a terra.",
+   "Con le braccia afferra entrambi i manubri e portali in alto in modo che gli avambracci poggino sulle cosce, con i palmi delle mani rivolti verso l'alto. I polsi devono sporgere oltre il bordo delle cosce.",
+   "Inizia flettendo i polsi verso l'alto ed espirando.",
+   "Abbassa lentamente i polsi fino alla posizione di partenza inspirando. Assicurati di inspirare durante questa fase dell'esercizio. Suggerimento: gli avambracci devono restare fermi, perché per eseguire questo esercizio serve solo il movimento del polso.",
+   "Ripeti per il numero di ripetizioni consigliato.",
+   "Al termine, appoggia semplicemente i manubri a terra."
+  ]
+ },
+ "Seated_Dumbbell_Press": {
+  "nome": "Lento avanti con manubri da seduto",
+  "istruzioni": [
+   "Prendi un paio di manubri e siediti su una panca per military press o su una panca regolabile con schienale, appoggiando i manubri in verticale sulle cosce.",
+   "Porta i manubri in alto uno alla volta, aiutandoti con le cosce, fino all'altezza delle spalle ai due lati.",
+   "Ruota i polsi in modo che i palmi delle mani siano rivolti in avanti. Questa è la posizione di partenza.",
+   "Espirando, spingi i manubri verso l'alto finché si toccano in cima.",
+   "Dopo una pausa di un secondo, scendi lentamente fino alla posizione di partenza inspirando.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Seated_Flat_Bench_Leg_Pull-In": {
+  "nome": "Raccolta delle gambe da seduto su panca piana",
+  "istruzioni": [
+   "Siediti su una panca con le gambe distese davanti a te, leggermente sotto il parallelo, e le braccia che si aggrappano ai lati della panca. Il busto deve essere inclinato all'indietro di circa 45 gradi rispetto alla panca. Questa è la posizione di partenza.",
+   "Porta le ginocchia verso di te avvicinando contemporaneamente il busto alle ginocchia. Espira durante questo movimento.",
+   "Dopo una pausa di un secondo, torna alla posizione di partenza inspirando.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Seated_Floor_Hamstring_Stretch": {
+  "nome": "Stretching degli ischiocrurali da seduto a terra",
+  "istruzioni": [
+   "Siediti su un tappetino con la gamba destra distesa davanti a te e la sinistra flessa, con il piede contro l'interno della coscia destra.",
+   "Inclinati in avanti partendo dalle anche e raggiungi la caviglia finché senti allungarsi gli ischiocrurali. Mantieni per 15 secondi, poi ripeti dall'altro lato."
+  ]
+ },
+ "Seated_Front_Deltoid": {
+  "nome": "Stretching del deltoide anteriore da seduto (con partner)",
+  "istruzioni": [
+   "Siediti a terra con la schiena dritta e le gambe flesse, con il partner in piedi dietro di te. Stendi le braccia ai lati, con i palmi rivolti verso il pavimento. Cerca di portarle il più indietro possibile mentre il partner ti tiene i polsi. Questa è la posizione di partenza.",
+   "Mantenendo i gomiti distesi, cerca di portare le braccia in avanti, mentre il partner ti trattiene delicatamente impedendo qualsiasi movimento reale per 10-20 secondi.",
+   "Ora rilassa i muscoli e lascia che il partner aumenti gradualmente l'allungamento di spalle e petto. Mantieni per 10-20 secondi."
+  ]
+ },
+ "Seated_Glute": {
+  "nome": "Stretching dei glutei da seduto (con partner)",
+  "istruzioni": [
+   "In posizione seduta con le ginocchia flesse, incrocia una caviglia sopra il ginocchio opposto. Il partner si posiziona in piedi dietro di te. Inclinati in avanti mentre il partner ti sostiene le spalle con le mani. Questa è la posizione di partenza.",
+   "Cerca di spingere il busto all'indietro per 10-20 secondi, mentre il partner impedisce qualsiasi movimento reale del busto.",
+   "Ora rilassa i muscoli mentre il partner aumenta l'allungamento spingendo delicatamente il busto in avanti per 10-20 secondi."
+  ]
+ },
+ "Seated_Good_Mornings": {
+  "nome": "Good morning da seduto",
+  "istruzioni": [
+   "Posiziona un box all'interno di una power rack. I fermi devono essere regolati a un'altezza adeguata. Mettiti sotto il bilanciere e appoggialo sulla parte posteriore delle spalle, non sopra i trapezi. Stringi le scapole e ruota i gomiti in avanti, cercando di piegare il bilanciere sulle spalle.",
+   "Stacca il bilanciere dal rack mantenendo un arco ben saldo nella zona lombare. Tieni la testa rivolta in avanti. Con schiena, spalle e addome contratti, spingi indietro ginocchia e glutei e inizia la discesa. Siediti all'indietro con le anche fino a sederti sul box. Questa è la posizione di partenza.",
+   "Mantenendo il bilanciere ben saldo, inclinati in avanti dalle anche il più possibile. Se regoli i fermi all'altezza del parallelo, avrai una sicurezza in caso di cedimento e saprai quando fermarti.",
+   "Fai una pausa appena sopra i fermi e inverti il movimento fino a riportare il busto in posizione eretta."
+  ]
+ },
+ "Seated_Hamstring": {
+  "nome": "Stretching degli ischiocrurali da seduto (con partner)",
+  "istruzioni": [
+   "In posizione seduta con le gambe distese, il partner si posiziona in piedi dietro di te. Inclinati in avanti mentre il partner ti sostiene le spalle con le mani. Questa è la posizione di partenza.",
+   "Cerca di spingere il busto all'indietro per 10-20 secondi, mentre il partner impedisce qualsiasi movimento reale del busto.",
+   "Ora rilassa i muscoli mentre il partner aumenta l'allungamento spingendo delicatamente il busto in avanti per 10-20 secondi."
+  ]
+ },
+ "Seated_Hamstring_and_Calf_Stretch": {
+  "nome": "Stretching di ischiocrurali e polpacci da seduto",
+  "istruzioni": [
+   "Passa una cintura, una corda o una banda elastica attorno a un piede. Siediti con entrambe le gambe distese. Questa è la posizione di partenza.",
+   "Inclinandoti leggermente in avanti, tira la cintura per portare indietro le punte del piede. Mantieni la posizione per 10-20 secondi, poi ripeti con l'altra gamba."
+  ]
+ },
+ "Seated_Head_Harness_Neck_Resistance": {
+  "nome": "Resistenza per il collo da seduto con imbracatura per la testa",
+  "istruzioni": [
+   "Appoggia una cinghia per il collo a terra, all'estremità di una panca piana. Dopo aver scelto i pesi, siediti all'estremità della panca con i piedi più larghi della larghezza delle spalle. Le punte dei piedi devono essere rivolte verso l'esterno.",
+   "Porta lentamente il busto in avanti fino a quasi la parallela al pavimento. Con entrambe le mani, posiziona saldamente la cinghia attorno alla testa. Suggerimento: assicurati che i pesi poggino ancora a terra, per evitare tensioni al collo. Ora afferra il peso con entrambe le mani e riporta il busto verso l'alto fino a quasi la perpendicolare al pavimento. Nota: la testa e il busto devono essere leggermente inclinati in avanti per eseguire questo esercizio.",
+   "Ora appoggia entrambe le mani sopra le ginocchia. Questa è la posizione di partenza.",
+   "Abbassa lentamente il collo fino a toccare la parte superiore del petto con il mento, inspirando.",
+   "Espirando, riporta il collo alla posizione di partenza.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Seated_Leg_Curl": {
+  "nome": "Leg curl da seduto",
+  "istruzioni": [
+   "Regola la leva della macchina in base alla tua altezza e siediti con la schiena contro lo schienale.",
+   "Appoggia la parte posteriore della gamba sul rullo imbottito (pochi centimetri sotto i polpacci) e fissa il cuscino per le cosce sopra le ginocchia. Poi afferra le maniglie laterali della macchina, tieni le punte dei piedi dritte (oppure usa una delle altre due posizioni) e assicurati che le gambe siano completamente distese davanti a te. Questa è la posizione di partenza.",
+   "Espirando, tira la leva il più possibile verso la parte posteriore delle cosce, flettendo le ginocchia. Mantieni il busto fermo in ogni momento. Mantieni la contrazione per un secondo.",
+   "Torna lentamente alla posizione di partenza inspirando.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Seated_Leg_Tucks": {
+  "nome": "Raccolta delle gambe da seduto (leg tuck)",
+  "istruzioni": [
+   "Siediti su una panca con le gambe distese davanti a te, leggermente sotto il parallelo, e le braccia che si aggrappano ai lati della panca. Il busto deve essere inclinato all'indietro di circa 45 gradi rispetto alla panca. Questa è la posizione di partenza.",
+   "Porta le ginocchia verso di te avvicinando contemporaneamente il busto alle ginocchia. Espira durante questo movimento.",
+   "Dopo una pausa di un secondo, torna alla posizione di partenza inspirando.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl": {
+  "nome": "Wrist curl con manubrio a un braccio da seduto, presa prona",
+  "istruzioni": [
+   "Siediti su una panca piana con un manubrio nella mano destra.",
+   "Appoggia i piedi a terra, a una distanza leggermente superiore alla larghezza delle spalle.",
+   "Inclinati in avanti e appoggia l'avambraccio destro sulla parte alta della coscia destra, con il palmo rivolto verso il basso. Suggerimento: assicurati che il dorso del polso sporga oltre le ginocchia. Questa è la posizione di partenza.",
+   "Abbassa il manubrio il più possibile mantenendo salda la presa. Inspira durante questo movimento.",
+   "Ora esegui il curl del manubrio il più in alto possibile contraendo gli avambracci ed espirando. Mantieni la contrazione per un secondo prima di abbassare di nuovo. Suggerimento: l'unico movimento deve avvenire al polso.",
+   "Esegui il numero di ripetizioni consigliato, poi cambia braccio e ripeti il movimento."
+  ]
+ },
+ "Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl": {
+  "nome": "Wrist curl con manubrio a un braccio da seduto, presa supina",
+  "istruzioni": [
+   "Siediti su una panca piana con un manubrio nella mano destra.",
+   "Appoggia i piedi a terra, a una distanza leggermente superiore alla larghezza delle spalle.",
+   "Inclinati in avanti e appoggia l'avambraccio destro sulla parte alta della coscia destra, con il palmo rivolto verso l'alto. Suggerimento: assicurati che la parte anteriore del polso sporga oltre le ginocchia. Questa è la posizione di partenza.",
+   "Abbassa il manubrio il più possibile mantenendo salda la presa. Inspira durante questo movimento.",
+   "Ora esegui il curl del manubrio il più in alto possibile contraendo gli avambracci ed espirando. Mantieni la contrazione per un secondo prima di abbassare di nuovo. Suggerimento: l'unico movimento deve avvenire al polso.",
+   "Esegui il numero di ripetizioni consigliato, poi cambia braccio e ripeti il movimento."
+  ]
+ },
+ "Seated_One-arm_Cable_Pulley_Rows": {
+  "nome": "Rematore ai cavi a un braccio da seduto",
+  "istruzioni": [
+   "Per assumere la posizione di partenza, siediti alla macchina e appoggia i piedi sulla pedana anteriore o sulla barra trasversale, assicurandoti che le ginocchia siano leggermente flesse e non bloccate.",
+   "Inclinati in avanti mantenendo il naturale allineamento della schiena e afferra la maniglia singola con il braccio sinistro, con presa prona.",
+   "Con il braccio disteso, tira indietro fino a portare il busto a 90 gradi rispetto alle gambe. La schiena deve essere leggermente inarcata e il petto in fuori. Devi sentire un bell'allungamento del gran dorsale mentre tieni la maniglia davanti a te. Il braccio destro può restare lungo il fianco. Questa è la posizione di partenza dell'esercizio.",
+   "Mantenendo il busto fermo, tira la maniglia verso il busto tenendo il braccio vicino al corpo e ruotando il polso, in modo che quando la mano arriva all'altezza degli addominali sia in posizione neutra (palmo rivolto verso il busto). Espira durante questo movimento. A questo punto devi stringere con forza i muscoli della schiena.",
+   "Mantieni la contrazione per un secondo e torna lentamente alla posizione iniziale inspirando. Suggerimento: ricorda di ruotare il polso durante il ritorno alla posizione di partenza, in modo che il palmo sia di nuovo rivolto verso il basso.",
+   "Ripeti per il numero di ripetizioni consigliato, poi esegui lo stesso movimento con la mano destra."
+  ]
+ },
+ "Seated_Overhead_Stretch": {
+  "nome": "Stretching laterale con braccio sopra la testa da seduto",
+  "istruzioni": [
+   "Siediti con la schiena dritta su un tappetino.",
+   "Unisci le piante dei piedi, con i piedi a 15-20 cm davanti alle anche.",
+   "Appoggia una mano a terra accanto a te e l'altra dietro la testa.",
+   "Solleva il gomito verso il soffitto inclinando il busto dal lato opposto. Mantieni per 10-20 secondi, poi cambia lato."
+  ]
+ },
+ "Seated_Palm-Up_Barbell_Wrist_Curl": {
+  "nome": "Wrist curl con bilanciere da seduto, presa supina",
+  "istruzioni": [
+   "Impugna un bilanciere con entrambe le mani, con i palmi rivolti verso l'alto e le mani distanziate di circa la larghezza delle spalle.",
+   "Appoggia i piedi a terra, a una distanza leggermente superiore alla larghezza delle spalle.",
+   "Inclinati in avanti e appoggia gli avambracci sulla parte alta delle cosce, con i palmi rivolti verso l'alto. Suggerimento: assicurati che la parte anteriore dei polsi sporga oltre le ginocchia. Questa è la posizione di partenza.",
+   "Abbassa il bilanciere il più possibile inspirando e mantenendo salda la presa.",
+   "Ora esegui il curl del bilanciere il più in alto possibile, flettendo gli avambracci ed espirando. Mantieni la contrazione in alto per un secondo. Suggerimento: deve muoversi solo il polso."
+  ]
+ },
+ "Seated_Palms-Down_Barbell_Wrist_Curl": {
+  "nome": "Wrist curl con bilanciere da seduto, presa prona",
+  "istruzioni": [
+   "Impugna un bilanciere con entrambe le mani, con i palmi rivolti verso il basso e le mani distanziate di circa la larghezza delle spalle.",
+   "Appoggia i piedi a terra, a una distanza leggermente superiore alla larghezza delle spalle.",
+   "Inclinati in avanti e appoggia gli avambracci sulla parte alta delle cosce, con i palmi rivolti verso il basso. Suggerimento: assicurati che il dorso dei polsi sporga oltre le ginocchia. Questa è la posizione di partenza.",
+   "Abbassa il bilanciere il più possibile inspirando e mantenendo salda la presa.",
+   "Ora esegui il curl del bilanciere il più in alto possibile, flettendo gli avambracci ed espirando. Mantieni la contrazione in alto per un secondo. Suggerimento: deve muoversi solo il polso."
+  ]
+ },
+ "Seated_Side_Lateral_Raise": {
+  "nome": "Alzate laterali con manubri da seduto",
+  "istruzioni": [
+   "Prendi un paio di manubri e siediti all'estremità di una panca piana con i piedi ben saldi a terra. Impugna i manubri con i palmi rivolti verso l'interno e le braccia distese lungo i fianchi. Questa è la posizione di partenza.",
+   "Mantenendo fermo il busto (senza slanci), solleva i manubri lateralmente con una leggera flessione dei gomiti e le mani leggermente inclinate in avanti, come se versassi acqua da un bicchiere. Continua a salire finché le braccia sono parallele al pavimento. Espira durante questo movimento e fai una pausa di un secondo in alto.",
+   "Riporta lentamente i manubri alla posizione di partenza inspirando.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Seated_Triceps_Press": {
+  "nome": "French press con manubrio da seduto",
+  "istruzioni": [
+   "Siediti su una panca con schienale, afferra un manubrio con entrambe le mani e tienilo sopra la testa a braccia distese. Suggerimento: è meglio farselo passare da qualcuno, soprattutto se è molto pesante. Il peso deve poggiare sui palmi delle mani, con i pollici attorno all'impugnatura. I palmi devono essere rivolti verso l'interno. Questa è la posizione di partenza.",
+   "Mantenendo i bracci vicini alla testa (gomiti stretti) e perpendicolari al pavimento, abbassa il peso con un movimento semicircolare dietro la testa fino a toccare i bicipiti con gli avambracci. Suggerimento: i bracci devono restare fermi e devono muoversi solo gli avambracci. Inspira durante questa fase.",
+   "Torna alla posizione di partenza sollevando il manubrio con i tricipiti. Espira durante questa fase.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl": {
+  "nome": "Wrist curl al cavo basso a due braccia da seduto, presa supina",
+  "istruzioni": [
+   "Posiziona una panca davanti a una macchina a cavo basso con un bilanciere o un attacco EZ.",
+   "Allontana la panca quanto basta perché, quando porti la maniglia sopra le cosce, si crei tensione sul cavo grazie al sollevamento del carico.",
+   "Ora impugna la maniglia con entrambe le mani, palmi rivolti verso l'alto, con una presa larga quanto le spalle.",
+   "Fai un passo indietro e siediti sulla panca con i piedi a circa la larghezza delle spalle, ben saldi a terra.",
+   "Inclinati in avanti e appoggia gli avambracci sulle cosce, con il dorso dei polsi oltre le ginocchia. Questa è la posizione di partenza.",
+   "Abbassa il bilanciere il più possibile, inspirando e mantenendo salda la presa.",
+   "Ora esegui il curl del bilanciere il più in alto possibile contraendo gli avambracci. Suggerimento: deve muoversi solo il polso, non gli avambracci.",
+   "Dopo una contrazione di un secondo in alto, torna alla posizione di partenza inspirando.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "See-Saw_Press_Alternating_Side_Press": {
+  "nome": "See-saw press (lento alternato laterale con manubri)",
+  "istruzioni": [
+   "Afferra un manubrio per mano e mettiti in piedi con la schiena dritta.",
+   "Porta i manubri (clean) all'altezza di petto e spalle, poi ruota i polsi in modo che i palmi siano rivolti verso di te, come se ti preparassi a eseguire un Arnold press. Questa è la posizione di partenza.",
+   "Ora inizia a estendere il braccio sinistro sopra la testa ruotando il polso, in modo che il palmo sia rivolto in avanti mentre sali. Anche i gomiti devono aprirsi mentre sollevi il peso. Contemporaneamente, ti inclinerai dalle anche verso il lato opposto. Suggerimento: se esegui correttamente l'esercizio, dovrebbe sembrare che tu stia cercando di raggiungere qualcosa sopra la testa, sul lato destro del corpo, ma con il braccio sinistro. Espira durante questo movimento.",
+   "Una volta raggiunta la posizione in alto, inspira. Poi, con il peso completamente esteso sopra la testa e il busto inclinato verso destra, inizia il movimento verso il lato sinistro.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Shotgun_Row": {
+  "nome": "Shotgun row (rematore al cavo basso a un braccio)",
+  "istruzioni": [
+   "Collega una maniglia singola a un cavo basso.",
+   "Dopo aver selezionato il carico corretto, mettiti in piedi a un paio di passi di distanza con una posizione a gambe ampiamente divaricate. Il braccio deve essere esteso e la spalla in avanti. Questa è la posizione di partenza.",
+   "Esegui il movimento retraendo la spalla e flettendo il gomito. Durante la trazione, supina il polso, ruotando il palmo verso l'alto mentre tiri.",
+   "Dopo una breve pausa, torna alla posizione di partenza."
+  ]
+ },
+ "Shoulder_Circles": {
+  "nome": "Cerchi con le spalle",
+  "istruzioni": [
+   "Con le spalle rilassate e le braccia abbandonate lungo i fianchi (o in grembo, se sei seduto), ruota delicatamente le spalle in avanti, in alto, indietro e in basso.",
+   "Inverti la direzione. Puoi eseguire l'esercizio alternando le spalle oppure muovendole entrambe contemporaneamente."
+  ]
+ },
+ "Shoulder_Press_-_With_Bands": {
+  "nome": "Lento avanti con bande elastiche",
+  "istruzioni": [
+   "Per iniziare, mettiti in piedi su una banda elastica in modo che la tensione inizi a braccia distese. Afferra le maniglie e sollevale in modo che le mani siano all'altezza delle spalle ai due lati.",
+   "Ruota i polsi in modo che i palmi delle mani siano rivolti in avanti. I gomiti devono essere flessi, con bracci e avambracci in linea con il busto. Questa è la posizione di partenza.",
+   "Espirando, solleva le maniglie finché le braccia sono completamente estese sopra la testa."
+  ]
+ },
+ "Shoulder_Raise": {
+  "nome": "Elevazione delle spalle",
+  "istruzioni": [
+   "Rilassa le braccia lungo i fianchi e solleva le spalle verso le orecchie, poi riportale in basso."
+  ]
+ },
+ "Shoulder_Stretch": {
+  "nome": "Stretching delle spalle",
+  "istruzioni": [
+   "Porta il braccio sinistro davanti al corpo, attraverso il petto, e mantienilo teso."
+  ]
+ },
+ "Side-Lying_Floor_Stretch": {
+  "nome": "Stretching laterale da sdraiato su un fianco",
+  "istruzioni": [
+   "Sdraiati sul fianco sinistro, flettendo il ginocchio sinistro davanti a te per stabilizzare il busto (usa anche gli addominali per mantenerti in posizione).",
+   "Distendi la gamba destra e appoggia il piede destro a terra dietro il sinistro. Distendi il braccio destro sopra la testa e tira delicatamente il polso destro per allungare tutto il lato destro del corpo. Cambia lato."
+  ]
+ },
+ "Side_Bridge": {
+  "nome": "Ponte laterale (side plank)",
+  "istruzioni": []
+ },
+ "Side_Hop-Sprint": {
+  "nome": "Salto laterale e sprint",
+  "istruzioni": [
+   "Mettiti di lato rispetto a un cono o a una barriera.",
+   "Inizia l'esercizio saltando lateralmente oltre l'ostacolo, rimbalzando all'atterraggio per saltare di nuovo nel punto di partenza.",
+   "Esegui i salti per il numero prestabilito di ripetizioni il più rapidamente possibile e concludi l'esercizio con uno sprint su breve distanza subito dopo l'ultimo salto."
+  ]
+ },
+ "Side_Jackknife": {
+  "nome": "Jackknife laterale",
+  "istruzioni": []
+ },
+ "Side_Lateral_Raise": {
+  "nome": "Alzate laterali con manubri",
+  "istruzioni": [
+   "Prendi un paio di manubri e mettiti in piedi con il busto dritto e i manubri lungo i fianchi, a braccia distese, con i palmi delle mani rivolti verso di te. Questa è la posizione di partenza.",
+   "Mantenendo fermo il busto (senza slanci), solleva i manubri lateralmente con una leggera flessione dei gomiti e le mani leggermente inclinate in avanti, come se versassi acqua da un bicchiere. Continua a salire finché le braccia sono parallele al pavimento. Espira durante questo movimento e fai una pausa di un secondo in alto.",
+   "Riporta lentamente i manubri alla posizione di partenza inspirando.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Side_Laterals_to_Front_Raise": {
+  "nome": "Alzate laterali seguite da alzate frontali",
+  "istruzioni": [
+   "In piedi, tieni una coppia di manubri lungo i fianchi. Questa è la posizione di partenza.",
+   "Mantenendo i gomiti leggermente flessi, solleva i pesi direttamente davanti a te fino all'altezza delle spalle, evitando slanci o compensazioni.",
+   "In cima all'esercizio, porta i pesi davanti a te, tenendo le braccia distese.",
+   "Abbassa i pesi con un movimento controllato.",
+   "Alla ripetizione successiva, solleva i pesi davanti a te fino all'altezza delle spalle prima di portarli lateralmente ai fianchi.",
+   "Abbassa i pesi fino alla posizione di partenza."
+  ]
+ },
+ "Side_Leg_Raises": {
+  "nome": "Sollevamenti laterali della gamba",
+  "istruzioni": [
+   "Mettiti in piedi accanto a una sedia, a cui puoi tenerti come appoggio. Stai in equilibrio su una gamba. Questa è la posizione di partenza.",
+   "Mantenendo la gamba tesa, sollevala il più possibile di lato e riportala giù con uno slancio, lasciandola incrociare la gamba opposta.",
+   "Ripeti questo movimento oscillante 5-10 volte, aumentando gradualmente l'ampiezza del movimento."
+  ]
+ },
+ "Side_Lying_Groin_Stretch": {
+  "nome": "Stretching dell'inguine da sdraiato su un fianco",
+  "istruzioni": [
+   "Inizia sdraiandoti sul fianco destro e fletti il ginocchio destro davanti a te per stabilizzare il busto.",
+   "Appoggia la testa sulla mano o sulla spalla destra. Solleva la gamba sinistra e tienila dietro il ginocchio (più facile) o dal piede (più difficile).",
+   "Tira il ginocchio sinistro verso la spalla sinistra e contemporaneamente premi il piede o il ginocchio verso il pavimento. Per intensificare l'allungamento, distendi la gamba sinistra. Cambia lato."
+  ]
+ },
+ "Side_Neck_Stretch": {
+  "nome": "Stretching laterale del collo",
+  "istruzioni": [
+   "Parti con le spalle rilassate e inclina delicatamente la testa verso la spalla.",
+   "Aiuta l'allungamento tirando delicatamente il lato della testa."
+  ]
+ },
+ "Side_Standing_Long_Jump": {
+  "nome": "Salto in lungo laterale da fermo",
+  "istruzioni": [
+   "Parti in piedi con i piedi alla larghezza delle anche, in posizione atletica. Testa e petto devono essere alti, ginocchia e anche leggermente flesse. Questa è la posizione di partenza.",
+   "Inclinandoti verso destra, estendi anche, ginocchia e caviglie per saltare. Usa le braccia per guidare il movimento, saltando il più lontano possibile verso destra.",
+   "Atterra rivolto nella stessa direzione con i piedi alla larghezza delle anche, assorbendo l'impatto con la parte inferiore del corpo."
+  ]
+ },
+ "Side_To_Side_Chins": {
+  "nome": "Trazioni alla sbarra da lato a lato",
+  "istruzioni": [
+   "Afferra la sbarra per le trazioni con i palmi rivolti in avanti e una presa larga.",
+   "Con entrambe le braccia distese davanti a te che reggono la sbarra a presa larga, porta il busto indietro di circa 30 gradi, creando un arco nella zona lombare e portando il petto in fuori. Questa è la posizione di partenza.",
+   "Tira il busto verso l'alto inclinandoti verso sinistra, finché la sbarra tocca quasi la parte alta del petto, portando spalle e bracci in basso e indietro. Espira durante questa parte del movimento. Suggerimento: concentrati sulla contrazione dei muscoli dorsali una volta raggiunta la posizione di massima contrazione. La parte alta del busto deve restare ferma mentre si sposta nello spazio (senza slanci) e devono muoversi solo le braccia. Gli avambracci non devono fare altro lavoro che reggere la sbarra.",
+   "Dopo un secondo di contrazione, inspira tornando alla posizione di partenza.",
+   "Ora tira il busto verso l'alto inclinandoti verso destra, finché la sbarra tocca quasi la parte alta del petto, portando spalle e bracci in basso e indietro. Espira durante questa parte del movimento. Suggerimento: concentrati sulla contrazione dei muscoli dorsali una volta raggiunta la posizione di massima contrazione. La parte alta del busto deve restare ferma mentre si sposta nello spazio e devono muoversi solo le braccia. Gli avambracci non devono fare altro lavoro che reggere la sbarra.",
+   "Dopo un secondo di contrazione, inspira tornando alla posizione di partenza.",
+   "Ripeti i passaggi 3-6 fino a completare il numero prestabilito di ripetizioni per ogni lato."
+  ]
+ },
+ "Side_Wrist_Pull": {
+  "nome": "Stretching con trazione laterale del polso",
+  "istruzioni": [
+   "Questo stretching funziona meglio in piedi. Incrocia il braccio sinistro oltre la linea mediana del corpo e tieni il polso sinistro con la mano destra, all'altezza delle anche. Inizia lo stretching con il braccio sinistro flesso.",
+   "Distendi lentamente il braccio, tira e sollevalo fino all'altezza delle spalle, come mostrato nell'immagine. Senti l'allungamento partire dalla schiena, non dalle spalle, e non tirare troppo forte l'articolazione della spalla. Cambia lato."
+  ]
+ },
+ "Side_to_Side_Box_Shuffle": {
+  "nome": "Shuffle laterale sul box",
+  "istruzioni": [
+   "Mettiti di lato rispetto al box, con il piede sinistro appoggiato al centro.",
+   "Per iniziare, salta e passa sopra dall'altra parte del box, atterrando con il piede destro sopra il box e il piede sinistro a terra. Oscilla le braccia per aiutarti nel movimento.",
+   "Continua a fare shuffle avanti e indietro sopra il box."
+  ]
+ },
+ "Single-Arm_Cable_Crossover": {
+  "nome": "Croci ai cavi a un braccio",
+  "istruzioni": [
+   "Inizia portando le pulegge in posizione alta, seleziona il carico da usare e prendi una maniglia in ciascuna mano.",
+   "Fai un passo avanti davanti a entrambe le pulegge con le braccia distese davanti a te, unendo le mani. Testa e petto devono restare alti mentre ti inclini in avanti, con i piedi sfalsati. Questa è la posizione di partenza.",
+   "Mantenendo fermo il braccio sinistro, lascia che il braccio destro si apra di lato, mantenendo una leggera flessione del gomito. Il braccio destro deve essere perpendicolare al corpo, all'incirca all'altezza delle spalle.",
+   "Riporta il braccio alla posizione di partenza tirando la mano verso la linea mediana del corpo.",
+   "Mantieni la posizione di partenza per un secondo e ripeti il movimento dal lato opposto. Continua ad alternare i lati per il numero di ripetizioni prestabilito."
+  ]
+ },
+ "Single-Arm_Linear_Jammer": {
+  "nome": "Linear jammer a un braccio",
+  "istruzioni": [
+   "Posiziona un bilanciere in un landmine oppure fissalo saldamente in un angolo. Carica il bilanciere con un peso adeguato.",
+   "Solleva il bilanciere da terra portandolo alle spalle con una o entrambe le mani. Assumi una posizione a gambe larghe. Questa è la posizione di partenza.",
+   "Esegui il movimento estendendo il gomito e spingendo il peso verso l'alto. Muoviti in modo esplosivo, estendendo completamente anche e ginocchia per produrre la massima forza.",
+   "Torna alla posizione di partenza."
+  ]
+ },
+ "Single-Arm_Push-Up": {
+  "nome": "Piegamenti sulle braccia (push-up) a un braccio",
+  "istruzioni": [
+   "Inizia sdraiandoti prono a terra. Portati in una posizione in cui il peso del corpo è sostenuto dalle punte dei piedi e da un solo braccio. Il braccio che lavora deve essere posizionato direttamente sotto la spalla, completamente esteso. Le gambe devono essere distese e, per questo movimento, potresti aver bisogno di una base più ampia, con i piedi più distanziati rispetto a un normale push-up.",
+   "Mantieni una buona postura e porta la mano libera dietro la schiena. Questa è la posizione di partenza.",
+   "Abbassati lasciando flettere il gomito fino a toccare il pavimento.",
+   "Scendi lentamente e inverti la direzione estendendo il braccio per tornare alla posizione di partenza."
+  ]
+ },
+ "Single-Cone_Sprint_Drill": {
+  "nome": "Esercizio di sprint attorno a un cono",
+  "istruzioni": [
+   "Questo esercizio allena la rapidità dei piedi. Ti serve un solo cono. Parti in piedi accanto al cono, con un braccio indietro e uno avanti.",
+   "Muovi i piedi con passi cortissimi il più velocemente possibile, aiutandoti con le braccia. Gira attorno al cono tenendo le ginocchia alte, con un'azione dei piedi molto vigorosa.",
+   "Riposa dopo tre giri attorno al cono."
+  ]
+ },
+ "Single-Leg_High_Box_Squat": {
+  "nome": "Squat a una gamba su box alto",
+  "istruzioni": [
+   "Posiziona un box in un rack. Fissa una banda elastica o una corda in alto, sopra il box.",
+   "In piedi davanti al box, sali sul box fino a raggiungere la posizione eretta completa, lasciando l'altra gamba senza appoggio. Tieniti alla banda per l'equilibrio.",
+   "Continua a salire e scendere con la stessa gamba prima di passare alla gamba opposta."
+  ]
+ },
+ "Single-Leg_Hop_Progression": {
+  "nome": "Progressione di salti su una gamba",
+  "istruzioni": [
+   "Disponi una fila di coni davanti a te. Assumi una posizione eretta rilassata, in equilibrio su una gamba. Solleva il ginocchio dell'altra gamba. Questa è la posizione di partenza.",
+   "Salta in avanti, staccandoti e atterrando con la stessa gamba oltre il cono.",
+   "Usa un salto con contromovimento per saltare da un cono all'altro.",
+   "Alla fine, girati e torna indietro sull'altra gamba."
+  ]
+ },
+ "Single-Leg_Lateral_Hop": {
+  "nome": "Salto laterale su una gamba",
+  "istruzioni": [
+   "Mettiti di lato rispetto a un cono o a una barriera. Per assumere la posizione di partenza, stai su una gamba con il ginocchio leggermente flesso.",
+   "Per iniziare, esegui un salto con contromovimento per saltare lateralmente oltre il cono.",
+   "Atterra sulla gamba che ha saltato e rimbalza subito saltando indietro nel punto di partenza.",
+   "Continua a saltare avanti e indietro."
+  ]
+ },
+ "Single-Leg_Leg_Extension": {
+  "nome": "Leg extension a una gamba",
+  "istruzioni": [
+   "Siediti alla macchina e regolala in modo da essere posizionato correttamente. Il cuscino deve poggiare sulla parte inferiore della tibia, senza toccare la caviglia. Regola il sedile in modo che il punto di rotazione sia in linea con il ginocchio. Seleziona un carico adatto alle tue capacità.",
+   "Mantenendo una buona postura, estendi completamente una gamba, facendo una pausa in cima al movimento.",
+   "Torna alla posizione di partenza senza far appoggiare il carico, mantenendo la tensione sul muscolo.",
+   "Ripeti per il numero di ripetizioni desiderato."
+  ]
+ },
+ "Single-Leg_Stride_Jump": {
+  "nome": "Salto in falcata su una gamba",
+  "istruzioni": [
+   "Mettiti di lato rispetto a un box, con il piede interno sopra il box, vicino al bordo.",
+   "Inizia portando le braccia verso l'alto mentre spingi con la gamba sul box, saltando verso l'alto il più possibile. Cerca di spingere in alto il ginocchio opposto.",
+   "Atterra nella stessa posizione di partenza, usando la gamba interna per attutire l'impatto."
+  ]
+ },
+ "Single_Dumbbell_Raise": {
+  "nome": "Alzata con un solo manubrio",
+  "istruzioni": [
+   "A gambe divaricate, tieni un manubrio con entrambe le mani, afferrandolo per la testa anziché per l'impugnatura. Le braccia devono essere distese e abbandonate all'altezza della vita. Questa è la posizione di partenza.",
+   "Solleva il peso fino a superare l'altezza delle spalle, mantenendo le braccia distese. Busto e anche devono restare fermi per tutto il movimento.",
+   "Torna alla posizione di partenza e ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Single_Leg_Butt_Kick": {
+  "nome": "Calciata dietro (butt kick) su una gamba",
+  "istruzioni": [
+   "Inizia in piedi su una gamba, con il ginocchio dell'altra flesso e sollevato. Questa è la posizione di partenza.",
+   "Usando un salto con contromovimento, stacca verso l'alto estendendo anca, ginocchio e caviglia della gamba d'appoggio.",
+   "Fletti subito il ginocchio e cerca di toccarti i glutei con il tallone della gamba che salta.",
+   "Riporta la gamba in posizione parzialmente flessa sotto le anche e atterra. L'altra gamba deve restare più o meno nella stessa posizione per tutto l'esercizio."
+  ]
+ },
+ "Single_Leg_Glute_Bridge": {
+  "nome": "Ponte per i glutei a una gamba (glute bridge)",
+  "istruzioni": [
+   "Sdraiati a terra con i piedi appoggiati e le ginocchia flesse.",
+   "Solleva una gamba da terra, portando il ginocchio verso il petto. Questa è la posizione di partenza.",
+   "Esegui il movimento spingendo sul tallone, estendendo l'anca verso l'alto e sollevando i glutei da terra.",
+   "Estendi il più possibile, fai una pausa e poi torna alla posizione di partenza."
+  ]
+ },
+ "Single_Leg_Push-off": {
+  "nome": "Spinta su una gamba dal box",
+  "istruzioni": [
+   "Mettiti a terra con un piede appoggiato sul box, con il tallone vicino al bordo.",
+   "Spingi con il piede sopra il box, cercando di guadagnare più altezza possibile estendendo anca e ginocchio.",
+   "Atterra con lo stesso piede sopra il box, riportando l'altro piede alla posizione di partenza."
+  ]
+ },
+ "Sit-Up": {
+  "nome": "Sit-up",
+  "istruzioni": [
+   "Sdraiati a terra posizionando i piedi sotto qualcosa che non si muova oppure facendoli tenere da un partner. Le gambe devono essere flesse all'altezza delle ginocchia.",
+   "Metti le mani dietro la testa e bloccale intrecciando le dita. Questa è la posizione di partenza.",
+   "Solleva il busto in modo da formare una V immaginaria con le cosce. Espira durante questa parte dell'esercizio.",
+   "Una volta sentita la contrazione per un secondo, abbassa il busto fino alla posizione di partenza inspirando.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Sit_Squats": {
+  "nome": "Sit squat",
+  "istruzioni": [
+   "Mettiti in piedi con i piedi alla larghezza delle spalle. Questa è la posizione di partenza.",
+   "Inizia il movimento flettendo ginocchia e anche, sedendoti all'indietro con le anche.",
+   "Continua finché sei sceso solo in parte, restando sopra il parallelo, e inverti rapidamente il movimento fino a tornare alla posizione di partenza. Ripeti per 5-10 ripetizioni."
+  ]
+ },
+ "Skating": {
+  "nome": "Pattinaggio",
+  "istruzioni": [
+   "Il pattinaggio a rotelle è un'attività divertente che può essere efficace per migliorare la forma cardiorespiratoria e la resistenza muscolare. Richiede un buon equilibrio e una buona coordinazione. È necessario imparare le basi del pattinaggio, tra cui curve e frenata, e indossare le protezioni per evitare possibili infortuni.",
+   "Puoi pattinare a ritmo confortevole per 30 minuti consecutivi. Se vuoi una sfida cardio, fai pattinaggio a intervalli: pattina veloce per due minuti ogni cinque, usando i tre minuti restanti per recuperare. Una persona di 68 kg (150 libbre) brucia in genere circa 175 calorie in 30 minuti di pattinaggio a ritmo confortevole, in modo simile a una camminata veloce."
+  ]
+ },
+ "Sled_Drag_-_Harness": {
+  "nome": "Trascinamento della slitta con imbracatura",
+  "istruzioni": [
+   "Per iniziare, carica la slitta con il peso desiderato e collega la cinghia di traino. Puoi trainare con le maniglie, usare un'imbracatura oppure agganciare la cinghia a una cintura per zavorra.",
+   "Sia che tu trascini in avanti sia all'indietro, inclinati nella direzione di marcia e avanza estendendo anche e ginocchia."
+  ]
+ },
+ "Sled_Overhead_Backward_Walk": {
+  "nome": "Camminata all'indietro con slitta e braccia sopra la testa",
+  "istruzioni": [
+   "Collega due maniglie a una slitta tramite una corda o una catena. Carica la slitta con un peso leggero.",
+   "Mettiti di fronte alla slitta, indietreggiando finché c'è un po' di tensione nella linea. Tieni le mani direttamente sopra la testa con i gomiti estesi. Questa è la posizione di partenza.",
+   "Cammina all'indietro mantenendo le braccia sollevate sopra la testa. Evita movimenti a scatti."
+  ]
+ },
+ "Sled_Overhead_Triceps_Extension": {
+  "nome": "Estensione per tricipiti sopra la testa con slitta",
+  "istruzioni": [
+   "Collega due maniglie a una slitta usando una catena o una corda. Carica la slitta con un carico adeguato.",
+   "Con la schiena rivolta alla slitta, allontanati finché c'è tensione nella linea. Solleva le mani sopra la testa, tenendole unite, con i palmi rivolti l'uno verso l'altro. I gomiti devono puntare verso l'alto ed essere flessi. Questa è la posizione di partenza.",
+   "Estendi il gomito per raddrizzare il braccio. Assicurati che il braccio resti nella stessa posizione per isolare il tricipite.",
+   "Una volta raggiunta l'estensione completa, fai un passo avanti per eliminare il gioco nella linea. Puoi tenere i piedi sfalsati per una maggiore stabilità."
+  ]
+ },
+ "Sled_Push": {
+  "nome": "Spinta della slitta (sled push)",
+  "istruzioni": [
+   "Carica la slitta da spinta con il peso desiderato.",
+   "Assumi una posizione atletica, inclinandoti sulla slitta con le braccia completamente estese e le mani sulle maniglie. Spingi la slitta il più velocemente possibile, concentrandoti sull'estensione di anche e ginocchia per rinforzare la catena posteriore."
+  ]
+ },
+ "Sled_Reverse_Flye": {
+  "nome": "Alzate posteriori (reverse fly) con slitta",
+  "istruzioni": [
+   "Collega due maniglie a una slitta tramite una corda o una catena. Carica la slitta con un peso leggero.",
+   "Mettiti di fronte alla slitta, indietreggiando finché c'è un po' di tensione nella linea. Prendi entrambe le maniglie a braccia distese, all'incirca all'altezza della vita. Fletti leggermente le ginocchia e tieni petto e testa alti. Questa è la posizione di partenza.",
+   "Senza flettere il gomito, tira le maniglie verso l'alto e verso l'esterno, eseguendo un'alzata posteriore (reverse fly) con una certa rotazione esterna. I palmi devono essere rivolti in avanti mentre lo fai.",
+   "Torna alla posizione di partenza, facendo un paio di passi indietro per eliminare il gioco nella linea."
+  ]
+ },
+ "Sled_Row": {
+  "nome": "Rematore con slitta",
+  "istruzioni": [
+   "Collega due maniglie a una slitta tramite una corda o una catena. Carica la slitta con un peso adeguato. Mettiti di fronte alla slitta, indietreggiando finché c'è un po' di tensione nella linea.",
+   "Con una maniglia per mano, fletti leggermente le ginocchia, tieni testa e petto alti e inizia con le braccia distese.",
+   "Per iniziare il movimento, fletti il gomito mentre retrai le scapole, tirando la slitta verso di te.",
+   "Fai uno o due passi indietro per ottenere tensione nella linea e ripeti."
+  ]
+ },
+ "Sledgehammer_Swings": {
+  "nome": "Colpi di mazza sul pneumatico",
+  "istruzioni": [
+   "Per questo esercizio ti servono uno pneumatico e una mazza. Mettiti davanti al pneumatico, a circa 60 cm di distanza, con una posizione sfalsata. Impugna la mazza.",
+   "Se sei destrimano, la mano sinistra deve stare in fondo al manico e la destra più vicina alla testa della mazza.",
+   "Mentre sollevi la mazza, la mano destra scivola verso la testa; mentre colpi verso il basso, la mano destra scivola verso il basso per raggiungere la sinistra. Colpisci il pneumatico con tutta la forza possibile. Controlla il rimbalzo della mazza sul pneumatico.",
+   "Ripeti dall'altro lato."
+  ]
+ },
+ "Smith_Incline_Shoulder_Raise": {
+  "nome": "Alzata per le spalle su panca inclinata al multipower",
+  "istruzioni": [
+   "Posiziona una panca inclinata sotto il multipower. Regola il bilanciere a un'altezza raggiungibile da sdraiato con le braccia quasi completamente distese. Dopo aver selezionato il carico necessario, sdraiati sulla panca inclinata e assicurati che le spalle siano allineate esattamente sotto il bilanciere.",
+   "Con una presa prona (palmi in avanti) larga quanto le spalle, solleva il bilanciere dal supporto e tienilo dritto sopra di te con una leggera flessione dei gomiti. Questa è la posizione di partenza.",
+   "Espirando, solleva il bilanciere finché le braccia sono completamente estese. Nota: la contrazione deve essere avvertita nella zona delle spalle.",
+   "Dopo una pausa di un secondo, riporta il bilanciere alla posizione di partenza inspirando.",
+   "Ripeti il movimento per il numero di ripetizioni prestabilito.",
+   "Al termine, riponi il bilanciere sul supporto."
+  ]
+ },
+ "Smith_Machine_Behind_the_Back_Shrug": {
+  "nome": "Scrollate dietro la schiena al multipower",
+  "istruzioni": [
+   "Con il bilanciere all'altezza delle cosce, carica un peso adeguato.",
+   "Mettiti in piedi con il bilanciere dietro di te, afferrandolo con presa prona larga quanto le spalle, e sgancialo. Devi stare con la schiena dritta, testa e petto alti e braccia distese. Questa è la posizione di partenza.",
+   "Inizia il movimento facendo una scrollata, sollevando le spalle dritte verso l'alto. Non flettere braccia o polsi durante il movimento.",
+   "Dopo una breve pausa riporta il peso alla posizione di partenza.",
+   "Ripeti per il numero di ripetizioni desiderato prima di agganciare i ganci per riporre il peso."
+  ]
+ },
+ "Smith_Machine_Bench_Press": {
+  "nome": "Panca piana al multipower",
+  "istruzioni": [
+   "Posiziona una panca piana sotto il multipower. Poi regola il bilanciere a un'altezza raggiungibile da sdraiato con le braccia quasi completamente distese. Una volta selezionato il carico necessario, sdraiati sulla panca piana. Con una presa prona più larga delle spalle, sgancia il bilanciere dal supporto e tienilo dritto sopra di te con le braccia bloccate. Questa è la posizione di partenza.",
+   "Inspirando, scendi lentamente fino a sentire il bilanciere a metà petto.",
+   "Dopo una pausa di un secondo, riporta il bilanciere alla posizione di partenza espirando e spingendo con i muscoli del petto. Blocca le braccia nella posizione di contrazione, mantieni per un secondo e poi ricomincia lentamente la discesa. Suggerimento: la discesa deve durare almeno il doppio della salita.",
+   "Ripeti il movimento per il numero di ripetizioni prestabilito.",
+   "Al termine, riaggancia il bilanciere al supporto."
+  ]
+ },
+ "Smith_Machine_Bent_Over_Row": {
+  "nome": "Rematore con bilanciere al multipower",
+  "istruzioni": [
+   "Regola il bilanciere del multipower a un'altezza di circa 5 cm sotto le ginocchia.",
+   "Fletti leggermente le ginocchia e porta il busto in avanti piegandoti alla vita, mantenendo la schiena dritta fino a quasi la parallela al pavimento. Suggerimento: assicurati di tenere la testa alta.",
+   "Ora afferra il bilanciere con presa prona (dall'alto) e sganciarlo dal supporto del multipower. Poi lascialo pendere direttamente davanti a te, con le braccia distese perpendicolari al pavimento e al busto. Questa è la posizione di partenza.",
+   "Mantenendo fermo il busto, solleva il bilanciere espirando, tenendo i gomiti vicini al corpo e senza esercitare alcuna forza con gli avambracci oltre a reggere il peso. Nella posizione di massima contrazione, stringi i muscoli della schiena e mantieni per un secondo.",
+   "Abbassa lentamente il peso fino alla posizione di partenza inspirando.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Smith_Machine_Calf_Raise": {
+  "nome": "Calf raise al multipower (sollevamento sui polpacci)",
+  "istruzioni": [
+   "Posiziona un blocco o un disco sotto il bilanciere del multipower. Regola il bilanciere all'altezza più adatta a te. Una volta scelta l'altezza corretta e caricato il bilanciere, sali sui dischi con la parte anteriore dei piedi e appoggia il bilanciere sulla parte posteriore delle spalle.",
+   "Afferra il bilanciere con entrambe le mani, con i palmi rivolti in avanti. Ruota il bilanciere per sganciarlo. Questa è la posizione di partenza.",
+   "Solleva i talloni il più in alto possibile spingendo con la parte anteriore dei piedi, contraendo i polpacci in cima. Le ginocchia devono restare distese. Mantieni la posizione di contrazione per un secondo prima di tornare giù.",
+   "Torna lentamente alla posizione di partenza inspirando e abbassando i talloni.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Smith_Machine_Close-Grip_Bench_Press": {
+  "nome": "Panca piana presa stretta al multipower",
+  "istruzioni": [
+   "Posiziona una panca piana sotto il multipower. Regola il bilanciere a un'altezza raggiungibile da sdraiato con le braccia quasi completamente distese. Una volta selezionato il carico necessario, sdraiati sulla panca piana. Con una presa stretta e prona (palmi rivolti in avanti) di circa la larghezza delle spalle, sgancia il bilanciere dal supporto e tienilo dritto sopra di te con le braccia bloccate. Questa è la posizione di partenza.",
+   "Inspirando, scendi lentamente fino a sentire il bilanciere a metà petto. Suggerimento: a differenza della panca piana normale, mantieni sempre i gomiti vicini al busto per massimizzare il coinvolgimento dei tricipiti.",
+   "Dopo una pausa di un secondo, riporta il bilanciere alla posizione di partenza espirando e spingendo con i tricipiti. Blocca le braccia nella posizione di contrazione, mantieni per un secondo e poi ricomincia lentamente la discesa. Suggerimento: la discesa deve durare almeno il doppio della salita.",
+   "Ripeti il movimento per il numero di ripetizioni prestabilito.",
+   "Al termine, riaggancia il bilanciere al supporto."
+  ]
+ },
+ "Smith_Machine_Decline_Press": {
+  "nome": "Panca declinata al multipower",
+  "istruzioni": [
+   "Posiziona una panca declinata nel rack in modo che il bilanciere si trovi sopra il tuo petto. Carica un peso adeguato e mettiti sulla panca.",
+   "Ruota il bilanciere per sganciarlo dal supporto e distendi completamente le braccia. La schiena deve essere leggermente inarcata e le scapole retratte. Questa è la posizione di partenza.",
+   "Inizia il movimento flettendo le braccia e abbassando il bilanciere verso il petto.",
+   "Fai una breve pausa, poi estendi le braccia per spingere il peso fino alla posizione di partenza.",
+   "Dopo aver completato il numero di ripetizioni desiderato, ruota il bilanciere per riagganciare il peso."
+  ]
+ },
+ "Smith_Machine_Hang_Power_Clean": {
+  "nome": "Hang power clean al multipower",
+  "istruzioni": [
+   "Posiziona il bilanciere all'altezza delle ginocchia e caricalo con un peso adeguato.",
+   "Afferra il bilanciere con presa prona più larga delle spalle e sganciarlo dalla macchina. Le braccia devono essere completamente distese, con testa e petto alti. I gomiti devono puntare verso l'esterno, con le spalle indietro e in basso. Le anche devono essere spinte indietro, caricando la tensione sugli ischiocrurali. Questa è la posizione di partenza.",
+   "Inizia il movimento estendendo con forza anche e ginocchia, accelerando sul bilanciere. Assicurati di tenere le braccia tese durante questa parte del movimento.",
+   "Una volta raggiunta l'estensione completa, fletti di nuovo anche e ginocchia per abbassare la posizione di ricezione.",
+   "A questo punto lascia flettere le braccia, ruotando i gomiti attorno al bilanciere per riceverlo sulle spalle.",
+   "Estendi anche e ginocchia per arrivare alla posizione eretta con il bilanciere appoggiato sulle spalle, completando il movimento."
+  ]
+ },
+ "Smith_Machine_Hip_Raise": {
+  "nome": "Sollevamento del bacino al multipower",
+  "istruzioni": [
+   "Posiziona una panca nel rack e carica il bilanciere con un peso adeguato. Sdraiati sulla panca, appoggiando le piante dei piedi contro il bilanciere. Sgancia il bilanciere e distendi le gambe. Potresti dover usare le mani per aiutarti. Per una maggiore stabilità, afferra i lati del multipower. Questa è la posizione di partenza.",
+   "Inizia il movimento ruotando il bacino e flettendo la colonna per sollevare le anche dalla panca. Mantieni una leggera flessione delle ginocchia per tutto il movimento.",
+   "Dopo una breve pausa, riporta le anche sulla panca.",
+   "Ripeti per il numero di ripetizioni desiderato."
+  ]
+ },
+ "Smith_Machine_Incline_Bench_Press": {
+  "nome": "Panca inclinata al multipower",
+  "istruzioni": [
+   "Posiziona una panca inclinata sotto il multipower. Regola il bilanciere a un'altezza raggiungibile da sdraiato con le braccia quasi completamente distese. Una volta selezionato il carico necessario, sdraiati sulla panca inclinata e assicurati che la parte alta del petto sia allineata con il bilanciere. Con una presa prona (palmi rivolti in avanti) più larga delle spalle, sgancia il bilanciere dal supporto e tienilo dritto sopra di te con le braccia bloccate. Questa è la posizione di partenza.",
+   "Inspirando, scendi lentamente fino a sentire il bilanciere sulla parte alta del petto.",
+   "Dopo una pausa di un secondo, riporta il bilanciere alla posizione di partenza espirando e spingendo con i muscoli del petto. Blocca le braccia nella posizione di contrazione, mantieni per un secondo e poi ricomincia lentamente la discesa. Suggerimento: la discesa deve durare almeno il doppio della salita.",
+   "Ripeti il movimento per il numero di ripetizioni prestabilito.",
+   "Al termine, riponi il bilanciere sul supporto."
+  ]
+ },
+ "Smith_Machine_Leg_Press": {
+  "nome": "Leg press al multipower",
+  "istruzioni": [
+   "Posiziona il bilanciere del multipower a circa 60 cm da terra. Assicurati che poggi sui fermi di sicurezza. Dopo aver caricato il bilanciere con un peso adeguato, sdraiati sotto di esso. Appoggia la parte centrale dei piedi sul bilanciere, portando le ginocchia al petto. Questa è la posizione di partenza.",
+   "Inizia il movimento spingendo con i piedi per spostare il bilanciere verso l'alto, estendendo anche e ginocchia. Non bloccare le ginocchia.",
+   "In cima al movimento, fai una breve pausa prima di tornare alla posizione di partenza."
+  ]
+ },
+ "Smith_Machine_One-Arm_Upright_Row": {
+  "nome": "Tirate al mento a un braccio al multipower",
+  "istruzioni": [
+   "Con il bilanciere all'altezza delle cosce, carica un peso adeguato.",
+   "Afferra il bilanciere con una presa larga e sganciarlo, staccando l'altra mano dal bilanciere. Il braccio deve essere disteso mentre stai in piedi con la schiena dritta, testa e petto alti. Questa è la posizione di partenza.",
+   "Inizia il movimento flettendo il gomito e sollevando il braccio con il gomito rivolto verso l'esterno. Continua finché il braccio è parallelo al pavimento.",
+   "Dopo una breve pausa, riporta il peso alla posizione di partenza.",
+   "Ripeti per il numero di ripetizioni desiderato prima di agganciare i ganci per riporre il peso."
+  ]
+ },
+ "Smith_Machine_Overhead_Shoulder_Press": {
+  "nome": "Lento avanti al multipower",
+  "istruzioni": [
+   "Per iniziare, posiziona una panca piana (meglio se con schienale) sotto il multipower. Regola il bilanciere a un'altezza tale che, da seduto sulla panca, le braccia debbano essere quasi completamente distese per raggiungerlo.",
+   "Una volta trovata l'altezza corretta, siediti leggermente dietro al bilanciere, in modo che ci sia una linea retta immaginaria dalla punta del naso al bilanciere. I piedi devono restare fermi. Afferra il bilanciere con i palmi rivolti in avanti, sganciarlo e sollevalo fino a estendere completamente le braccia. Questa è la posizione di partenza.",
+   "Inizia ad abbassare lentamente il bilanciere fino all'altezza del mento inspirando.",
+   "Poi riporta il bilanciere alla posizione di partenza usando le spalle ed espirando.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Smith_Machine_Pistol_Squat": {
+  "nome": "Pistol squat al multipower",
+  "istruzioni": [
+   "Per iniziare, regola il bilanciere alla posizione più adatta alla tua altezza. Mettiti sotto di esso e posiziona il bilanciere sulla parte posteriore delle spalle.",
+   "Afferra il bilanciere con i palmi rivolti in avanti, sganciarlo e sollevalo dal supporto estendendo le gambe.",
+   "Porta un piede avanti di circa 30 cm rispetto al bilanciere. Estendi l'altra gamba davanti a te, tenendola sollevata da terra. Guarda sempre in avanti e mantieni la colonna neutra o leggermente inarcata. Questa è la posizione di partenza.",
+   "Mantenendo una buona postura, abbassati flettendo ginocchio e anca, scendendo il più possibile compatibilmente con la tua flessibilità.",
+   "Fai una breve pausa in basso, poi torna alla posizione di partenza spingendo sul tallone, estendendo ginocchio e anca."
+  ]
+ },
+ "Smith_Machine_Reverse_Calf_Raises": {
+  "nome": "Calf raise inverso al multipower",
+  "istruzioni": [
+   "Regola il bilanciere del multipower in base alla tua altezza e allinea una pedana rialzata esattamente sotto il bilanciere.",
+   "Mettiti sulla pedana con i talloni appoggiati sopra di essa e la parte anteriore dei piedi che sporge. Tieni le punte dei piedi rivolte in avanti, con i piedi alla larghezza delle spalle.",
+   "Ora posiziona le spalle sotto il bilanciere, mantenendo la posizione dei piedi descritta, e spingi il bilanciere verso l'alto estendendo anche e ginocchia fino a stare in posizione eretta. Le ginocchia devono restare leggermente flesse, mai bloccate. Questa è la posizione di partenza. Suggerimento: il bilanciere sulla schiena serve solo per l'equilibrio.",
+   "Solleva la parte anteriore dei piedi espirando, estendendo le dita il più in alto possibile e contraendo i polpacci. Assicurati che il ginocchio resti fermo in ogni momento, senza alcuna flessione. Mantieni la posizione di contrazione per un secondo prima di tornare giù.",
+   "Torna lentamente alla posizione di partenza inspirando, abbassando la parte anteriore dei piedi e le dita.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Smith_Machine_Squat": {
+  "nome": "Squat al multipower",
+  "istruzioni": [
+   "Per iniziare, regola il bilanciere all'altezza più adatta a te. Una volta scelta l'altezza corretta e caricato il bilanciere, mettiti sotto di esso e appoggia la parte posteriore delle spalle (leggermente sotto il collo) sul bilanciere.",
+   "Tieni il bilanciere con entrambe le braccia ai lati (palmi rivolti in avanti), sganciarlo e sollevalo dal supporto spingendo prima con le gambe e raddrizzando contemporaneamente il busto.",
+   "Posiziona le gambe in una posizione media, alla larghezza delle spalle, con le punte dei piedi leggermente rivolte verso l'esterno. Tieni sempre la testa alta e la schiena dritta. Questa è la posizione di partenza. (Nota: ai fini di questa descrizione useremo la posizione media, che mira allo sviluppo complessivo; puoi comunque scegliere una qualsiasi delle tre posizioni dei piedi descritte nella sezione dedicata.)",
+   "Inizia ad abbassare lentamente il bilanciere flettendo le ginocchia, mantenendo una postura eretta con la testa alta. Continua a scendere finché l'angolo tra la coscia e il polpaccio diventa leggermente inferiore a 90 gradi (il punto in cui le cosce sono sotto il parallelo al pavimento). Inspira durante questa parte del movimento. Suggerimento: se hai eseguito correttamente l'esercizio, la parte anteriore delle ginocchia deve formare con le punte dei piedi una linea retta immaginaria perpendicolare alla parte anteriore. Se le ginocchia superano quella linea immaginaria (se superano le punte dei piedi), eserciti uno stress eccessivo sul ginocchio e l'esercizio è stato eseguito in modo scorretto.",
+   "Inizia a sollevare il bilanciere espirando, spingendo il pavimento con il tallone mentre raddrizzi di nuovo le gambe e torni alla posizione di partenza.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Smith_Machine_Stiff-Legged_Deadlift": {
+  "nome": "Stacco a gambe tese al multipower",
+  "istruzioni": [
+   "Per iniziare, regola il bilanciere del multipower a un'altezza di circa metà coscia. Una volta scelta l'altezza corretta e caricato il bilanciere, afferralo con una presa prona (palmi in avanti) larga quanto le spalle. Se usi un carico considerevole potrebbero servirti dei cinturini per i polsi.",
+   "Solleva il bilanciere estendendo completamente le braccia, mantenendo la schiena dritta. Stai in piedi con il busto dritto e le gambe distanziate alla larghezza delle spalle o meno. Le ginocchia devono essere leggermente flesse. Questa è la posizione di partenza.",
+   "Mantenendo ferme le ginocchia, abbassa il bilanciere oltre la parte superiore dei piedi piegandoti alla vita, con la schiena dritta. Continua ad andare in avanti come se dovessi raccogliere qualcosa da terra, finché senti un allungamento degli ischiocrurali. Espira durante questo movimento.",
+   "Appena senti allungarsi gli ischiocrurali, inizia a riportare il busto in posizione eretta estendendo anche e vita, fino a tornare alla posizione di partenza. Inspira durante questo movimento.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Smith_Machine_Upright_Row": {
+  "nome": "Tirate al mento al multipower",
+  "istruzioni": [
+   "Per iniziare, regola il bilanciere del multipower a un'altezza di circa metà coscia. Una volta scelta l'altezza corretta e caricato il bilanciere, afferralo con una presa prona (palmi in avanti) larga quanto le spalle. Se usi un carico considerevole potrebbero servirti dei cinturini per i polsi.",
+   "Solleva il bilanciere ed estendi completamente le braccia con la schiena dritta. I gomiti devono restare leggermente flessi. Questa è la posizione di partenza.",
+   "Usa i deltoidi laterali per sollevare il bilanciere espirando. Il bilanciere deve restare vicino al corpo mentre sale. Continua a sollevarlo finché tocca quasi il mento. Suggerimento: sono i gomiti a guidare il movimento. Mentre sollevi il bilanciere, i gomiti devono essere sempre più in alto degli avambracci. Inoltre mantieni fermo il busto e fai una pausa di un secondo in cima al movimento.",
+   "Riabbassa lentamente il bilanciere fino alla posizione di partenza. Inspira durante questa parte del movimento.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Smith_Single-Leg_Split_Squat": {
+  "nome": "Squat bulgaro al multipower (split squat a una gamba)",
+  "istruzioni": [
+   "Per iniziare, posiziona una panca piana a 60-90 cm dietro il multipower. Poi regola il bilanciere all'altezza più adatta a te. Una volta scelta l'altezza corretta e caricato il bilanciere, mettiti sotto di esso e appoggia la parte posteriore delle spalle (leggermente sotto il collo) sul bilanciere.",
+   "Tieni il bilanciere con entrambe le braccia ai lati (palmi rivolti in avanti), sganciarlo e sollevalo dal supporto spingendo prima con le gambe e raddrizzando contemporaneamente il busto.",
+   "Posiziona le gambe mettendo un piede leggermente in avanti sotto il bilanciere ed estendendo l'altra gamba all'indietro, appoggiando sulla panca il dorso del piede. Questa è la posizione di partenza.",
+   "Inizia ad abbassare lentamente il bilanciere flettendo il ginocchio, mantenendo una postura eretta con la testa alta. Continua a scendere finché l'angolo tra la coscia e il polpaccio diventa leggermente inferiore a 90 gradi (il punto in cui le cosce sono sotto il parallelo al pavimento). Inspira durante questa parte del movimento. Suggerimento: se hai eseguito correttamente l'esercizio, la parte anteriore del ginocchio deve formare con la punta del piede una linea retta immaginaria perpendicolare alla parte anteriore. Se il ginocchio supera quella linea immaginaria (se supera la punta del piede), eserciti uno stress eccessivo sul ginocchio e l'esercizio è stato eseguito in modo scorretto.",
+   "Inizia a sollevare il bilanciere espirando, spingendo il pavimento soprattutto con il tallone mentre raddrizzi di nuovo la gamba e torni alla posizione di partenza.",
+   "Ripeti per il numero di ripetizioni consigliato.",
+   "Cambia gamba e ripeti il movimento."
+  ]
+ },
+ "Snatch": {
+  "nome": "Snatch (strappo)",
+  "istruzioni": [
+   "Mettiti con i piedi alla larghezza delle spalle e il bilanciere appoggiato appena sopra l'attaccatura delle dita dei piedi.",
+   "Con presa prona (palmi rivolti verso il basso), fletti le ginocchia e, mantenendo la schiena piatta, afferra il bilanciere con una presa più larga delle spalle. Abbassa le anche e assicurati che il corpo scenda come se dovessi sederti su una sedia. Questa è la posizione di partenza.",
+   "Inizia a spingere sul pavimento con i piedi come se fosse una piattaforma in movimento e contemporaneamente inizia a sollevare il bilanciere tenendolo vicino alle gambe.",
+   "Quando il bilanciere raggiunge metà coscia, spingi sul pavimento con le gambe e porta il corpo alla completa estensione con un movimento esplosivo.",
+   "Solleva le spalle all'indietro con un movimento di scrollata mentre porti in alto il bilanciere, aprendo i gomiti ai lati e mantenendoli sopra il bilanciere il più a lungo possibile.",
+   "Ora, con un movimento molto rapido ma potente, devi portare il corpo sotto il bilanciere quando questo ha raggiunto un'altezza sufficiente per essere controllato, scendendo in posizione di squat mentre blocchi le braccia e tieni il bilanciere sopra la testa.",
+   "Concludi il movimento risalendo dalla posizione di squat per terminare l'alzata. Alla fine dell'alzata entrambi i piedi devono essere allineati e le braccia completamente estese, con il bilanciere sopra la testa."
+  ]
+ },
+ "Snatch_Balance": {
+  "nome": "Snatch balance",
+  "istruzioni": [
+   "Inizia con i piedi nella posizione di tirata, il bilanciere appoggiato sulla parte posteriore delle spalle e le mani in una presa larga da snatch.",
+   "Dai uno stacco al bilanciere con una brusca flessione e spinta delle ginocchia, e scendi con decisione sotto il bilanciere, portando i piedi nella posizione di ricezione.",
+   "Ricevi il bilanciere con le braccia bloccate sopra la testa, vicino al fondo dello squat. Il busto deve restare verticale, abbassando le anche tra le gambe.",
+   "Continua a scendere fino alla massima profondità e torna in posizione eretta. Abbassa il peso con attenzione."
+  ]
+ },
+ "Snatch_Deadlift": {
+  "nome": "Stacco da snatch",
+  "istruzioni": [
+   "Lo stacco da snatch rinforza la prima tirata dello snatch. Inizia con una presa larga da snatch, con il bilanciere appoggiato sulla pedana. I piedi devono essere esattamente sotto le anche, con le punte rivolte verso l'esterno. Scendi in squat fino al bilanciere, mantenendo la schiena in estensione assoluta e la testa rivolta in avanti.",
+   "Inizia il movimento spingendo sui talloni e sollevando le anche. L'angolo della schiena deve restare lo stesso finché il bilanciere supera le ginocchia.",
+   "A quel punto, spingi le anche contro il bilanciere mentre ti inclini all'indietro. Riporta il bilanciere sulla pedana invertendo il movimento."
+  ]
+ },
+ "Snatch_Pull": {
+  "nome": "Tirata da snatch",
+  "istruzioni": [
+   "Con il bilanciere a terra vicino agli stinchi, afferra con una presa larga da snatch. Abbassa le anche con il peso sui talloni, la schiena dritta, la testa rivolta in avanti, il petto in fuori e le spalle appena davanti al bilanciere. Questa è la posizione di partenza.",
+   "Inizia la prima tirata spingendo sui talloni ed estendendo le ginocchia. L'angolo della schiena deve restare lo stesso e le braccia devono restare tese. Muovi il peso con controllo mentre continui oltre le ginocchia.",
+   "Poi arriva la seconda tirata, la principale fonte di accelerazione. Quando il bilanciere si avvicina alla metà della coscia, inizia a estendere le anche. Con un movimento simile a un salto, accelera estendendo anche, ginocchia e caviglie, usando la velocità per spostare il bilanciere verso l'alto.",
+   "Non deve essere necessario tirare attivamente con le braccia per accelerare il peso; alla fine della seconda tirata il corpo deve essere completamente esteso, leggermente inclinato all'indietro. L'estensione completa deve essere violenta e improvvisa, e assicurati di non prolungarla più del necessario."
+  ]
+ },
+ "Snatch_Shrug": {
+  "nome": "Scrollata da snatch",
+  "istruzioni": [
+   "Inizia con una presa larga, con il bilanciere sospeso a metà coscia. Puoi usare una presa a uncino o prona. La schiena deve essere dritta e leggermente inclinata in avanti.",
+   "Scrolla le spalle verso le orecchie. Anche se questo esercizio di solito può essere caricato con un peso maggiore rispetto a uno snatch, evita di sovraccaricare al punto da rallentare l'esecuzione."
+  ]
+ },
+ "Snatch_from_Blocks": {
+  "nome": "Snatch da blocchi",
+  "istruzioni": [
+   "Inizia con un bilanciere carico appoggiato su box o supporti all'altezza desiderata. Afferra il bilanciere con una presa larga. I piedi devono essere esattamente sotto le anche, con le punte rivolte verso l'esterno secondo necessità. Abbassa le anche, con il petto in fuori e lo sguardo rivolto in avanti. Le spalle devono essere appena davanti al bilanciere, con i gomiti rivolti verso l'esterno. Questa è la posizione di partenza.",
+   "Inizia la prima tirata spingendo sulla parte anteriore dei talloni, sollevando il bilanciere dai box.",
+   "Passa alla seconda tirata estendendo anche, ginocchia e caviglie, spingendo il bilanciere verso l'alto il più rapidamente possibile. Il bilanciere deve restare vicino al corpo. Al picco di estensione, scrolla le spalle e lascia flettere i gomiti verso l'esterno.",
+   "Mentre sposti i piedi nella posizione di ricezione, tirati con forza sotto il bilanciere mentre lo porti sopra la testa. I piedi devono spostarsi appena fuori dalle anche, con le punte rivolte verso l'esterno secondo necessità. Ricevi il bilanciere con il corpo il più basso possibile e le braccia completamente estese sopra la testa.",
+   "Mantenendo il bilanciere allineato sopra la parte anteriore dei talloni, con testa e petto alti, spingi sui talloni per arrivare in posizione eretta. Riporta con attenzione il peso sui box."
+  ]
+ },
+ "Speed_Band_Overhead_Triceps": {
+  "nome": "Estensioni per tricipiti sopra la testa con banda elastica (speed)",
+  "istruzioni": [
+   "Per questo esercizio fissa una banda a terra. Noi abbiamo usato una panca inclinata e fissato la banda alla base, stando in piedi sopra la panca. In alternativa, puoi eseguirlo stando in piedi sulla banda.",
+   "Per iniziare, porta la banda dietro la testa, tenendola con una presa prona e i gomiti in alto. Questa è la posizione di partenza.",
+   "Per eseguire il movimento, estendi i gomiti per raddrizzare le braccia, assicurandoti di mantenere ferma la parte alta del braccio.",
+   "Fai una pausa e poi torna alla posizione di partenza."
+  ]
+ },
+ "Speed_Box_Squat": {
+  "nome": "Box squat veloce (speed box squat)",
+  "istruzioni": [
+   "Collega al bilanciere delle bande elastiche saldamente ancorate vicino al pavimento. Potresti dover accorciare le bande per ottenere una tensione adeguata.",
+   "Usa un box di altezza adeguata per questo esercizio. Carica il bilanciere con un peso che richieda comunque impegno, ma non così pesante da compromettere la velocità. In genere si tratta del 50-70% del tuo massimale su una ripetizione.",
+   "Posiziona il bilanciere sulla parte alta della schiena, con le scapole retratte, la schiena inarcata e tutto il corpo in tensione dalla testa ai piedi. Questa è la posizione di partenza.",
+   "Sgancia il bilanciere e mettiti davanti al box. Siediti all'indietro con le anche fino a sederti sul box, assicurandoti di scendere in modo controllato e di non crollare sulla superficie.",
+   "Fai una breve pausa ed esplodi dal box, estendendo anche e ginocchia."
+  ]
+ },
+ "Speed_Squats": {
+  "nome": "Squat veloci (speed squat)",
+  "istruzioni": [
+   "Per sicurezza, questo esercizio è meglio eseguirlo all'interno di una squat rack. Per iniziare, regola il bilanciere sul rack all'altezza più adatta a te. Una volta scelta l'altezza corretta e caricato il bilanciere, mettiti sotto di esso e appoggia la parte posteriore delle spalle (leggermente sotto il collo) sul bilanciere.",
+   "Tieni il bilanciere con entrambe le braccia ai lati e sollevalo dal rack spingendo prima con le gambe e raddrizzando contemporaneamente il busto.",
+   "Allontanati dal rack e posiziona le gambe in una posizione media, alla larghezza delle spalle, con le punte dei piedi leggermente rivolte verso l'esterno. Tieni sempre la testa alta, perché guardare in basso fa perdere l'equilibrio, e mantieni la schiena dritta. Questa è la posizione di partenza. (Nota: ai fini di questa descrizione useremo la posizione media, che mira allo sviluppo complessivo; puoi comunque scegliere una qualsiasi delle tre posizioni dei piedi descritte nella sezione dedicata.)",
+   "Inizia ad abbassare il bilanciere flettendo le ginocchia, mantenendo una postura eretta con la testa alta. Continua a scendere finché l'angolo tra la coscia e il polpaccio diventa leggermente inferiore a 90 gradi (il punto in cui le cosce sono sotto il parallelo al pavimento). Inspira durante questa parte del movimento. Suggerimento: se hai eseguito correttamente l'esercizio, la parte anteriore delle ginocchia deve formare con le punte dei piedi una linea retta immaginaria perpendicolare alla parte anteriore. Se le ginocchia superano quella linea immaginaria (se superano le punte dei piedi), eserciti uno stress eccessivo sul ginocchio e l'esercizio è stato eseguito in modo scorretto.",
+   "Inizia a sollevare il bilanciere il più velocemente possibile, senza sfruttare lo slancio, espirando e spingendo il pavimento soprattutto con il tallone mentre raddrizzi di nuovo le gambe e torni alla posizione di partenza. Nota: devi eseguire questi esercizi il più velocemente possibile, ma senza rinunciare alla perfetta esecuzione e senza sfruttare lo slancio.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Spell_Caster": {
+  "nome": "Spell caster (rotazioni del busto con manubri)",
+  "istruzioni": [
+   "Tieni un manubrio per mano con presa prona. I piedi devono essere ben divaricati, con anche e ginocchia estese. Questa è la posizione di partenza.",
+   "Inizia il movimento portando entrambi i manubri su un lato, accanto all'anca, ruotando il busto.",
+   "Mantenendo le braccia tese e i manubri paralleli al suolo, ruota il busto per far oscillare i pesi verso il lato opposto.",
+   "Continua ad alternare, ruotando da un lato all'altro, fino al termine della serie."
+  ]
+ },
+ "Spider_Crawl": {
+  "nome": "Spider crawl (camminata del ragno)",
+  "istruzioni": [
+   "Inizia in posizione prona sul pavimento. Sostieni il peso del corpo sulle mani e sulle punte dei piedi, con i piedi uniti e il corpo dritto. Le braccia devono essere flesse a 90 gradi. Questa è la posizione di partenza.",
+   "Inizia il movimento sollevando un piede da terra. Ruota la gamba verso l'esterno e porta il ginocchio verso il gomito, il più avanti possibile.",
+   "Riporta questa gamba alla posizione di partenza e ripeti dal lato opposto."
+  ]
+ },
+ "Spider_Curl": {
+  "nome": "Spider curl",
+  "istruzioni": [
+   "Inizia posizionando il bilanciere sulla parte della panca Scott su cui normalmente ci si siede. Assicurati di allineare correttamente il bilanciere in modo che sia in equilibrio e non cada.",
+   "Spostati sul lato anteriore della panca Scott (quello su cui di solito poggiano le braccia) e mettiti sdraiato in diagonale a 45 gradi, con busto e addome premuti contro la parte anteriore della panca.",
+   "Assicurati che i piedi (soprattutto le punte) siano ben posizionati a terra e appoggia i bracci sul cuscino situato nella parte interna della panca Scott.",
+   "Con le braccia afferra il bilanciere con una presa supina (palmi rivolti verso l'alto), a circa la larghezza delle spalle o leggermente più stretta.",
+   "Inizia lentamente a sollevare il bilanciere verso l'alto, espirando. Mantieni la contrazione per un secondo, stringendo i bicipiti.",
+   "Inizia lentamente a riportare il bilanciere alla posizione di partenza inspirando.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Spinal_Stretch": {
+  "nome": "Stretching della colonna vertebrale",
+  "istruzioni": [
+   "Siediti su una sedia con la schiena dritta e i piedi ben appoggiati a terra.",
+   "Intreccia le dita dietro la testa, con i gomiti aperti e il mento verso il basso.",
+   "Ruota la parte alta del corpo da un lato il più possibile, per circa 3 volte. Poi inclinati in avanti e ruota il busto per portare il gomito a terra, all'interno del ginocchio.",
+   "Torna in posizione eretta e ripeti dall'altro lato."
+  ]
+ },
+ "Split_Clean": {
+  "nome": "Split clean",
+  "istruzioni": [
+   "Con il bilanciere a terra vicino agli stinchi, afferralo con presa prona appena all'esterno delle gambe. Abbassa le anche con il peso sui talloni, la schiena dritta, la testa rivolta in avanti, il petto in fuori e le spalle appena davanti al bilanciere. Questa è la posizione di partenza.",
+   "Inizia la prima tirata spingendo sui talloni ed estendendo le ginocchia. L'angolo della schiena deve restare lo stesso e le braccia devono restare tese. Muovi il peso con controllo mentre continui oltre le ginocchia.",
+   "Poi arriva la seconda tirata, la principale fonte di accelerazione del clean. Quando il bilanciere si avvicina alla metà della coscia, inizia a estendere le anche. Con un movimento simile a un salto, accelera estendendo anche, ginocchia e caviglie, usando la velocità per spostare il bilanciere verso l'alto. Non deve essere necessario tirare attivamente con le braccia per accelerare il peso; alla fine della seconda tirata il corpo deve essere completamente esteso, leggermente inclinato all'indietro, con le braccia ancora tese.",
+   "Una volta raggiunta l'estensione completa, passa alla terza tirata scrollando con decisione le spalle e flettendo le braccia con i gomiti alti e aperti. Al picco di estensione, tirati giù con decisione, ruotando i gomiti sotto il bilanciere.",
+   "Ricevi il bilanciere con i piedi in posizione divaricata, portando con decisione un piede avanti e uno indietro. Il bilanciere deve appoggiarsi sulle spalle protratte, toccando leggermente la gola, con le mani rilassate. Continua a scendere fino alla posizione più bassa, che aiuterà nel recupero.",
+   "Recupera subito spingendo sui talloni, mantenendo il busto eretto e i gomiti alti. Riunisci i piedi mentre ti alzi."
+  ]
+ },
+ "Split_Jerk": {
+  "nome": "Split jerk",
+  "istruzioni": [
+   "In piedi con il peso appoggiato sulla parte anteriore delle spalle, inizia con il dip. Con i piedi esattamente sotto le anche, fletti le ginocchia senza spostare le anche all'indietro.",
+   "Scendi solo leggermente e inverti la direzione nel modo più potente possibile. Spingi sui talloni per creare la massima velocità e forza possibile e assicurati di spostare la testa fuori dalla traiettoria quando il bilanciere lascia le spalle. In questo momento, mentre i piedi lasciano il pavimento, devono essere portati nella posizione di ricezione il più rapidamente possibile.",
+   "Nel breve istante in cui i piedi non spingono attivamente contro la pedana, lo sforzo dell'atleta per spingere il bilanciere verso l'alto li spingerà verso il basso. I piedi devono essere portati in una posizione divaricata, uno avanti e uno indietro, con le ginocchia parzialmente flesse. Ricevi il bilanciere con le braccia bloccate sopra la testa.",
+   "Torna in posizione eretta, riunendo i piedi."
+  ]
+ },
+ "Split_Jump": {
+  "nome": "Split jump (salto in affondo)",
+  "istruzioni": [
+   "Assumi una posizione da affondo con un piede avanti e il ginocchio flesso, e il ginocchio posteriore che quasi tocca terra.",
+   "Assicurati che il ginocchio anteriore sia sopra la linea mediana del piede.",
+   "Estendendo entrambe le gambe, salta il più in alto possibile, oscillando le braccia per ottenere spinta.",
+   "Durante il salto, unisci i piedi e riportali nelle posizioni iniziali all'atterraggio.",
+   "Assorbi l'impatto tornando alla posizione di partenza."
+  ]
+ },
+ "Split_Snatch": {
+  "nome": "Split snatch",
+  "istruzioni": [
+   "Inizia con un bilanciere carico a terra. Il bilanciere deve essere vicino agli stinchi o toccarli, e va afferrato con una presa larga. I piedi devono essere esattamente sotto le anche, con le punte rivolte verso l'esterno secondo necessità. Abbassa le anche, con il petto in fuori e lo sguardo rivolto in avanti. Le spalle devono essere appena davanti al bilanciere. Questa è la posizione di partenza.",
+   "Inizia la prima tirata spingendo sulla parte anteriore dei talloni, sollevando il bilanciere da terra. L'angolo della schiena deve restare lo stesso finché il bilanciere supera le ginocchia.",
+   "Passa alla seconda tirata estendendo anche, ginocchia e caviglie, spingendo il bilanciere verso l'alto il più rapidamente possibile. Il bilanciere deve restare vicino al corpo. Al picco di estensione, scrolla le spalle e lascia flettere i gomiti verso l'esterno.",
+   "Mentre sposti i piedi nella posizione di ricezione, tirati con forza sotto il bilanciere mentre lo porti sopra la testa. I piedi devono spostarsi con decisione in una posizione divaricata, uno avanti e uno indietro. Ricevi il bilanciere con il corpo il più basso possibile e le braccia completamente estese sopra la testa.",
+   "Mantenendo il bilanciere allineato sopra la parte anteriore dei talloni, con testa e petto alti, spingi sui talloni per arrivare in posizione eretta, riunendo i piedi.",
+   "Riporta con attenzione il peso a terra."
+  ]
+ },
+ "Split_Squat_with_Dumbbells": {
+  "nome": "Split squat con manubri",
+  "istruzioni": [
+   "Mettiti in una posizione sfalsata con il piede posteriore sollevato e il piede anteriore in avanti.",
+   "Tieni un manubrio per mano, lasciandoli pendere ai lati. Questa è la posizione di partenza.",
+   "Inizia scendendo, flettendo ginocchio e anca per abbassare il corpo. Mantieni una buona postura per tutto il movimento. Tieni il ginocchio anteriore in linea con il piede durante l'esercizio.",
+   "In fondo al movimento, spingi sul tallone per estendere ginocchio e anca e tornare alla posizione di partenza."
+  ]
+ },
+ "Split_Squats": {
+  "nome": "Split squat con salto",
+  "istruzioni": [
+   "Parti in piedi. Salta in una posizione a gambe divaricate, con una gamba avanti e una indietro, flettendo le ginocchia e abbassando leggermente le anche.",
+   "Durante la discesa, inverti subito la direzione, rialzandoti e saltando per invertire la posizione delle gambe. Ripeti 5-10 volte per ogni gamba."
+  ]
+ },
+ "Squat_Jerk": {
+  "nome": "Squat jerk",
+  "istruzioni": [
+   "In piedi con il peso appoggiato sulla parte anteriore delle spalle, inizia con il dip. Con i piedi esattamente sotto le anche, fletti le ginocchia senza spostare le anche all'indietro. Scendi solo leggermente e inverti la direzione nel modo più potente possibile. Spingi sui talloni per creare la massima velocità e forza possibile e assicurati di spostare la testa fuori dalla traiettoria quando il bilanciere lascia le spalle.",
+   "In questo momento, mentre i piedi lasciano il pavimento, devono essere portati nella posizione di ricezione il più rapidamente possibile. Nel breve istante in cui i piedi non spingono attivamente contro la pedana, lo sforzo dell'atleta per spingere il bilanciere verso l'alto li spingerà verso il basso. I piedi devono spostarsi con decisione appena fuori dalle anche, con le punte rivolte verso l'esterno secondo necessità. Ricevi il bilanciere con il corpo in squat completo e le braccia completamente estese sopra la testa.",
+   "Mantenendo il bilanciere allineato sopra la parte anteriore dei talloni, con testa e petto alti, spingi sui talloni per arrivare in posizione eretta. Riporta con attenzione il peso a terra."
+  ]
+ },
+ "Squat_with_Bands": {
+  "nome": "Squat con bande elastiche",
+  "istruzioni": [
+   "Fissa le bande elastiche alle estremità del bilanciere, ancorandole agli appositi supporti, al rack o a dei manubri, in modo da ottenere una tensione adeguata.",
+   "Inizia mettendoti sotto il bilanciere e appoggiandolo sulla parte posteriore delle spalle. Stringi le scapole e ruota i gomiti in avanti, cercando di piegare il bilanciere sulle spalle. Stacca il bilanciere dal rack mantenendo un arco ben saldo nella zona lombare e fai un passo indietro per metterti in posizione. Posiziona i piedi larghi per dare più enfasi a schiena, glutei, adduttori e ischiocrurali. Tieni la testa rivolta in avanti.",
+   "Con schiena, spalle e addome contratti, spingi in fuori ginocchia e glutei e inizia la discesa. Siediti all'indietro con le anche il più possibile. Idealmente, gli stinchi devono essere perpendicolari al suolo. Una posizione più bassa del bilanciere richiede una maggiore inclinazione del busto per mantenerlo sopra i talloni. Continua finché superi il parallelo, ovvero quando la piega dell'anca è in linea con la parte alta del ginocchio.",
+   "Mantenendo il peso sui talloni e spingendo piedi e ginocchia verso l'esterno, spingi verso l'alto guidando il movimento con la testa. Continua a salire, mantenendo la tensione dalla testa ai piedi, fino a tornare alla posizione di partenza."
+  ]
+ },
+ "Squat_with_Chains": {
+  "nome": "Squat con catene",
+  "istruzioni": [
+   "Per preparare le catene, inizia infilando la catena guida sulle estremità del bilanciere. La catena pesante va collegata con un moschettone. Regola la lunghezza della catena guida in modo che alcuni anelli restino ancora a terra in cima al movimento.",
+   "Inizia mettendoti sotto il bilanciere e appoggiandolo sulla parte posteriore delle spalle. Stringi le scapole e ruota i gomiti in avanti, cercando di piegare il bilanciere sulle spalle. Stacca il bilanciere dal rack mantenendo un arco ben saldo nella zona lombare e fai un passo indietro per metterti in posizione. Posiziona i piedi larghi per dare più enfasi a schiena, glutei, adduttori e ischiocrurali. Tieni la testa rivolta in avanti.",
+   "Con schiena, spalle e addome contratti, spingi in fuori ginocchia e glutei e inizia la discesa. Siediti all'indietro con le anche il più possibile. Idealmente, gli stinchi devono essere perpendicolari al suolo. Una posizione più bassa del bilanciere richiede una maggiore inclinazione del busto per mantenerlo sopra i talloni. Continua finché superi il parallelo, ovvero quando la piega dell'anca è in linea con la parte alta del ginocchio.",
+   "Mantenendo il peso sui talloni e spingendo piedi e ginocchia verso l'esterno, spingi verso l'alto guidando il movimento con la testa. Continua a salire, mantenendo la tensione dalla testa ai piedi, fino a tornare alla posizione di partenza."
+  ]
+ },
+ "Squat_with_Plate_Movers": {
+  "nome": "Squat con spostamento del disco (plate mover)",
+  "istruzioni": [
+   "Per iniziare, regola il bilanciere su un rack appena sotto l'altezza delle spalle. Posiziona un disco a terra, a circa 60 cm dietro il rack. Una volta caricato il bilanciere, mettiti sotto di esso e appoggia la parte posteriore delle spalle sul bilanciere.",
+   "Tieni il bilanciere con entrambe le mani e sollevalo dal rack spingendo prima con le gambe e raddrizzando contemporaneamente il busto.",
+   "Allontanati dal rack e assumi una posizione ampia con le punte dei piedi leggermente rivolte verso l'esterno, con un piede sul disco. Tieni sempre la testa alta. Questa è la posizione di partenza.",
+   "Inizia ad abbassare lentamente il bilanciere flettendo ginocchia e anche. Continua a scendere finché l'angolo tra la coscia e il polpaccio diventa leggermente inferiore a 90 gradi.",
+   "Solleva il bilanciere espirando, spingendo il pavimento con i talloni mentre estendi anche e ginocchia.",
+   "In cima al movimento, fai un passo laterale, riunendo i piedi dal lato opposto del disco.",
+   "Usando il piede interno, spingi il disco facendolo scivolare sul pavimento fino al punto in cui eri appena prima.",
+   "Appoggia il piede interno sul disco, assumendo una posizione ampia per la ripetizione successiva."
+  ]
+ },
+ "Squats_-_With_Bands": {
+  "nome": "Squat con bande elastiche (maniglie)",
+  "istruzioni": [
+   "Per iniziare, assicurati che la banda elastica sia divisa in modo uniforme tra il lato sinistro e quello destro del corpo. Per farlo, afferra con le mani entrambi i lati della banda e appoggia entrambi i piedi al centro della banda. I piedi devono essere distanziati alla larghezza delle spalle.",
+   "Mentre tieni le bande, devono essere alla stessa altezza da entrambi i lati. Per questo esercizio devi usare una presa prona (palmi rivolti in avanti) e tenere le maniglie delle bande accanto al viso. Questa è la posizione di partenza.",
+   "Inizia lentamente a flettere le ginocchia e ad abbassare le gambe in modo che le cosce siano parallele al pavimento, inspirando.",
+   "Spingi sui talloni per riportare il corpo alla posizione di partenza, espirando.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Stairmaster": {
+  "nome": "Stairmaster (macchina per salire le scale)",
+  "istruzioni": [
+   "Per iniziare, sali sullo stairmaster e seleziona l'opzione desiderata dal menu. Puoi scegliere un'impostazione manuale oppure selezionare un programma da eseguire. In genere puoi inserire età e peso per stimare le calorie bruciate durante l'esercizio.",
+   "Spingi le gambe su e giù con un ritmo costante, premendo i pedali verso il basso ma senza arrivare fino a terra. Si consiglia di mantenere la presa sulle maniglie per non cadere. Le maniglie possono essere usate per monitorare la frequenza cardiaca e aiutarti a mantenere un'intensità adeguata.",
+   "Gli stairmaster offrono comodità, benefici cardiovascolari e di solito hanno un impatto minore rispetto alla corsa all'aperto. Sono in genere molto più impegnativi di altre attrezzature cardio. Una persona di 68 kg (150 libbre) brucia in genere oltre 300 calorie in 30 minuti, contro circa 175 calorie camminando."
+  ]
+ },
+ "Standing_Alternating_Dumbbell_Press": {
+  "nome": "Lento avanti alternato con manubri in piedi",
+  "istruzioni": [
+   "Mettiti in piedi con un manubrio per mano. Solleva i manubri alle spalle con i palmi rivolti in avanti e i gomiti verso l'esterno. Questa è la posizione di partenza.",
+   "Estendi un braccio per spingere il manubrio dritto verso l'alto, mantenendo ferma l'altra mano. Non inclinarti e non dare strattoni al peso durante il movimento.",
+   "Dopo una breve pausa, riporta il peso alla posizione di partenza.",
+   "Ripeti dal lato opposto, continuando ad alternare le braccia."
+  ]
+ },
+ "Standing_Barbell_Calf_Raise": {
+  "nome": "Calf raise con bilanciere in piedi (sollevamento sui polpacci)",
+  "istruzioni": [
+   "Per sicurezza, questo esercizio è meglio eseguirlo all'interno di una squat rack. Per iniziare, regola il bilanciere sul rack all'altezza più adatta a te. Una volta scelta l'altezza corretta e caricato il bilanciere, mettiti sotto di esso e appoggia il bilanciere sulla parte posteriore delle spalle (leggermente sotto il collo).",
+   "Tieni il bilanciere con entrambe le braccia ai lati e sollevalo dal rack spingendo prima con le gambe e raddrizzando contemporaneamente il busto.",
+   "Allontanati dal rack e posiziona le gambe in una posizione media, alla larghezza delle spalle, con le punte dei piedi leggermente rivolte verso l'esterno. Tieni sempre la testa alta, perché guardare in basso fa perdere l'equilibrio, e mantieni la schiena dritta. Le ginocchia devono restare leggermente flesse, mai bloccate. Questa è la posizione di partenza. Suggerimento: per una maggiore escursione puoi anche appoggiare la parte anteriore dei piedi su un blocco di legno, ma fai attenzione, perché questa opzione richiede più equilibrio e un blocco stabile.",
+   "Solleva i talloni espirando, estendendo le caviglie il più in alto possibile e contraendo i polpacci. Assicurati che il ginocchio resti fermo in ogni momento, senza alcuna flessione. Mantieni la posizione di contrazione per un secondo prima di tornare giù.",
+   "Torna lentamente alla posizione di partenza inspirando, abbassando i talloni e flettendo le caviglie fino a stirare i polpacci.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Standing_Barbell_Press_Behind_Neck": {
+  "nome": "Lento dietro la nuca con bilanciere in piedi",
+  "istruzioni": [
+   "Questo esercizio è meglio eseguirlo all'interno di una squat rack, per prelevare più facilmente il bilanciere. Per iniziare, regola il bilanciere sul rack all'altezza più adatta a te. Una volta scelta l'altezza corretta e caricato il bilanciere, mettiti sotto di esso e appoggia la parte posteriore delle spalle (leggermente sotto il collo) sul bilanciere.",
+   "Tieni il bilanciere con entrambe le braccia ai lati e sollevalo dal rack spingendo prima con le gambe e raddrizzando contemporaneamente il busto.",
+   "Allontanati dal rack e posiziona le gambe in una posizione media, alla larghezza delle spalle, con le punte dei piedi leggermente rivolte verso l'esterno. Durante questo esercizio la schiena deve restare dritta. Questa è la posizione di partenza.",
+   "Solleva il bilanciere sopra la testa estendendo completamente le braccia ed espirando.",
+   "Mantieni la contrazione per un secondo e riabbassa il bilanciere alla posizione di partenza inspirando.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension": {
+  "nome": "Kickback per tricipiti con manubrio a un braccio, busto inclinato",
+  "istruzioni": [
+   "Con un manubrio in una mano e il palmo rivolto verso il busto, fletti leggermente le ginocchia e porta il busto in avanti piegandoti alla vita, mantenendo la schiena dritta fino a quasi la parallela al pavimento. Assicurati di tenere la testa alta.",
+   "Il braccio deve essere vicino al busto e parallelo al pavimento, mentre l'avambraccio punta verso il pavimento con la mano che regge il peso. Suggerimento: tra avambraccio e braccio deve esserci un angolo di 90 gradi. Questa è la posizione di partenza.",
+   "Mantenendo fermi i bracci, usa i tricipiti per sollevare i pesi espirando, finché gli avambracci sono paralleli al pavimento e tutto il braccio è esteso. Come in molti altri esercizi per le braccia, si muove solo l'avambraccio.",
+   "Dopo una contrazione di un secondo in alto, abbassa lentamente il manubrio fino alla posizione di partenza inspirando.",
+   "Ripeti il movimento per il numero di ripetizioni prestabilito.",
+   "Cambia braccio e ripeti l'esercizio."
+  ]
+ },
+ "Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension": {
+  "nome": "Kickback per tricipiti con manubri a due braccia, busto inclinato",
+  "istruzioni": [
+   "Con un manubrio per mano e i palmi rivolti verso il busto, fletti leggermente le ginocchia e porta il busto in avanti piegandoti alla vita, mantenendo la schiena dritta fino a quasi la parallela al pavimento. Assicurati di tenere la testa alta. I bracci devono essere vicini al busto e paralleli al pavimento, mentre gli avambracci puntano verso il pavimento con le mani che reggono i pesi. Suggerimento: tra avambracci e bracci deve esserci un angolo di 90 gradi. Questa è la posizione di partenza.",
+   "Mantenendo fermi i bracci, usa i tricipiti per sollevare i pesi espirando, finché gli avambracci sono paralleli al pavimento e tutte le braccia sono estese. Come in molti altri esercizi per le braccia, si muove solo l'avambraccio.",
+   "Dopo una contrazione di un secondo in alto, abbassa lentamente i manubri fino alla posizione di partenza inspirando.",
+   "Ripeti il movimento per il numero di ripetizioni prestabilito."
+  ]
+ },
+ "Standing_Biceps_Cable_Curl": {
+  "nome": "Curl ai cavi in piedi per i bicipiti",
+  "istruzioni": [
+   "Mettiti in piedi con il busto eretto, tenendo una barra per curl ai cavi collegata a una puleggia bassa. Afferra la barra con una presa larga quanto le spalle e tieni i gomiti vicini al busto. I palmi delle mani devono essere rivolti verso l'alto (presa supina). Questa è la posizione di partenza.",
+   "Mantenendo fermi i bracci, esegui il curl contraendo i bicipiti ed espirando. Si devono muovere solo gli avambracci. Continua il movimento fino alla contrazione completa dei bicipiti, con la barra all'altezza delle spalle. Mantieni la contrazione per un secondo, stringendo il muscolo.",
+   "Riporta lentamente la barra per curl alla posizione di partenza inspirando.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Standing_Biceps_Stretch": {
+  "nome": "Stretching dei bicipiti in piedi",
+  "istruzioni": [
+   "Intreccia le mani dietro la schiena con i palmi uniti, distendi le braccia e poi ruotale in modo che i palmi siano rivolti verso il basso.",
+   "Solleva le braccia e mantieni la posizione finché senti un allungamento nei bicipiti."
+  ]
+ },
+ "Standing_Bradford_Press": {
+  "nome": "Bradford press in piedi",
+  "istruzioni": [
+   "Posiziona un bilanciere carico all'altezza delle spalle in un rack. Con una presa prona larga quanto le spalle, parti con il bilanciere appoggiato sulla parte anteriore delle spalle. Questa è la posizione di partenza.",
+   "Inizia l'alzata estendendo i gomiti per spingere il bilanciere sopra la testa. Evita di bloccare i gomiti mentre porti il peso dietro la testa.",
+   "Abbassa il bilanciere dietro la nuca finché il gomito forma un angolo retto.",
+   "Riporta il bilanciere sopra la testa estendendo i gomiti.",
+   "Abbassa il bilanciere fino alla posizione di partenza.",
+   "Alterna in questo modo fino a completare il numero di ripetizioni consigliato."
+  ]
+ },
+ "Standing_Cable_Chest_Press": {
+  "nome": "Chest press ai cavi in piedi",
+  "istruzioni": [
+   "Posiziona le due pulegge all'altezza del petto e seleziona un carico adeguato. Mettiti in piedi a trenta-sessanta centimetri davanti ai cavi, tenendone uno per mano. Puoi sfalsare la posizione dei piedi per una maggiore stabilità.",
+   "Posiziona il braccio a un angolo di 90 gradi rispetto al busto, con le scapole unite. Questa è la posizione di partenza.",
+   "Mantenendo ferma il resto del corpo, estendi i gomiti per spingere le maniglie in avanti, avvicinandole davanti a te.",
+   "Fai una pausa in cima al movimento e torna alla posizione di partenza."
+  ]
+ },
+ "Standing_Cable_Lift": {
+  "nome": "Cable lift in piedi (sollevamento al cavo in diagonale)",
+  "istruzioni": [
+   "Collega una maniglia standard a una torre e porta il cavo sulla puleggia più bassa.",
+   "Con il fianco rivolto al cavo, afferra la maniglia con una mano e allontanati dalla torre. Devi trovarti a circa un braccio di distanza dalla puleggia, con il carico in tensione sul cavo. Il braccio teso deve essere allineato con il cavo.",
+   "Con i piedi alla larghezza delle spalle, scendi in squat e afferra la maniglia con entrambe le mani. Le braccia devono restare completamente distese.",
+   "Con un unico movimento, tira la maniglia verso l'alto e attraverso il corpo finché le braccia sono completamente estese sopra la testa.",
+   "Mantieni la schiena dritta e le braccia vicine al corpo mentre ruoti il piede posteriore e raddrizzi le gambe per ottenere la massima escursione.",
+   "Riporta indietro le braccia e poi il corpo. Torna alla posizione neutra in modo lento e controllato.",
+   "Ripeti fino al cedimento.",
+   "Poi riposizionati e ripeti la stessa serie di movimenti dal lato opposto."
+  ]
+ },
+ "Standing_Cable_Wood_Chop": {
+  "nome": "Wood chop ai cavi in piedi",
+  "istruzioni": [
+   "Collega una maniglia standard a una torre e porta il cavo sulla puleggia più alta.",
+   "Con il fianco rivolto al cavo, afferra la maniglia con una mano e allontanati dalla torre. Devi trovarti a circa un braccio di distanza dalla puleggia, con il carico in tensione sul cavo. Il braccio teso deve essere allineato con il cavo.",
+   "Con i piedi alla larghezza delle spalle, porta in alto l'altra mano e afferra la maniglia con entrambe le mani. Le braccia devono restare completamente distese.",
+   "Con un unico movimento, tira la maniglia verso il basso e attraverso il corpo fino al ginocchio anteriore, ruotando il busto.",
+   "Mantieni schiena e braccia dritte e addominali contratti mentre ruoti il piede posteriore e fletti le ginocchia per ottenere la massima escursione.",
+   "Mantieni la posizione e le braccia tese. Torna alla posizione neutra in modo lento e controllato.",
+   "Ripeti fino al cedimento.",
+   "Poi riposizionati e ripeti la stessa serie di movimenti dal lato opposto."
+  ]
+ },
+ "Standing_Calf_Raises": {
+  "nome": "Calf raise in piedi alla macchina (sollevamento sui polpacci)",
+  "istruzioni": [
+   "Regola la leva imbottita della macchina per calf raise in base alla tua altezza.",
+   "Posiziona le spalle sotto i cuscini e le punte dei piedi rivolte in avanti (oppure usa una delle altre due posizioni descritte all'inizio del capitolo). La parte anteriore dei piedi deve essere appoggiata sopra il blocco per i polpacci, con i talloni che sporgono. Spingi la leva verso l'alto estendendo anche e ginocchia fino a stare in posizione eretta. Le ginocchia devono restare leggermente flesse, mai bloccate. Le punte dei piedi devono essere rivolte in avanti, verso l'esterno o verso l'interno, come descritto all'inizio del capitolo. Questa è la posizione di partenza.",
+   "Solleva i talloni espirando, estendendo le caviglie il più in alto possibile e contraendo i polpacci. Assicurati che il ginocchio resti fermo in ogni momento, senza alcuna flessione. Mantieni la posizione di contrazione per un secondo prima di tornare giù.",
+   "Torna lentamente alla posizione di partenza inspirando, abbassando i talloni e flettendo le caviglie fino a stirare i polpacci.",
+   "Ripeti per il numero di ripetizioni consigliato."
+  ]
+ },
+ "Standing_Concentration_Curl": {
+  "nome": "Curl di concentrazione in piedi",
+  "istruzioni": [
+   "Prendi un manubrio con la mano che lavora e inclinati in avanti. Lascia pendere il braccio che lavora perpendicolare al suolo, con il gomito rivolto verso l'esterno. Questa è la posizione di partenza.",
+   "Fletti il gomito per eseguire il curl del peso, mantenendo fermo il braccio. In cima alla ripetizione, contrai il bicipite e fai una pausa.",
+   "Riabbassa il manubrio fino alla posizione di partenza.",
+   "Ripeti il movimento per il numero di ripetizioni prestabilito."
+  ]
+ }
+}
