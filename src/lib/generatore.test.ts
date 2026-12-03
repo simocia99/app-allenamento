@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { generaPiano, alternative, type Piano } from './generatore'
+import { generaPiano, alternative, idoneoPrincipale, type Piano } from './generatore'
 import type { Esercizio, Profilo, Obiettivo, Dotazione, Livello, Gruppo } from '../types'
 import dati from '../data/exercises.it.json'
 
@@ -115,7 +115,7 @@ describe('generaPiano – regole', () => {
 
   it('forza: 3–6 rip solo per il primo esercizio a pesi liberi di ogni pattern fondamentale, gli altri 6–10', () => {
     const PRINC = ['squat', 'hinge', 'spinta_orizzontale', 'spinta_verticale', 'tirata_orizzontale', 'tirata_verticale']
-    const LIBERI = ['bilanciere', 'manubri', 'kettlebell', 'corpo_libero', 'bilanciere_ez']
+    const LIBERI = ['bilanciere', 'manubri', 'kettlebell', 'bilanciere_ez'] // il corpo libero non è mai "principale" (3–6)
     for (const dotazione of DOTAZIONI) for (const giorni of GIORNI) {
       const piano = generaPiano({ ...BASE, obiettivo: 'forza', dotazione, giorni }, ES)
       for (const s of piano.sedute) {
@@ -146,6 +146,16 @@ describe('generaPiano – regole', () => {
     }
   })
 
+  it('forza: nessun esercizio a corpo libero prescritto a 3–6 ripetizioni', () => {
+    for (const dotazione of DOTAZIONI) for (const giorni of GIORNI) for (const esperienza of LIVELLI) {
+      const piano = generaPiano({ ...BASE, obiettivo: 'forza', dotazione, giorni, esperienza }, ES)
+      for (const s of piano.sedute) for (const pr of s.esercizi) {
+        const e = byId.get(pr.esercizioId)!
+        if (e.attrezzo === 'corpo_libero' && isComposto(e) && e.pattern !== 'pliometria') expect(pr.ripMax, e.nomeEn).toBeGreaterThan(6)
+      }
+    }
+  })
+
   it('forza in palestra (intermedio/avanzato): lo stacco da terra con bilanciere è in scheda', () => {
     for (const esperienza of ['intermedio', 'avanzato'] as Livello[]) for (const giorni of GIORNI) {
       const piano = generaPiano({ ...BASE, obiettivo: 'forza', esperienza, giorni }, ES)
@@ -156,13 +166,30 @@ describe('generaPiano – regole', () => {
     expect(conSchiena.sedute.flatMap((s) => s.esercizi.map((x) => x.esercizioId))).not.toContain('Barbell_Deadlift')
   })
 
-  it('niente quasi-doppioni: mai due multiarticolari con stesso pattern e stesso attrezzo nella stessa seduta (palestra/manubri)', () => {
-    for (const obiettivo of OBIETTIVI) for (const giorni of GIORNI) for (const esperienza of LIVELLI) for (const dotazione of [['palestra'], ['manubri']] as Dotazione[][]) {
-      const piano = generaPiano({ ...BASE, obiettivo, giorni, esperienza, dotazione }, ES)
+  it('niente quasi-doppioni: mai due multiarticolari con stesso pattern e stesso attrezzo nella stessa seduta', () => {
+    const firma = (e: Esercizio) => `${e.pattern}|${e.attrezzo}`
+    for (const obiettivo of OBIETTIVI) for (const giorni of GIORNI) for (const esperienza of LIVELLI) for (const dotazione of [['palestra'], ['manubri'], ['corpo_libero']] as Dotazione[][]) {
+      const p: Profilo = { ...BASE, obiettivo, giorni, esperienza, dotazione }
+      const piano = generaPiano(p, ES)
       for (const s of piano.sedute) {
-        const firme = s.esercizi.map((pr) => byId.get(pr.esercizioId)!).filter(isComposto).map((e) => `${e.pattern}|${e.attrezzo}`)
-        if (dotazione[0] === 'palestra') expect(new Set(firme).size, `${obiettivo} ${giorni} ${esperienza} ${s.nome} ${firme}`).toBe(firme.length)
-        expect(s.esercizi.map((pr) => byId.get(pr.esercizioId)!.nomeEn)).not.toContain('Kneeling Squat')
+        const es = s.esercizi.map((pr) => byId.get(pr.esercizioId)!)
+        expect(es.map((e) => e.nomeEn)).not.toContain('Kneeling Squat')
+        const comp = es.filter(isComposto)
+        const firme = comp.map(firma)
+        if (dotazione[0] !== 'corpo_libero') {
+          expect(new Set(firme).size, `${obiettivo} ${giorni} ${esperienza} ${dotazione} ${s.nome} ${firme}`).toBe(firme.length)
+          continue
+        }
+        // corpo libero: un doppione è ammesso solo se il gruppo non offre alcuna alternativa idonea con firma diversa
+        const presenti = new Set(firme)
+        const usati = new Set(es.map((e) => e.id))
+        for (const sig of presenti) {
+          const doppi = comp.filter((e) => firma(e) === sig)
+          if (doppi.length < 2) continue
+          const g = doppi[0].gruppo
+          const alternative = ES.filter((e) => e.gruppo === g && !usati.has(e.id) && idoneoPrincipale(e, p) && !(isComposto(e) && presenti.has(firma(e))))
+          expect(alternative.map((e) => e.nomeEn), `${obiettivo} ${giorni} ${esperienza} ${s.nome} ${sig}`).toEqual([])
+        }
       }
     }
   })
