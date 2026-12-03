@@ -77,6 +77,21 @@ describe('classify', () => {
       expect(classify(e).pattern, n).not.toBe('spinta_orizzontale')
     }
   })
+  it('overhead triceps extensions also load the shoulder', () => {
+    for (const n of ['Standing Dumbbell Triceps Extension', 'Decline Dumbbell Triceps Extension', 'Cable Rope Overhead Triceps Extension',
+      'Triceps Overhead Extension with Rope', 'Seated Triceps Press', 'Standing Overhead Barbell Triceps Extension', 'Kettlebell Overhead Triceps Extension',
+      'EZ-Bar Skullcrusher', 'Lying Triceps Press']) {
+      const e = all.find((x) => x.name === n)!
+      expect(e, n).toBeDefined()
+      expect(classify(e).zone, n).toEqual(expect.arrayContaining(['spalla', 'gomito']))
+    }
+  })
+  it('pushdowns and kickbacks stay elbow-only', () => {
+    for (const n of ['Triceps Pushdown', 'Tricep Dumbbell Kickback', 'Triceps Pushdown - Rope Attachment']) {
+      const e = all.find((x) => x.name === n)!
+      expect(classify(e).zone, n).not.toContain('spalla')
+    }
+  })
   it('every non-mobilita non-cardio exercise has a zone', () => {
     const empty = all.filter((e) => {
       const r = classify(e)

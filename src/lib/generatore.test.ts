@@ -11,7 +11,9 @@ const BASE: Profilo = {
   giorni: 4, durataMin: 60, dotazione: ['palestra'], infortuni: [], attivita: 'moderato',
 }
 
-const RANGE: Record<Livello, [number, number]> = { principiante: [8, 10], intermedio: [10, 16], avanzato: [14, 20] }
+const RANGE_IPERTROFIA: Record<Livello, [number, number]> = { principiante: [8, 10], intermedio: [10, 16], avanzato: [14, 20] }
+const RANGE_FORZA: Record<Livello, [number, number]> = { principiante: [6, 8], intermedio: [8, 12], avanzato: [10, 14] }
+const range = (o: Obiettivo, l: Livello) => (o === 'forza' ? RANGE_FORZA : RANGE_IPERTROFIA)[l]
 const OBIETTIVI: Obiettivo[] = ['massa', 'dimagrimento', 'ricomposizione', 'forza']
 const GIORNI = [2, 3, 4, 5, 6] as const
 const DOTAZIONI: Dotazione[][] = [['palestra'], ['corpo_libero']]
@@ -48,7 +50,7 @@ describe('generaPiano – matrice obiettivo × giorni × dotazione × esperienza
         }
       }
       const vol = serieSettimanali(piano)
-      const [min, max] = RANGE[esperienza]
+      const [min, max] = range(obiettivo, esperienza)
       for (const g of ['petto', 'dorso', 'quadricipiti'] as Gruppo[]) {
         expect(vol[g] ?? 0, `${g}`).toBeGreaterThanOrEqual(min)
         expect(vol[g] ?? 0, `${g}`).toBeLessThanOrEqual(max)
@@ -64,7 +66,7 @@ describe('generaPiano – regole', () => {
     for (const giorni of [3, 4, 5, 6] as const) for (const esperienza of LIVELLI) {
       const piano = generaPiano({ ...BASE, giorni, esperienza }, ES)
       const vol = serieSettimanali(piano)
-      const [min, max] = RANGE[esperienza]
+      const [min, max] = range('massa', esperienza)
       for (const g of ['petto', 'dorso', 'spalle', 'quadricipiti', 'femorali', 'glutei'] as Gruppo[]) {
         expect(vol[g] ?? 0, `${g} ${giorni} ${esperienza}`).toBeGreaterThanOrEqual(min)
         expect(vol[g] ?? 0, `${g} ${giorni} ${esperienza}`).toBeLessThanOrEqual(max)
@@ -111,17 +113,70 @@ describe('generaPiano – regole', () => {
     expect(piano.avvisi.length).toBeGreaterThan(0)
   })
 
-  it('forza: composti con ripMax ≤ 6, ripMin 3, recupero ≥180 s', () => {
-    for (const dotazione of DOTAZIONI) {
-      const piano = generaPiano({ ...BASE, obiettivo: 'forza', dotazione }, ES)
-      for (const s of piano.sedute) for (const pr of s.esercizi) {
-        const e = byId.get(pr.esercizioId)!
-        if (isComposto(e)) {
-          expect(pr.ripMax).toBeLessThanOrEqual(6)
-          if (e.pattern !== 'pliometria' && e.pattern !== 'olimpico') {
+  it('forza: 3–6 rip solo per il primo esercizio a pesi liberi di ogni pattern fondamentale, gli altri 6–10', () => {
+    const PRINC = ['squat', 'hinge', 'spinta_orizzontale', 'spinta_verticale', 'tirata_orizzontale', 'tirata_verticale']
+    const LIBERI = ['bilanciere', 'manubri', 'kettlebell', 'corpo_libero', 'bilanciere_ez']
+    for (const dotazione of DOTAZIONI) for (const giorni of GIORNI) {
+      const piano = generaPiano({ ...BASE, obiettivo: 'forza', dotazione, giorni }, ES)
+      for (const s of piano.sedute) {
+        const visti = new Set<string>()
+        let pesanti = 0
+        for (const pr of s.esercizi) {
+          const e = byId.get(pr.esercizioId)!
+          if (!isComposto(e) || e.pattern === 'pliometria' || e.pattern === 'olimpico') continue
+          const principale = PRINC.includes(e.pattern) && LIBERI.includes(e.attrezzo) && !visti.has(e.pattern)
+          if (principale) visti.add(e.pattern)
+          if (/good ?morning/i.test(e.nomeEn)) { expect(pr.ripMin).toBeGreaterThanOrEqual(8); continue }
+          if (principale) {
+            pesanti++
             expect(pr.ripMin).toBe(3)
+            expect(pr.ripMax).toBeLessThanOrEqual(6)
+            expect(pr.rir).toBeLessThanOrEqual(2)
             expect(pr.recuperoSec).toBeGreaterThanOrEqual(180)
             expect(pr.recuperoSec).toBeLessThanOrEqual(300)
+          } else {
+            expect(pr.ripMin, e.nomeEn).toBe(6)
+            expect(pr.ripMax).toBe(10)
+            expect(pr.recuperoSec).toBeGreaterThanOrEqual(120)
+            expect(pr.recuperoSec).toBeLessThanOrEqual(180)
+          }
+        }
+        if (dotazione[0] === 'palestra') expect(pesanti, s.nome).toBeGreaterThan(0)
+      }
+    }
+  })
+
+  it('forza in palestra (intermedio/avanzato): lo stacco da terra con bilanciere è in scheda', () => {
+    for (const esperienza of ['intermedio', 'avanzato'] as Livello[]) for (const giorni of GIORNI) {
+      const piano = generaPiano({ ...BASE, obiettivo: 'forza', esperienza, giorni }, ES)
+      const ids = piano.sedute.flatMap((s) => s.esercizi.map((x) => x.esercizioId))
+      expect(ids, `${esperienza} ${giorni}`).toContain('Barbell_Deadlift')
+    }
+    const conSchiena = generaPiano({ ...BASE, obiettivo: 'forza', infortuni: ['schiena_bassa'] }, ES)
+    expect(conSchiena.sedute.flatMap((s) => s.esercizi.map((x) => x.esercizioId))).not.toContain('Barbell_Deadlift')
+  })
+
+  it('niente quasi-doppioni: mai due multiarticolari con stesso pattern e stesso attrezzo nella stessa seduta (palestra/manubri)', () => {
+    for (const obiettivo of OBIETTIVI) for (const giorni of GIORNI) for (const esperienza of LIVELLI) for (const dotazione of [['palestra'], ['manubri']] as Dotazione[][]) {
+      const piano = generaPiano({ ...BASE, obiettivo, giorni, esperienza, dotazione }, ES)
+      for (const s of piano.sedute) {
+        const firme = s.esercizi.map((pr) => byId.get(pr.esercizioId)!).filter(isComposto).map((e) => `${e.pattern}|${e.attrezzo}`)
+        if (dotazione[0] === 'palestra') expect(new Set(firme).size, `${obiettivo} ${giorni} ${esperienza} ${s.nome} ${firme}`).toBe(firme.length)
+        expect(s.esercizi.map((pr) => byId.get(pr.esercizioId)!.nomeEn)).not.toContain('Kneeling Squat')
+      }
+    }
+  })
+
+  it('con attrezzi caricabili niente esercizi a corpo libero per gli arti inferiori; pesi liberi prima delle macchine', () => {
+    for (const dotazione of [['palestra'], ['manubri']] as Dotazione[][]) for (const giorni of GIORNI) {
+      const piano = generaPiano({ ...BASE, dotazione, giorni }, ES)
+      for (const s of piano.sedute) {
+        const es = s.esercizi.map((pr) => byId.get(pr.esercizioId)!)
+        expect(es.map((e) => e.id)).not.toContain('Bodyweight_Squat')
+        for (let i = 1; i < es.length; i++) {
+          const a = es[i - 1], b = es[i]
+          if (a.gruppo === b.gruppo && isComposto(a) && isComposto(b) && ['cavi', 'macchine'].includes(a.attrezzo)) {
+            expect(['bilanciere', 'manubri'], `${a.nomeEn} prima di ${b.nomeEn}`).not.toContain(b.attrezzo)
           }
         }
       }
@@ -132,6 +187,7 @@ describe('generaPiano – regole', () => {
     const piano = generaPiano(BASE, ES)
     for (const s of piano.sedute) for (const pr of s.esercizi) {
       const e = byId.get(pr.esercizioId)!
+      if (/good ?morning/i.test(e.nomeEn)) { expect(pr.ripMin).toBeGreaterThanOrEqual(8); continue }
       if (isComposto(e) && e.pattern !== 'pliometria' && e.pattern !== 'olimpico') { expect(pr.ripMin).toBe(6); expect(pr.ripMax).toBe(10) }
       if (e.pattern === 'isolamento') { expect(pr.ripMin).toBe(10); expect(pr.ripMax).toBe(15) }
     }
