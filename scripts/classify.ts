@@ -60,6 +60,9 @@ const ZONE_PATTERN: Record<Pattern, Zona[]> = {
 
 const ZONE_MUSCLE: Record<string, Zona[]> = {
   forearms: ['polso'], neck: ['collo'], calves: ['caviglia'], triceps: ['gomito'], biceps: ['gomito'],
+  shoulders: ['spalla'], 'lower back': ['schiena_bassa'], chest: ['spalla'], glutes: ['anca'],
+  quadriceps: ['ginocchio'], hamstrings: ['ginocchio', 'anca'], adductors: ['anca'], abductors: ['anca'],
+  abdominals: ['schiena_bassa'], traps: ['collo', 'spalla'], lats: ['spalla'], 'middle back': ['spalla'],
 }
 
 /** Ordered keyword rules (first match wins), applied case-insensitively to the name. */
@@ -102,7 +105,7 @@ export function classify(src: SourceExercise): Classification {
       matched = true
     }
     for (const [re, p] of matched ? [] : RULES) {
-      if (re.test(name)) {
+      if (re.test(name) && (p !== 'spinta_orizzontale' || ['chest', 'triceps', 'shoulders'].includes(first))) {
         pattern = p
         matched = true
         break

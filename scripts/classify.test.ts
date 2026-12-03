@@ -70,4 +70,18 @@ describe('classify', () => {
     expect(r.pattern).toBe('spinta_orizzontale')
     expect(r.zone).toEqual(expect.arrayContaining(['spalla', 'gomito']))
   })
+  it('bench as furniture does not make a press', () => {
+    for (const n of ['Lying High Bench Barbell Curl', 'Flat Bench Lying Leg Raise']) {
+      const e = all.find((x) => x.name === n)!
+      expect(e, n).toBeDefined()
+      expect(classify(e).pattern, n).not.toBe('spinta_orizzontale')
+    }
+  })
+  it('every non-mobilita non-cardio exercise has a zone', () => {
+    const empty = all.filter((e) => {
+      const r = classify(e)
+      return r.gruppo !== 'mobilita' && r.gruppo !== 'cardio' && r.zone.length === 0
+    })
+    expect(empty.map((e) => e.name)).toEqual([])
+  })
 })
