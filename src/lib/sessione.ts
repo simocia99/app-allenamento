@@ -1,0 +1,38 @@
+import type { SedutaLog, SerieLog } from './db'
+import type { Piano } from './generatore'
+
+/** Sedute completate del solo piano indicato (dopo una rigenerazione si riparte da 0, lo storico resta). */
+export function seduteCompletate(log: SedutaLog[], pianoId: string): number {
+  return log.filter((l) => l.completata && l.pianoId === pianoId).length
+}
+
+const arrotonda25 = (kg: number) => Math.round(kg / 2.5) * 2.5
+
+/** Rampa di riscaldamento sul primo esercizio: 40%×8, 60%×5, 80%×3. Fino a 20 kg: una serie a vuoto / corpo libero. */
+export function riscaldamento(kgLavoro: number): { kg: number; rip: number }[] {
+  if (!Number.isFinite(kgLavoro) || kgLavoro <= 20) return [{ kg: 0, rip: 10 }]
+  return [[0.4, 8], [0.6, 5], [0.8, 3]].map(([f, rip]) => ({ kg: arrotonda25(kgLavoro * f), rip }))
+}
+
+/** Serie dell'ultima seduta completata (per data) che contiene l'esercizio. */
+export function ultimoStorico(log: SedutaLog[], esercizioId: string): SerieLog[] {
+  const candidate = log
+    .filter((l) => l.completata && l.serie.some((s) => s.esercizioId === esercizioId))
+    .sort((a, b) => a.data.localeCompare(b.data))
+  const ultima = candidate[candidate.length - 1]
+  return ultima ? ultima.serie.filter((s) => s.esercizioId === esercizioId) : []
+}
+
+/** Sostituisce un esercizio in una seduta mantenendo la prescrizione (immutabile). */
+export function sostituisciEsercizio(piano: Piano, indiceSeduta: number, vecchioId: string, nuovoId: string): Piano {
+  return {
+    ...piano,
+    sedute: piano.sedute.map((s, i) =>
+      i !== indiceSeduta ? s : { ...s, esercizi: s.esercizi.map((p) => (p.esercizioId === vecchioId ? { ...p, esercizioId: nuovoId } : p)) }),
+  }
+}
+
+/** Secondi rimanenti da un timestamp di fine (robusto a tab in background). */
+export function tempoRimanente(fineMs: number, oraMs: number): number {
+  return Math.max(0, Math.ceil((fineMs - oraMs) / 1000))
+}
