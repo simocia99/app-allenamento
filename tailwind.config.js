@@ -1,6 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
+  // hover: solo con mouse/trackpad (niente stati "appiccicati" dopo un tocco su iPhone)
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       fontFamily: {
