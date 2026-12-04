@@ -105,6 +105,21 @@ describe('backup', () => {
     expect(await db.foto.count()).toBe(1)
     expect(await infoBackup(await zipConDati({ ...base }))).toEqual({ conFoto: false })
   })
+  it('profilo con o senza nome; nome non testuale rifiutato', async () => {
+    const prof = { id: 'me', aggiornatoIl: 'x', pesoKg: 70, altezzaCm: 170, eta: 40 }
+    expect((await importaBackup(await zipConDati({ ...base, profilo: [prof] }))).ok).toBe(true)
+    expect((await importaBackup(await zipConDati({ ...base, profilo: [{ ...prof, nome: 'Anna' }] }))).ok).toBe(true)
+    expect((await db.profilo.get('me'))?.nome).toBe('Anna')
+    expect(await importaBackup(await zipConDati({ ...base, profilo: [{ ...prof, nome: 42 }] }))).toEqual({ ok: false, errore: 'Backup non valido: profilo' })
+  })
+  it('l’avatar (data URL in impostazioni) fa il giro esporta → importa', async () => {
+    const avatar = 'data:image/jpeg;base64,/9j/4AAQSkZJRg=='
+    await db.impostazioni.put({ chiave: 'avatar', valore: avatar })
+    const blob = await esportaBackup(false)
+    await svuota()
+    expect((await importaBackup(blob)).ok).toBe(true)
+    expect((await db.impostazioni.get('avatar'))?.valore).toBe(avatar)
+  })
   it('nomeFileBackup', () => {
     expect(nomeFileBackup(new Date(2026, 11, 4))).toBe('allenamento-backup-2026-12-04.zip')
   })

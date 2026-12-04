@@ -39,3 +39,13 @@ export async function ridimensiona(file: Blob, max = 1280): Promise<Blob> {
     return out
   } finally { dec.chiudi() }
 }
+
+/** Blob → data URL (per conservare l'avatar come stringa: passa intatto nel JSON del backup). */
+export function aDataUrl(b: Blob): Promise<string> {
+  return new Promise((ok, ko) => {
+    const r = new FileReader()
+    r.onload = () => (typeof r.result === 'string' ? ok(r.result) : ko(new Error(ERRORE_FORMATO)))
+    r.onerror = () => ko(new Error(ERRORE_FORMATO))
+    r.readAsDataURL(b)
+  })
+}

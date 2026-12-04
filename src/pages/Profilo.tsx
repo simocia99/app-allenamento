@@ -1,9 +1,12 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, salvaProfilo } from '../lib/db'
 import { bmi, bmr, tdee, obiettivoCalorico, categoriaBmi, validaProfilo } from '../lib/calcoli'
 import { parseDecimale } from '../lib/numeri'
+import { aDataUrl, ridimensiona } from '../lib/foto'
+import Avatar from '../components/Avatar'
+import { IconaFoto, IconaIngranaggio } from '../components/Icone'
 import type { Attivita, Dotazione, Livello, Obiettivo, Profilo as ProfiloT, Zona } from '../types'
 
 const OBIETTIVI: [Obiettivo, string][] = [['massa', 'Aumentare massa'], ['dimagrimento', 'Dimagrire'], ['ricomposizione', 'Ricomposizione'], ['forza', 'Forza']]
@@ -12,8 +15,8 @@ const DOTAZIONI: [Dotazione, string][] = [['palestra', 'Palestra completa'], ['m
 const ZONE: [Zona, string][] = [['spalla', 'Spalla'], ['gomito', 'Gomito'], ['polso', 'Polso'], ['schiena_bassa', 'Schiena bassa'], ['anca', 'Anca'], ['ginocchio', 'Ginocchio'], ['caviglia', 'Caviglia'], ['collo', 'Collo']]
 const ATTIVITA: [Attivita, string][] = [['sedentario', 'Sedentario (lavoro da scrivania)'], ['leggero', 'Leggero (1–3 giorni di sport)'], ['moderato', 'Moderato (3–5 giorni)'], ['attivo', 'Attivo (6–7 giorni)'], ['molto_attivo', 'Molto attivo (lavoro fisico + sport)']]
 
-const input = 'mt-1 block min-h-[48px] w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-lg text-zinc-100 focus:border-orange-400 focus:outline-none'
-const label = 'block text-sm font-medium text-zinc-300'
+const input = 'campo mt-1.5'
+const label = 'campo-label'
 
 const virgola = (n: number) => String(n).replace('.', ',')
 
@@ -21,14 +24,15 @@ function toggle<T>(arr: T[], v: T): T[] {
   return arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v]
 }
 
-interface Bozza { sesso?: 'M' | 'F'; eta: string; altezzaCm: string; pesoKg: string; obiettivo?: Obiettivo; esperienza?: Livello; giorni: string; durataMin: string; dotazione: Dotazione[]; infortuni: Zona[]; attivita?: Attivita }
-const vuota: Bozza = { eta: '', altezzaCm: '', pesoKg: '', giorni: '3', durataMin: '60', dotazione: [], infortuni: [] }
+interface Bozza { nome: string; sesso?: 'M' | 'F'; eta: string; altezzaCm: string; pesoKg: string; obiettivo?: Obiettivo; esperienza?: Livello; giorni: string; durataMin: string; dotazione: Dotazione[]; infortuni: Zona[]; attivita?: Attivita }
+const vuota: Bozza = { nome: '', eta: '', altezzaCm: '', pesoKg: '', giorni: '3', durataMin: '60', dotazione: [], infortuni: [] }
 
 function aProfilo(b: Bozza): Partial<ProfiloT> {
   const n = (s: string) => (s.trim() === '' ? undefined : Number(s))
   // accetta "80,5" e "80.5"; testo non numerico → NaN così la validazione lo segnala
   const dec = (s: string) => (s.trim() === '' ? undefined : parseDecimale(s) ?? NaN)
-  return { sesso: b.sesso, eta: n(b.eta), altezzaCm: dec(b.altezzaCm), pesoKg: dec(b.pesoKg), obiettivo: b.obiettivo, esperienza: b.esperienza, giorni: n(b.giorni) as ProfiloT['giorni'], durataMin: n(b.durataMin), dotazione: b.dotazione, infortuni: b.infortuni, attivita: b.attivita }
+  const nome = b.nome.trim().slice(0, 40)
+  return { ...(nome ? { nome } : {}), sesso: b.sesso, eta: n(b.eta), altezzaCm: dec(b.altezzaCm), pesoKg: dec(b.pesoKg), obiettivo: b.obiettivo, esperienza: b.esperienza, giorni: n(b.giorni) as ProfiloT['giorni'], durataMin: n(b.durataMin), dotazione: b.dotazione, infortuni: b.infortuni, attivita: b.attivita }
 }
 
 function Scelta<T extends string>({ opzioni, valore, onChange, nome }: { opzioni: [T, string][]; valore?: T; onChange: (v: T) => void; nome: string }) {
@@ -36,7 +40,7 @@ function Scelta<T extends string>({ opzioni, valore, onChange, nome }: { opzioni
     <div role="radiogroup" aria-label={nome} className="mt-1 flex flex-wrap gap-2">
       {opzioni.map(([v, t]) => (
         <button key={v} type="button" role="radio" aria-checked={valore === v} onClick={() => onChange(v)}
-          className={`min-h-[48px] rounded-lg border px-4 text-base font-medium ${valore === v ? 'border-orange-400 bg-orange-400 text-zinc-950' : 'border-zinc-700 bg-zinc-900 text-zinc-200'}`}>{t}</button>
+          className={`min-h-[48px] px-5 text-base ${valore === v ? 'chip-on' : 'chip-off'}`}>{t}</button>
       ))}
     </div>
   )
@@ -46,8 +50,8 @@ function Check<T extends string>({ opzioni, valori, onChange }: { opzioni: [T, s
   return (
     <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
       {opzioni.map(([v, t]) => (
-        <label key={v} className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-base text-zinc-100">
-          <input type="checkbox" className="h-6 w-6 accent-orange-400" checked={valori.includes(v)} onChange={() => onChange(toggle(valori, v))} />
+        <label key={v} className={`flex min-h-[52px] cursor-pointer items-center gap-3 rounded-2xl px-4 text-base transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-notte-700 ${valori.includes(v) ? 'border border-acciaio-400 bg-acciaio-100/90 text-slate-900' : 'vetro text-slate-800'}`}>
+          <input type="checkbox" className="h-5 w-5 accent-acciaio-600" checked={valori.includes(v)} onChange={() => onChange(toggle(valori, v))} />
           {t}
         </label>
       ))}
@@ -57,23 +61,24 @@ function Check<T extends string>({ opzioni, valori, onChange }: { opzioni: [T, s
 
 function Card({ titolo, valore, sub }: { titolo: string; valore: string; sub?: string }) {
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-      <p className="text-sm text-zinc-400">{titolo}</p>
-      <p className="mt-1 text-2xl font-bold text-orange-400">{valore}</p>
-      {sub && <p className="text-sm text-zinc-300">{sub}</p>}
+    <div className="card p-4">
+      <p className="text-sm text-slate-600">{titolo}</p>
+      <p className="mt-1 text-[24px] font-light leading-tight tracking-tight text-slate-900">{valore}</p>
+      {sub && <p className="mt-0.5 text-sm text-slate-600">{sub}</p>}
     </div>
   )
 }
 
 export default function Profilo() {
   const salvato = useLiveQuery(() => db.profilo.get('me'), [], null)
+  const nav = useNavigate()
   const [bozza, setBozza] = useState<Bozza>(vuota)
   const [tentato, setTentato] = useState(false)
   const [msg, setMsg] = useState('')
 
   useEffect(() => {
     if (salvato) {
-      setBozza({ sesso: salvato.sesso, eta: String(salvato.eta), altezzaCm: virgola(salvato.altezzaCm), pesoKg: virgola(salvato.pesoKg), obiettivo: salvato.obiettivo, esperienza: salvato.esperienza, giorni: String(salvato.giorni), durataMin: String(salvato.durataMin), dotazione: salvato.dotazione, infortuni: salvato.infortuni, attivita: salvato.attivita })
+      setBozza({ nome: salvato.nome ?? '', sesso: salvato.sesso, eta: String(salvato.eta), altezzaCm: virgola(salvato.altezzaCm), pesoKg: virgola(salvato.pesoKg), obiettivo: salvato.obiettivo, esperienza: salvato.esperienza, giorni: String(salvato.giorni), durataMin: String(salvato.durataMin), dotazione: salvato.dotazione, infortuni: salvato.infortuni, attivita: salvato.attivita })
     }
   }, [salvato])
 
@@ -84,8 +89,11 @@ export default function Profilo() {
     e.preventDefault()
     setTentato(true)
     if (errori.length > 0) return
+    const primo = salvato === undefined
     await salvaProfilo(aProfilo(bozza) as ProfiloT)
     setMsg('Profilo salvato.')
+    // primo salvataggio dal benvenuto: si va alla Home
+    if (primo) nav('/')
   }
 
   const p = salvato ?? undefined
@@ -93,31 +101,42 @@ export default function Profilo() {
 
   return (
     <section className="pb-8">
-      <h1 className="text-2xl font-bold text-orange-400">Profilo</h1>
-      <Link to="/impostazioni" className="mt-2 inline-flex min-h-[44px] items-center text-base text-orange-400 underline">Impostazioni e offline</Link>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="titolo-pagina">{salvato ? <>Il tuo <b>profilo</b></> : <>Parlaci di <b>te</b></>}</h1>
+        <Link to="/impostazioni" aria-label="Impostazioni e offline" className="vetro flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-800">
+          <IconaIngranaggio size={20} />
+        </Link>
+      </div>
+      {!salvato && <p className="mt-2 testo-2">Bastano un paio di minuti: da qui nasce la tua scheda.</p>}
+
+      <FotoProfilo nome={bozza.nome.trim() || salvato?.nome} />
 
       {p && ob && (
-        <div className="mt-4">
+        <div className="mt-6">
           <div className="grid grid-cols-2 gap-3">
-            <Card titolo="BMI" valore={String(bmi(p.pesoKg, p.altezzaCm))} sub={categoriaBmi(bmi(p.pesoKg, p.altezzaCm)) + ' (OMS)'} />
+            <Card titolo="BMI" valore={String(bmi(p.pesoKg, p.altezzaCm)).replace('.', ',')} sub={categoriaBmi(bmi(p.pesoKg, p.altezzaCm)) + ' (OMS)'} />
             <Card titolo="BMR" valore={`${Math.round(bmr(p))} kcal`} />
             <Card titolo="TDEE" valore={`${Math.round(tdee(p))} kcal`} />
             <Card titolo="Calorie obiettivo" valore={`${ob.kcal} kcal`} />
             <Card titolo="Proteine" valore={`${ob.proteineG} g/giorno`} />
           </div>
-          <p className="mt-3 text-sm text-zinc-400">Stime indicative, non sostituiscono il parere di un medico o nutrizionista. {ob.nota}</p>
+          <p className="mt-3 text-sm text-slate-600">Stime indicative, non sostituiscono il parere di un medico o nutrizionista. {ob.nota}</p>
         </div>
       )}
 
-      <form onSubmit={onSalva} noValidate className="mt-6 space-y-5">
+      <form onSubmit={onSalva} noValidate className="card mt-6 space-y-6 p-5">
+        <div><label className={label} htmlFor="nome">Come ti chiami?</label>
+          <input id="nome" className={input} type="text" autoComplete="given-name" maxLength={40} placeholder="Facoltativo" value={bozza.nome} onChange={e => set('nome', e.target.value)} /></div>
         <div><span className={label}>Sesso</span>
           <Scelta nome="Sesso" opzioni={[['M', 'Maschio'], ['F', 'Femmina']]} valore={bozza.sesso} onChange={v => set('sesso', v)} /></div>
-        <div><label className={label} htmlFor="eta">Età</label>
-          <input id="eta" className={input} type="number" inputMode="numeric" value={bozza.eta} onChange={e => set('eta', e.target.value)} /></div>
-        <div><label className={label} htmlFor="alt">Altezza (cm)</label>
-          <input id="alt" className={input} type="text" inputMode="decimal" autoComplete="off" value={bozza.altezzaCm} onChange={e => set('altezzaCm', e.target.value)} /></div>
-        <div><label className={label} htmlFor="peso">Peso (kg)</label>
-          <input id="peso" className={input} type="text" inputMode="decimal" autoComplete="off" value={bozza.pesoKg} onChange={e => set('pesoKg', e.target.value)} /></div>
+        <div className="grid grid-cols-3 gap-3">
+          <div><label className={label} htmlFor="eta">Età</label>
+            <input id="eta" className={input} type="number" inputMode="numeric" value={bozza.eta} onChange={e => set('eta', e.target.value)} /></div>
+          <div><label className={label} htmlFor="alt">Altezza (cm)</label>
+            <input id="alt" className={input} type="text" inputMode="decimal" autoComplete="off" value={bozza.altezzaCm} onChange={e => set('altezzaCm', e.target.value)} /></div>
+          <div><label className={label} htmlFor="peso">Peso (kg)</label>
+            <input id="peso" className={input} type="text" inputMode="decimal" autoComplete="off" value={bozza.pesoKg} onChange={e => set('pesoKg', e.target.value)} /></div>
+        </div>
         <div><span className={label}>Obiettivo</span>
           <Scelta nome="Obiettivo" opzioni={OBIETTIVI} valore={bozza.obiettivo} onChange={v => set('obiettivo', v)} /></div>
         <div><span className={label}>Esperienza</span>
@@ -137,14 +156,46 @@ export default function Profilo() {
           </select></div>
 
         {tentato && errori.length > 0 && (
-          <ul role="alert" className="space-y-1 rounded-lg border border-red-500 bg-red-950 p-3 text-sm text-red-200">
+          <ul role="alert" className="errore space-y-1 text-sm">
             {errori.map(m => <li key={m}>{m}</li>)}
           </ul>
         )}
-        {msg && <p role="status" className="text-green-400">{msg}</p>}
-        <button type="submit" disabled={tentato && errori.length > 0}
-          className="min-h-[48px] w-full rounded-lg bg-orange-400 px-4 text-lg font-bold text-zinc-950 disabled:opacity-50">Salva profilo</button>
+        {msg && <p role="status" className="font-medium text-emerald-700">{msg}</p>}
+        <button type="submit" disabled={tentato && errori.length > 0} className="btn-primario h-[56px] w-full text-[17px]">Salva profilo</button>
       </form>
     </section>
+  )
+}
+
+/** Foto profilo facoltativa: ridotta a 256 px e salvata come data URL in impostazioni 'avatar'. */
+function FotoProfilo({ nome }: { nome?: string }) {
+  const presente = useLiveQuery(async () => typeof (await db.impostazioni.get('avatar'))?.valore === 'string', [], false)
+  const [err, setErr] = useState('')
+  const [occupato, setOccupato] = useState(false)
+  async function scegli(f: File | undefined) {
+    if (!f) return
+    setErr(''); setOccupato(true)
+    try {
+      const url = await aDataUrl(await ridimensiona(f, 256))
+      await db.impostazioni.put({ chiave: 'avatar', valore: url })
+    } catch (e) { setErr(e instanceof Error ? e.message : 'Impossibile salvare la foto') }
+    finally { setOccupato(false) }
+  }
+  return (
+    <div className="card mt-5 flex items-center gap-4 p-4">
+      <Avatar nome={nome} size={64} />
+      <div className="min-w-0 flex-1">
+        <p className="font-medium text-slate-900">{nome || 'Foto profilo'}</p>
+        <div className="mt-1.5 flex flex-wrap gap-2">
+          <label className={`btn-secondario min-h-[44px] cursor-pointer px-4 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-notte-700 ${occupato ? 'opacity-50' : ''}`}>
+            <IconaFoto size={18} />{occupato ? 'Salvataggio…' : presente ? 'Cambia foto' : 'Scegli foto'}
+            <input type="file" accept="image/*" className="sr-only" disabled={occupato}
+              onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; void scegli(f) }} />
+          </label>
+          {presente && <button type="button" onClick={() => void db.impostazioni.delete('avatar')} className="btn-testo px-2 text-sm">Rimuovi</button>}
+        </div>
+        {err && <p role="alert" className="mt-1 text-sm text-red-700">{err}</p>}
+      </div>
+    </div>
   )
 }
