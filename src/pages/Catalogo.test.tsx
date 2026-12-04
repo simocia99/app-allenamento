@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import Catalogo from './Catalogo'
 import { perId } from '../data/esercizi'
 
@@ -53,5 +53,21 @@ describe('Catalogo – mappa', () => {
     render(<MemoryRouter initialEntries={['/esercizi?regione=inesistente&gruppo=boh']}><Catalogo /></MemoryRouter>)
     expect(righe().length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: 'Tutti' })).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
+describe('Catalogo – arrivo dalla Home', () => {
+  it('state.cerca mette il fuoco sulla ricerca una volta e poi viene tolto', async () => {
+    let stato: unknown = 'iniziale'
+    function Spia() { stato = useLocation().state; return null }
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/esercizi', search: '?gruppo=petto', state: { cerca: true } }]}>
+        <Routes><Route path="/esercizi" element={<><Catalogo /><Spia /></>} /></Routes>
+      </MemoryRouter>,
+    )
+    expect(screen.getByLabelText('Cerca esercizio')).toHaveFocus()
+    await waitFor(() => expect(stato).toBeNull())
+    // il filtro nell'URL resta
+    righe().forEach((el) => expect(perId.get(el.getAttribute('data-id')!)!.gruppo).toBe('petto'))
   })
 })

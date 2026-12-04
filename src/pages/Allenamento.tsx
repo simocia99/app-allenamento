@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { leggiPianoAttivo } from '../lib/piano'
 import { db, type SedutaLog, type SerieLog } from '../lib/db'
 import type { Piano, Prescrizione } from '../lib/generatore'
 import { perId } from '../data/esercizi'
@@ -266,10 +267,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
 }
 
 export default function Allenamento() {
-  const piano = useLiveQuery(async () => {
-    const tutti = await db.piani.toArray()
-    return tutti.filter((p) => p.attivo).sort((a, b) => b.creatoIl.localeCompare(a.creatoIl))[0] ?? undefined
-  }, [], null)
+  const piano = useLiveQuery(leggiPianoAttivo, [], null)
   const sedute = useLiveQuery(() => db.sedute.toArray(), [], null)
 
   if (piano === null || sedute === null) return <p className="text-slate-600">Caricamento…</p>

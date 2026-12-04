@@ -41,6 +41,14 @@ describe('Inizio', () => {
 })
 
 describe('App', () => {
+  it('su "/" la barra non compare mentre il profilo è ancora in caricamento', async () => {
+    await db.profilo.put({ ...P, id: 'me', aggiornatoIl: new Date().toISOString() })
+    render(<MemoryRouter initialEntries={['/']}><App /></MemoryRouter>)
+    // primo render: query del profilo non ancora risolta
+    expect(screen.queryByRole('navigation', { name: 'Navigazione principale' })).toBeNull()
+    expect(await screen.findByRole('navigation', { name: 'Navigazione principale' })).toBeInTheDocument()
+  })
+
   it('nasconde la barra sul benvenuto e la mostra con il profilo; il catalogo è su /esercizi', async () => {
     const { unmount } = render(<MemoryRouter initialEntries={['/']}><App /></MemoryRouter>)
     await screen.findByRole('link', { name: 'Inizia' })
