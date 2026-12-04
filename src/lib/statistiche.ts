@@ -10,6 +10,12 @@ export function e1rm(kg: number, rip: number): number {
 
 export const GRUPPI: Gruppo[] = ['petto', 'dorso', 'spalle', 'bicipiti', 'tricipiti', 'avambracci', 'addome', 'lombari', 'glutei', 'quadricipiti', 'femorali', 'polpacci', 'adduttori', 'abduttori', 'collo', 'cardio', 'mobilita']
 
+/** 'YYYY-MM-DD' viene letto come data locale (non UTC). */
+export function parseData(s: string): Date {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s)
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(s)
+}
+
 function inizioSettimana(d: Date): Date {
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate())
   x.setDate(x.getDate() - ((x.getDay() + 6) % 7))
@@ -17,7 +23,7 @@ function inizioSettimana(d: Date): Date {
 }
 
 export function serieSettimanaliPerGruppo(sedute: SedutaLog[], perId: Map<string, Esercizio>, settimanaISO?: string): Record<Gruppo, number> {
-  const ini = inizioSettimana(settimanaISO ? new Date(settimanaISO) : new Date())
+  const ini = inizioSettimana(settimanaISO ? parseData(settimanaISO) : new Date())
   const fine = new Date(ini); fine.setDate(fine.getDate() + 7)
   const r = {} as Record<Gruppo, number>
   for (const g of GRUPPI) r[g] = 0
