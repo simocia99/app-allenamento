@@ -1,0 +1,69 @@
+import { useEffect, useState } from 'react'
+import { imgUrl } from '../lib/immagini'
+
+function preferisceMenoMovimento(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+interface Props {
+  immagini: string[]
+  nome?: string
+}
+
+/** Alterna i due fotogrammi (posizione iniziale / finale) con dissolvenza ogni 1,2 s. */
+export default function AnimazioneEsercizio({ immagini, nome = 'esercizio' }: Props) {
+  const fotogrammi = immagini.slice(0, 2)
+  const [ridotto] = useState(preferisceMenoMovimento)
+  const [attivo, setAttivo] = useState(0)
+  const [inPlay, setInPlay] = useState(!ridotto)
+  const [errore, setErrore] = useState(false)
+  const anima = fotogrammi.length === 2 && !ridotto
+
+  useEffect(() => {
+    if (!anima || !inPlay) return
+    const t = window.setInterval(() => setAttivo((a) => 1 - a), 1200)
+    return () => window.clearInterval(t)
+  }, [anima, inPlay])
+
+  useEffect(() => { setErrore(false); setAttivo(0) }, [immagini.join('|')])
+
+  const box = 'relative aspect-[3/2] w-full overflow-hidden rounded-xl'
+
+  if (fotogrammi.length === 0 || errore) {
+    return (
+      <div className={`${box} flex items-center justify-center border border-zinc-800 bg-zinc-900`}>
+        <p className="text-zinc-400">Immagine non disponibile</p>
+      </div>
+    )
+  }
+
+  const alt = (i: number) => `${nome}: ${i === 0 ? 'posizione iniziale' : 'posizione finale'}`
+
+  if (!anima) {
+    return (
+      <div className={`grid gap-2 ${fotogrammi.length === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+        {fotogrammi.map((p, i) => (
+          <div key={p} className={`${box} bg-white`}>
+            <img src={imgUrl(p)} alt={alt(i)} loading="lazy" onError={() => setErrore(true)} className="h-full w-full object-contain" />
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  return (
+    <div className={`${box} bg-white`}>
+      {fotogrammi.map((p, i) => (
+        <img key={p} src={imgUrl(p)} alt={alt(i)} loading="lazy" onError={() => setErrore(true)}
+          aria-hidden={attivo !== i}
+          className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${attivo === i ? 'opacity-100' : 'opacity-0'}`} />
+      ))}
+      <button type="button" onClick={() => setInPlay((v) => !v)} aria-pressed={!inPlay}
+        aria-label={inPlay ? 'Metti in pausa l’animazione' : 'Riproduci l’animazione'}
+        className="absolute bottom-2 right-2 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-zinc-950/80 px-3 text-sm font-semibold text-zinc-100">
+        {inPlay ? '❚❚ Pausa' : '▶ Riproduci'}
+      </button>
+    </div>
+  )
+}

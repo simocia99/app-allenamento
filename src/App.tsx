@@ -1,5 +1,6 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
-import Esercizi from './pages/Esercizi'
+import Catalogo from './pages/Catalogo'
+import Esercizio from './pages/Esercizio'
 import Scheda from './pages/Scheda'
 import Allenamento from './pages/Allenamento'
 import Progressi from './pages/Progressi'
@@ -18,7 +19,8 @@ export default function App() {
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
       <main className="mx-auto max-w-2xl px-4 pt-6 pb-28">
         <Routes>
-          <Route path="/" element={<Esercizi />} />
+          <Route path="/" element={<Catalogo />} />
+          <Route path="/esercizio/:id" element={<Esercizio />} />
           <Route path="/scheda" element={<Scheda />} />
           <Route path="/allenamento" element={<Allenamento />} />
           <Route path="/progressi" element={<Progressi />} />
