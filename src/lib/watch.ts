@@ -1,5 +1,4 @@
 import { db, type SedutaLog, type WatchSeduta } from './db'
-import { parseDecimale } from './numeri'
 
 export interface DatiWatch { fcMedia: number | null; fcMax: number | null; fcMin: number | null; kcal: number | null; campioni: number | null; peso: number | null; fine: string | null }
 export type EsitoParse = { ok: true; dati: DatiWatch } | { ok: false; errore: string }
@@ -13,10 +12,28 @@ const QUATTRO_ORE = 4 * 3600 * 1000
 const inRange = (n: number | null, min: number, max: number): number | null => (n !== null && n >= min && n <= max ? n : null)
 const tondo1 = (n: number) => Math.round(n * 10) / 10
 
-/** Estrae il primo numero (virgola o punto) ignorando le unità ("128,4 bpm" -> 128.4). */
-function numero(s: string): number | null {
-  const m = s.match(/-?\d+(?:[.,]\d+)?/)
-  return m ? parseDecimale(m[0]) : null
+/** Numero all'italiana o all'inglese; accetta solo "numero + unità" (niente segno meno né testo spurio, es. "80-90" -> null). */
+export function numero(s: string): number | null {
+  const m = s.trim().match(/^(\d[\d.,]*)\s*([^\d\-+.,]*)$/)
+  if (!m) return null
+  const t = m[1]
+  const dot = t.lastIndexOf('.'), com = t.lastIndexOf(',')
+  let norm: string
+  if (dot >= 0 && com >= 0) {
+    const dec = Math.max(dot, com) === dot ? '.' : ','
+    const mig = dec === '.' ? ',' : '.'
+    if (t.split(dec).length > 2) return null
+    norm = t.split(mig).join('').replace(dec, '.')
+  } else if (com >= 0) {
+    if (t.split(',').length > 2) return null
+    norm = t.replace(',', '.')
+  } else if (dot >= 0) {
+    if (/^\d{1,3}(\.\d{3})+$/.test(t)) norm = t.split('.').join('')
+    else if (t.split('.').length === 2) norm = t
+    else return null
+  } else norm = t
+  const n = Number(norm)
+  return Number.isFinite(n) ? n : null
 }
 function numeri(voci: string[]): number[] {
   return voci.map(numero).filter((n): n is number => n !== null)
@@ -59,7 +76,7 @@ export function parseWatch(testo: string): EsitoParse {
   const t = rawFine ? Date.parse(rawFine) : NaN
   const fine = Number.isNaN(t) ? null : new Date(t).toISOString()
 
-  if ([fcMedia, fcMax, fcMin, kcal, campioni, peso].every(v => v === null)) return { ok: false, errore: ERR_VUOTO }
+  if ([fcMedia, fcMax, fcMin, kcal, peso].every(v => v === null)) return { ok: false, errore: ERR_VUOTO }
   return { ok: true, dati: { fcMedia, fcMax, fcMin, kcal, campioni, peso, fine } }
 }
 
