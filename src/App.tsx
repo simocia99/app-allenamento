@@ -10,6 +10,7 @@ import Allenamento from './pages/Allenamento'
 import Profilo from './pages/Profilo'
 import Impostazioni from './pages/Impostazioni'
 import Fonti from './pages/Fonti'
+import GuidaWatch from './pages/GuidaWatch'
 import { IconaCasa, IconaCerca, IconaGrafico, IconaManubrio, IconaPersona } from './components/Icone'
 
 // Progressi porta con sé recharts: caricato solo quando serve.
@@ -21,7 +22,7 @@ const tabs: Tab[] = [
   { to: '/esercizi', label: 'Esercizi', Icona: IconaCerca, attivo: (p) => p.startsWith('/esercizi') || p.startsWith('/esercizio/') },
   { to: '/progressi', label: 'Progressi', Icona: IconaGrafico, attivo: (p) => p.startsWith('/progressi') },
   { to: '/allenamento', label: 'Allenamento', Icona: IconaManubrio, attivo: (p) => p.startsWith('/allenamento') },
-  { to: '/profilo', label: 'Profilo', Icona: IconaPersona, attivo: (p) => ['/profilo', '/impostazioni', '/fonti'].some((x) => p.startsWith(x)) },
+  { to: '/profilo', label: 'Profilo', Icona: IconaPersona, attivo: (p) => ['/profilo', '/impostazioni', '/fonti', '/guida-watch'].some((x) => p.startsWith(x)) },
 ]
 
 export function BarraNavigazione() {
@@ -65,6 +66,7 @@ export default function App() {
           <Route path="/profilo" element={<Profilo />} />
           <Route path="/impostazioni" element={<Impostazioni />} />
           <Route path="/fonti" element={<Fonti />} />
+          <Route path="/guida-watch" element={<GuidaWatch />} />
         </Routes>
         </Suspense>
       </main>

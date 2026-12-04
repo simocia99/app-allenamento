@@ -1,3 +1,4 @@
+import ImportaWatch from '../components/ImportaWatch'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -149,6 +150,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
       <section>
         <h1 className="titolo-pagina">Allenamento <b>completato</b></h1>
         <p className="mt-3 text-lg text-slate-700">Ottimo lavoro! Hai registrato {fatte} serie.</p>
+        <ImportaWatch variante="compatto" />
         <Link to="/scheda" className={`${primario} mt-5 w-full`}>Torna alla scheda</Link>
       </section>
     )

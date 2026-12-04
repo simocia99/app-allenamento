@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { parseWatch, ESEMPIO_WATCH } from '../lib/watch'
 import { pianoAttivo, immaginiDelPiano, scaricaImmagini, tutteLeImmagini } from '../lib/offline'
 
 const btn = 'btn-primario w-full'
@@ -13,6 +14,7 @@ export default function Impostazioni() {
   const [msg, setMsg] = useState('')
   const [stima, setStima] = useState<{ usage?: number; quota?: number }>({})
   const [persistente, setPersistente] = useState<boolean | undefined>()
+  const [prova, setProva] = useState<string[] | null>(null)
   const ac = useRef<AbortController | null>(null)
 
   async function aggiornaStima() {
@@ -67,6 +69,25 @@ export default function Impostazioni() {
         <p>Spazio usato: {mb(stima.usage)} su {mb(stima.quota)}</p>
         <p className="mt-1">Archiviazione persistente: {persistente === undefined ? 'non disponibile' : persistente ? 'sì' : 'no (il sistema potrebbe cancellare i dati: fai backup)'}</p>
       </div>
+
+      <h2 className="titolo-sezione mt-8">Apple Watch</h2>
+      <p className="mt-2 testo-2">Importa battito e calorie dell’allenamento con un Comando Rapido.</p>
+      <div className="mt-3 flex flex-col items-start">
+        <Link to="/guida-watch" className="btn-testo underline">Guida al Comando Rapido</Link>
+        <button type="button" className="btn-secondario mt-2" onClick={() => {
+          const r = parseWatch(ESEMPIO_WATCH)
+          if (!r.ok) { setProva([r.errore]); return }
+          const d = r.dati
+          const n = (v: number | null, u: string) => (v === null ? null : `${v.toLocaleString('it-IT', { maximumFractionDigits: 1 })} ${u}`)
+          setProva([`Battito medio: ${n(d.fcMedia, 'bpm') ?? '—'}`, `Massimo: ${n(d.fcMax, 'bpm') ?? '—'} · minimo: ${n(d.fcMin, 'bpm') ?? '—'}`, `Calorie: ${n(d.kcal, 'kcal') ?? '—'}`, `Peso: ${n(d.peso, 'kg') ?? '—'}`])
+        }}>Prova importazione</button>
+      </div>
+      {prova && (
+        <div role="status" className="card mt-3 text-sm text-slate-800">
+          <p className="font-medium">Esempio (nulla viene salvato)</p>
+          {prova.map((r) => <p key={r}>{r}</p>)}
+        </div>
+      )}
 
       <div className="mt-4 flex flex-col">
         <Link to="/fonti" className="btn-testo self-start underline">Fonti</Link>

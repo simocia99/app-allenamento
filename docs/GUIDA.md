@@ -45,3 +45,32 @@ iOS può cancellare i dati dei siti e delle app web che non usi per diverse sett
 1. Dopo ogni modifica al codice: `git add -A`, `git commit -m "descrizione"`, `git push`.
 2. GitHub ricostruisce e pubblica da solo (scheda Actions).
 3. Sul telefono chiudi e riapri l'app (a volte due volte): si aggiorna automaticamente. I tuoi dati non vengono toccati.
+
+## 7. Apple Watch: battito e calorie con un tocco
+
+Crei una volta sola un Comando Rapido su iPhone: alla fine di ogni allenamento raccoglie battito, calorie e peso e li copia negli appunti. Poi li importi nell'app. (Stessa guida in **Profilo → Impostazioni → Guida al Comando Rapido**.) I nomi delle azioni possono variare leggermente con la versione di iOS.
+
+1. App **Comandi Rapidi** → scheda **Automazione** → **+** → **Allenamento Apple Watch** → scegli **Termina** e **Qualsiasi allenamento** → **Esegui immediatamente** (su iOS meno recenti: disattiva "Chiedi prima di eseguire") → **Nuovo comando rapido vuoto**.
+2. **Trova campioni di salute**: Tipo = Frequenza cardiaca, Data di inizio "è nelle ultime" 2 ore.
+3. **Calcola statistiche** sui campioni: **Media** → rinomina la variabile "FC media". Ripeti per **Massimo** ("FC max"), **Minimo** ("FC min") e **Conteggio** ("Campioni"). Se chiede cosa usare, scegli la proprietà "Valore". Aggiungi **Arrotonda numero** così medie e somme sono interi (un punto seguito da esattamente 3 cifre viene letto come separatore delle migliaia).
+4. **Trova campioni di salute**: Energia attiva, ultime 2 ore → **Calcola statistiche** **Somma** → "Kcal" (con **Arrotonda numero**).
+5. **Trova campioni di salute**: Peso, ordina per Data di inizio "Dal più recente", Limite 1 → "Peso".
+6. Azione **Testo** esattamente così (al posto delle parentesi quadre metti le variabili), una voce per riga:
+   ```
+   ALLENAMENTO-WATCH v1
+   fine=[Data attuale, formato ISO 8601]
+   fc_media=[FC media]
+   fc_max=[FC max]
+   fc_min=[FC min]
+   campioni=[Campioni]
+   kcal=[Kcal]
+   peso=[Peso]
+   ```
+7. **Copia negli appunti**.
+8. **Mostra notifica**: "Dati pronti: apri l'app e tocca Importa".
+
+**Uso:** dopo l'allenamento apri l'app, tocca **Importa dati dal Watch** e poi **Incolla** nella bolla di iOS.
+
+**Limiti:** se l'allenamento è stato avviato con Siri l'automazione può non partire: esegui il Comando a mano dalla app Comandi Rapidi. I valori su finestra di 2 ore possono differire dall'app Fitness (informativi, non medici). I dati restano solo sul telefono.
+
+**Se qualcosa non va:** esegui il Comando a mano dalla app Comandi Rapidi, poi tocca Importa nell'app. Con **Impostazioni → Prova importazione** controlli il formato.

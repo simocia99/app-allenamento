@@ -11,6 +11,7 @@ import type { Gruppo } from '../types'
 import Avatar from '../components/Avatar'
 import Sagoma from '../components/Sagoma'
 import ScorriPerIniziare from '../components/ScorriPerIniziare'
+import ImportaWatch from '../components/ImportaWatch'
 import { IconaAvanti, IconaCalendario, IconaCerca, IconaOrologio } from '../components/Icone'
 
 const fmtKg = (n: number) => n.toLocaleString('it-IT', { maximumFractionDigits: 1 })
@@ -204,6 +205,7 @@ export default function Home({ profilo }: { profilo: ProfiloRecord }) {
   const piano = useLiveQuery(leggiPianoAttivo, [], null)
   const sedute = useLiveQuery(() => db.sedute.toArray(), [], null)
   const adesso = useAdesso()
+  const daImportare = (sedute ?? []).some((s) => s.completata && !s.watch && adesso.getTime() - Date.parse(s.data) <= 12 * 3600_000 && Date.parse(s.data) <= adesso.getTime() + 3600_000)
   return (
     <div className="pb-6">
       <Intestazione profilo={profilo} adesso={adesso} />
@@ -217,6 +219,7 @@ export default function Home({ profilo }: { profilo: ProfiloRecord }) {
       {piano === null || sedute === null
         ? <div className="card-scura mt-5 h-[248px]" aria-busy="true" />
         : piano ? <ProssimoAllenamento piano={piano} sedute={sedute} /> : <SenzaScheda />}
+      {daImportare && <ImportaWatch />}
       <Gruppi />
       <UltimiProgressi sedute={sedute ?? []} piano={piano ?? undefined} adesso={adesso} />
     </div>

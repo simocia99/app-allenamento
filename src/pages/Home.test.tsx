@@ -64,3 +64,28 @@ describe('Home – Prossimo allenamento', () => {
     expect(await screen.findByRole('link', { name: /Genera la tua scheda/ })).toHaveAttribute('href', '/scheda')
   })
 })
+
+describe('Home – importazione Watch', () => {
+  const oreFa = (h: number) => new Date(Date.now() - h * 3600_000).toISOString()
+  const watch = { fcMedia: 120, fcMax: 150, fcMin: 80, kcal: 300, campioni: 100, fine: '2026-01-01T10:00:00Z', importatoIl: '2026-01-01T11:00:00Z' }
+  it('visibile con seduta completata entro 12 ore senza watch', async () => {
+    await db.piani.put(PIANO)
+    await db.sedute.put({ ...fatta(0), data: oreFa(2) })
+    monta()
+    expect(await screen.findByRole('button', { name: 'Importa dati dal Watch' })).toBeInTheDocument()
+  })
+  it('nascosta se la seduta ha già watch', async () => {
+    await db.piani.put(PIANO)
+    await db.sedute.put({ ...fatta(0), data: oreFa(2), watch })
+    monta()
+    await hero()
+    expect(screen.queryByRole('button', { name: 'Importa dati dal Watch' })).toBeNull()
+  })
+  it('nascosta dopo 12 ore', async () => {
+    await db.piani.put(PIANO)
+    await db.sedute.put({ ...fatta(0), data: oreFa(13) })
+    monta()
+    await hero()
+    expect(screen.queryByRole('button', { name: 'Importa dati dal Watch' })).toBeNull()
+  })
+})
