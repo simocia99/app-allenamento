@@ -121,6 +121,21 @@ function Volume({ sedute }: { sedute: SedutaLog[] }) {
   )
 }
 
+function Battito({ sedute }: { sedute: SedutaLog[] }) {
+  const dati = useMemo(() => sedute
+    .filter(s => s.completata && s.watch?.fcMedia != null)
+    .sort((a, b) => a.data.localeCompare(b.data))
+    .map(s => ({ data: s.data, bpm: Math.round(s.watch!.fcMedia!) })), [sedute])
+  if (dati.length < 2) return null
+  return (
+    <section aria-labelledby="h-battito">
+      <h2 id="h-battito" className={titolo}>Battito medio per allenamento</h2>
+      <Grafico dati={dati} chiave="bpm" unita="bpm" etichetta="Battito medio" />
+      <p className="mt-2 text-sm text-slate-600">Valori calcolati dal Comando su una finestra di 2 ore: possono differire leggermente dall’app Fitness. Informativi, non medici.</p>
+    </section>
+  )
+}
+
 function Storico({ sedute }: { sedute: SedutaLog[] }) {
   const piani = useLiveQuery(() => db.piani.toArray(), [])
   const fatte = useMemo(() => sedute.filter(s => s.completata).sort((a, b) => b.data.localeCompare(a.data)), [sedute])
@@ -138,7 +153,7 @@ function Storico({ sedute }: { sedute: SedutaLog[] }) {
             return (
               <li key={s.id} className="vetro overflow-hidden rounded-[24px]">
                 <button type="button" aria-expanded={open} onClick={() => setAperta(open ? null : s.id)} className="flex min-h-[60px] w-full items-center justify-between rounded-[24px] px-5 text-left">
-                  <span><span className="block font-medium text-slate-900">{fmt(s.data)}{nome ? ` · ${nome}` : ''}</span><span className="text-sm text-slate-600">{s.serie.length} serie</span></span>
+                  <span><span className="block font-medium text-slate-900">{fmt(s.data)}{nome ? ` · ${nome}` : ''}</span><span className="text-sm text-slate-600">{s.serie.length} serie</span>{s.watch && (s.watch.fcMedia != null || s.watch.fcMax != null || s.watch.kcal != null) && <span className="block text-sm text-slate-600">♥ {[s.watch.fcMedia != null && s.watch.fcMax != null ? `${Math.round(s.watch.fcMedia)}/${Math.round(s.watch.fcMax)} bpm` : s.watch.fcMedia != null ? `${Math.round(s.watch.fcMedia)} bpm` : s.watch.fcMax != null ? `max ${Math.round(s.watch.fcMax)} bpm` : null, s.watch.kcal != null ? `${Math.round(s.watch.kcal)} kcal` : null].filter(Boolean).join(' · ')}</span>}</span>
                   <span aria-hidden className={`text-slate-600 transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}><IconaAvanti size={18} /></span>
                 </button>
                 {open && (
@@ -408,6 +423,7 @@ export default function Progressi() {
       <Peso />
       <Forza sedute={lista} />
       <Volume sedute={lista} />
+      <Battito sedute={lista} />
       <Storico sedute={lista} />
       <Foto />
       <Backup />
