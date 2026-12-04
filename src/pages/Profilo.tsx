@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, salvaProfilo } from '../lib/db'
 import { bmi, bmr, tdee, obiettivoCalorico, categoriaBmi, validaProfilo } from '../lib/calcoli'
+import { parseDecimale } from '../lib/numeri'
 import type { Attivita, Dotazione, Livello, Obiettivo, Profilo as ProfiloT, Zona } from '../types'
 
 const OBIETTIVI: [Obiettivo, string][] = [['massa', 'Aumentare massa'], ['dimagrimento', 'Dimagrire'], ['ricomposizione', 'Ricomposizione'], ['forza', 'Forza']]
@@ -14,6 +15,8 @@ const ATTIVITA: [Attivita, string][] = [['sedentario', 'Sedentario (lavoro da sc
 const input = 'mt-1 block min-h-[48px] w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-lg text-zinc-100 focus:border-orange-400 focus:outline-none'
 const label = 'block text-sm font-medium text-zinc-300'
 
+const virgola = (n: number) => String(n).replace('.', ',')
+
 function toggle<T>(arr: T[], v: T): T[] {
   return arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v]
 }
@@ -23,7 +26,9 @@ const vuota: Bozza = { eta: '', altezzaCm: '', pesoKg: '', giorni: '3', durataMi
 
 function aProfilo(b: Bozza): Partial<ProfiloT> {
   const n = (s: string) => (s.trim() === '' ? undefined : Number(s))
-  return { sesso: b.sesso, eta: n(b.eta), altezzaCm: n(b.altezzaCm), pesoKg: n(b.pesoKg), obiettivo: b.obiettivo, esperienza: b.esperienza, giorni: n(b.giorni) as ProfiloT['giorni'], durataMin: n(b.durataMin), dotazione: b.dotazione, infortuni: b.infortuni, attivita: b.attivita }
+  // accetta "80,5" e "80.5"; testo non numerico → NaN così la validazione lo segnala
+  const dec = (s: string) => (s.trim() === '' ? undefined : parseDecimale(s) ?? NaN)
+  return { sesso: b.sesso, eta: n(b.eta), altezzaCm: dec(b.altezzaCm), pesoKg: dec(b.pesoKg), obiettivo: b.obiettivo, esperienza: b.esperienza, giorni: n(b.giorni) as ProfiloT['giorni'], durataMin: n(b.durataMin), dotazione: b.dotazione, infortuni: b.infortuni, attivita: b.attivita }
 }
 
 function Scelta<T extends string>({ opzioni, valore, onChange, nome }: { opzioni: [T, string][]; valore?: T; onChange: (v: T) => void; nome: string }) {
@@ -68,7 +73,7 @@ export default function Profilo() {
 
   useEffect(() => {
     if (salvato) {
-      setBozza({ sesso: salvato.sesso, eta: String(salvato.eta), altezzaCm: String(salvato.altezzaCm), pesoKg: String(salvato.pesoKg), obiettivo: salvato.obiettivo, esperienza: salvato.esperienza, giorni: String(salvato.giorni), durataMin: String(salvato.durataMin), dotazione: salvato.dotazione, infortuni: salvato.infortuni, attivita: salvato.attivita })
+      setBozza({ sesso: salvato.sesso, eta: String(salvato.eta), altezzaCm: virgola(salvato.altezzaCm), pesoKg: virgola(salvato.pesoKg), obiettivo: salvato.obiettivo, esperienza: salvato.esperienza, giorni: String(salvato.giorni), durataMin: String(salvato.durataMin), dotazione: salvato.dotazione, infortuni: salvato.infortuni, attivita: salvato.attivita })
     }
   }, [salvato])
 
@@ -110,9 +115,9 @@ export default function Profilo() {
         <div><label className={label} htmlFor="eta">Età</label>
           <input id="eta" className={input} type="number" inputMode="numeric" value={bozza.eta} onChange={e => set('eta', e.target.value)} /></div>
         <div><label className={label} htmlFor="alt">Altezza (cm)</label>
-          <input id="alt" className={input} type="number" inputMode="decimal" value={bozza.altezzaCm} onChange={e => set('altezzaCm', e.target.value)} /></div>
+          <input id="alt" className={input} type="text" inputMode="decimal" autoComplete="off" value={bozza.altezzaCm} onChange={e => set('altezzaCm', e.target.value)} /></div>
         <div><label className={label} htmlFor="peso">Peso (kg)</label>
-          <input id="peso" className={input} type="number" inputMode="decimal" step="0.1" value={bozza.pesoKg} onChange={e => set('pesoKg', e.target.value)} /></div>
+          <input id="peso" className={input} type="text" inputMode="decimal" autoComplete="off" value={bozza.pesoKg} onChange={e => set('pesoKg', e.target.value)} /></div>
         <div><span className={label}>Obiettivo</span>
           <Scelta nome="Obiettivo" opzioni={OBIETTIVI} valore={bozza.obiettivo} onChange={v => set('obiettivo', v)} /></div>
         <div><span className={label}>Esperienza</span>

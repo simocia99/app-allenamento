@@ -36,6 +36,13 @@ describe('ultimoStorico', () => {
     expect(ultimoStorico(l, 'x').map((s) => s.kg)).toEqual([55, 55])
     expect(ultimoStorico(l, 'z')).toEqual([])
   })
+  it('salta le sedute di scarico (settimana 5): dopo il deload si riparte dalla settimana 4', () => {
+    const l = [
+      log({ data: '2026-02-01T10:00:00.000Z', settimana: 4, serie: [{ esercizioId: 'x', kg: 60, rip: 8, rir: 2 }] }),
+      log({ data: '2026-02-08T10:00:00.000Z', settimana: 5, serie: [{ esercizioId: 'x', kg: 60, rip: 8, rir: 4 }, { esercizioId: 'x', kg: 30, rip: 8, rir: 4 }] }),
+    ]
+    expect(ultimoStorico(l, 'x').map((s) => s.kg)).toEqual([60])
+  })
 })
 
 describe('sostituisciEsercizio', () => {

@@ -9,6 +9,7 @@ import { riscaldamento, seduteCompletate, ultimoStorico } from '../lib/sessione'
 import AnimazioneEsercizio from '../components/AnimazioneEsercizio'
 import TimerRecupero, { preparaAudio } from '../components/TimerRecupero'
 import { formatPrescrizione, inSecondi } from '../lib/prescrizione'
+import { parseDecimale } from '../lib/numeri'
 
 interface Riga { kg: number; rip: number; rir: number; fatta: boolean }
 type Righe = Record<string, Riga[]>
@@ -31,8 +32,8 @@ function Numero({ valore, onChange, passoStep, etichetta, decimale, min = 0 }: {
       <input type="text" inputMode={decimale ? 'decimal' : 'numeric'} aria-label={etichetta} value={txt}
         onChange={(e) => {
           setTxt(e.target.value)
-          const n = Number(e.target.value.replace(',', '.'))
-          if (e.target.value.trim() !== '' && Number.isFinite(n) && n >= min) { ultimo.current = n; onChange(n) }
+          const n = parseDecimale(e.target.value)
+          if (n !== null && n >= min) { ultimo.current = n; onChange(n) }
         }}
         onBlur={() => setTxt(fmtKg(valore))}
         className="h-12 w-16 min-w-0 rounded-lg border border-zinc-600 bg-zinc-950 text-center text-xl font-bold text-zinc-100 focus:border-orange-400 focus:outline-none" />
@@ -65,6 +66,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
   const [conferma, setConferma] = useState(false)
   const [finito, setFinito] = useState(false)
   const [abbandonato, setAbbandonato] = useState(false)
+  const [erroreSalva, setErroreSalva] = useState(false)
 
   const prs = tpl.esercizi
   const nEs = prs.length
@@ -79,6 +81,10 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
     prs.flatMap((p) => (r[p.esercizioId] ?? []).filter((x) => x.fatta).map((x) => ({ esercizioId: p.esercizioId, kg: x.kg, rip: x.rip, rir: x.rir })))
   const salva = (r: Righe, completata: boolean) =>
     db.sedute.put({ id: idSeduta, pianoId: piano.id, data: completata ? new Date().toISOString() : dataInizio, settimana, indiceSeduta: indice, serie: appiattisci(r), completata, cardioFatto })
+  /** Salvataggio in background durante la seduta: un errore mostra il banner invece di perdersi. */
+  const salvaInCorso = (r: Righe) => {
+    salva(r, false).then(() => setErroreSalva(false), () => setErroreSalva(true))
+  }
 
   const pianificate = prs.reduce((n, p) => n + (righe[p.esercizioId]?.length ?? 0), 0)
   const fatte = appiattisci(righe).length
@@ -95,24 +101,28 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
       return x
     }) }
     setRighe(nuove)
-    void salva(nuove, false)
+    salvaInCorso(nuove)
     setTimer({ sec: prSett.recuperoSec, k: Date.now() })
   }
   function annulla(i: number) {
     if (!pr) return
     const nuove: Righe = { ...righe, [pr.esercizioId]: righe[pr.esercizioId].map((x, k) => (k === i ? { ...x, fatta: false } : x)) }
     setRighe(nuove)
-    void salva(nuove, false)
+    salvaInCorso(nuove)
   }
   async function termina() {
     if (fatte === 0) return
-    await salva(righe, true)
-    await db.sedute.where('pianoId').equals(piano.id).filter((l) => !l.completata && l.id !== idSeduta).delete()
-    setTimer(null); setConferma(false); setFinito(true)
+    try {
+      await salva(righe, true)
+      await db.sedute.where('pianoId').equals(piano.id).filter((l) => !l.completata && l.id !== idSeduta).delete()
+    } catch { setErroreSalva(true); setConferma(false); return }
+    setErroreSalva(false); setTimer(null); setConferma(false); setFinito(true)
   }
 
   async function abbandona() {
-    await db.sedute.where('pianoId').equals(piano.id).filter((l) => !l.completata).delete()
+    try {
+      await db.sedute.where('pianoId').equals(piano.id).filter((l) => !l.completata).delete()
+    } catch { setErroreSalva(true); setConferma(false); return }
     setTimer(null); setConferma(false); setAbbandonato(true)
   }
 
@@ -147,6 +157,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
         Settimana {settimana} · Giorno {indice + 1}
         {deload && <span className="rounded-full bg-sky-300 px-3 py-1 text-sm font-bold text-zinc-950">Settimana di scarico</span>}
       </p>
+      {erroreSalva && <p role="alert" className="mt-3 rounded-lg border border-red-500 bg-red-950 p-3 font-semibold text-red-200">Salvataggio non riuscito: riprova</p>}
 
       <ol className="mt-3 flex flex-wrap gap-2" aria-label="Esercizi della seduta">
         {prs.map((p, i) => {
@@ -195,11 +206,11 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
                     <div className="mt-2 space-y-2">
                       <div className="flex items-center justify-between gap-2"><span className="w-12 text-zinc-300">kg</span><Numero valore={r.kg} onChange={(n) => aggiorna(pr.esercizioId, i, { kg: n })} passoStep={2.5} etichetta={`Chilogrammi serie ${i + 1}`} decimale /></div>
                       <div className="flex items-center justify-between gap-2"><span className="w-12 text-zinc-300">{sec ? 'sec' : 'rip'}</span><Numero valore={r.rip} onChange={(n) => aggiorna(pr.esercizioId, i, { rip: n })} passoStep={1} etichetta={`${sec ? 'Secondi' : 'Ripetizioni'} serie ${i + 1}`} /></div>
-                      <div className="flex items-center justify-between gap-2"><span className="w-12 text-zinc-300">RIR</span>
-                        <div role="radiogroup" aria-label={`RIR serie ${i + 1}`} className="flex gap-1">
-                          {[0, 1, 2, 3, 4].map((v) => (
+                      <div><span className="text-zinc-300">RIR (ripetizioni di riserva)</span>
+                        <div role="radiogroup" aria-label={`RIR serie ${i + 1}`} className="mt-1 flex gap-1">
+                          {[0, 1, 2, 3, 4, 5].map((v) => (
                             <button key={v} type="button" role="radio" aria-checked={r.rir === v} onClick={() => aggiorna(pr.esercizioId, i, { rir: v })}
-                              className={`h-12 w-12 rounded-lg border text-lg font-bold ${r.rir === v ? 'border-orange-400 bg-orange-400 text-zinc-950' : 'border-zinc-600 bg-zinc-800 text-zinc-100'}`}>{v}</button>
+                              className={`h-12 min-w-[44px] flex-1 rounded-lg border text-lg font-bold ${r.rir === v ? 'border-orange-400 bg-orange-400 text-zinc-950' : 'border-zinc-600 bg-zinc-800 text-zinc-100'}`}>{v}</button>
                           ))}
                         </div>
                       </div>

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { describe, it, expect, beforeEach } from 'vitest'
 import JSZip from 'jszip'
 import { db } from './db'
-import { esportaBackup, importaBackup, nomeFileBackup } from './backup'
+import { esportaBackup, importaBackup, infoBackup, nomeFileBackup } from './backup'
 
 const BYTES = new Uint8Array([255, 216, 255, 224, 1, 2, 3, 4, 5, 250])
 async function svuota() { for (const t of db.tables) await t.clear() }
@@ -77,6 +77,33 @@ describe('backup', () => {
     const r2 = await importaBackup(await zipConDati({ ...base, piani: [{ id: 'p', creatoIl: 'x', attivo: true }] }))
     expect(r2).toEqual({ ok: false, errore: 'Backup non valido: piani' })
     expect(await conteggi()).toEqual(prima)
+  })
+  it('backup senza foto: conFoto false nel dati.json e le foto attuali restano', async () => {
+    const blob = await esportaBackup(false)
+    const z = await JSZip.loadAsync(blob)
+    expect(JSON.parse(await z.file('dati.json')!.async('string')).conFoto).toBe(false)
+    expect(await infoBackup(blob)).toEqual({ conFoto: false })
+    await db.pesate.clear()
+    const r = await importaBackup(blob)
+    expect(r.ok).toBe(true)
+    expect(await db.pesate.count()).toBe(1)
+    expect(await db.foto.count()).toBe(1)
+    expect(Array.from(await bytesFoto())).toEqual(Array.from(BYTES))
+  })
+  it('backup completo: le foto vengono sostituite', async () => {
+    const blob = await esportaBackup(true)
+    expect(await infoBackup(blob)).toEqual({ conFoto: true })
+    await db.foto.put({ id: 'f2', data: '2026-02-02', vista: 'lato', blob: new Blob([BYTES], { type: 'image/jpeg' }) })
+    const r = await importaBackup(blob)
+    expect(r.ok).toBe(true)
+    expect(await db.foto.get('f2')).toBeUndefined()
+    expect(await db.foto.count()).toBe(1)
+  })
+  it('conFoto assente: con foto vuote le foto attuali restano', async () => {
+    const r = await importaBackup(await zipConDati({ ...base }))
+    expect(r.ok).toBe(true)
+    expect(await db.foto.count()).toBe(1)
+    expect(await infoBackup(await zipConDati({ ...base }))).toEqual({ conFoto: false })
   })
   it('nomeFileBackup', () => {
     expect(nomeFileBackup(new Date(2026, 11, 4))).toBe('allenamento-backup-2026-12-04.zip')
