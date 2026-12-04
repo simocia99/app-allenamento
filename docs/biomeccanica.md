@@ -156,7 +156,7 @@ Un'articolazione funziona come una leva: il centro di rotazione è il fulcro, il
 | Quadrato dei lombi | Inclinazione laterale del tronco e del bacino; stabilizza lateralmente la colonna lombare | rachide lombare e bacino |
 | Grande gluteo e ischiocrurali (sinergisti) | Estensione dell'anca: sono i veri motori di stacchi e hyperextension | anca |
 
-**Note pratiche.** Neutralità del rachide: sotto carico mantenere le curve fisiologiche (lordosi lombare moderata). Il rachide lombare ha poca rotazione (~5° per lato in totale) ed è orientato alla flesso-estensione: evitare flessione + rotazione sotto carico, che sollecitano i dischi. Il movimento deve avvenire nell'anca, non nella zona lombare. La flessione massima del rachide a carico elevato (schiena 'a gatto') è la principale fonte di rischio negli stacchi.
+**Note pratiche.** Neutralità del rachide: sotto carico mantenere le curve fisiologiche (lordosi lombare moderata). Il rachide lombare ha poca rotazione (~5° per lato in tutto il tratto lombare) ed è orientato alla flesso-estensione: evitare flessione + rotazione sotto carico, che sollecitano i dischi. Il movimento deve avvenire nell'anca, non nella zona lombare. La flessione massima del rachide a carico elevato (schiena 'a gatto') è la principale fonte di rischio negli stacchi.
 
 ### Glutei
 
@@ -190,7 +190,7 @@ Un'articolazione funziona come una leva: il centro di rotazione è il fulcro, il
 | Grande adduttore, parte ischiatica (sinergista) | Estensione e intrarotazione dell'anca | anca |
 | Gastrocnemio (sinergista) | Collabora alla flessione del ginocchio | ginocchio |
 
-**Note pratiche.** Gli ischiocrurali sono biarticolari: lavorano all'anca negli hinge (stacco rumeno, good morning) e al ginocchio nei leg curl; servono entrambi. Allenarli in allungamento (eccentrico negli hinge, Nordic curl) protegge dagli stiramenti tipici dello sprint. Con il ginocchio flesso perdono efficacia all'anca (insufficienza attiva): per questo il leg curl con anca flessa (da seduto) li impegna in posizione più allungata.
+**Note pratiche.** Gli ischiocrurali sono biarticolari: lavorano all'anca negli hinge (stacco rumeno, good morning) e al ginocchio nei leg curl; servono entrambi. Allenarli in allungamento (eccentrico negli hinge, Nordic curl) protegge dagli stiramenti tipici dello sprint. Nel leg curl sdraiato (anca estesa) gli ischiocrurali si accorciano su entrambe le articolazioni e si avvicinano all'insufficienza attiva; nel leg curl da seduto l'anca flessa li mantiene allungati, condizione favorevole allo stimolo ipertrofico.
 
 ### Polpacci
 
@@ -249,7 +249,7 @@ Un'articolazione funziona come una leva: il centro di rotazione è il fulcro, il
 
 ### Mobilità
 
-**Note pratiche.** Principi di allungamento: la mobilità articolare dipende da forma delle superfici articolari, capsula e legamenti e dall'estensibilità dei muscoli. I muscoli posturali come l'ileopsoas tendono ad accorciarsi con la sedentarietà (bacino in antiversione, lordosi accentuata, estensione d'anca ridotta) e vanno allungati con regolarità. Usare mobilità dinamica prima dell'allenamento e allungamento statico (20-60 s, senza dolore) a fine seduta. I muscoli biarticolari (retto femorale, ischiocrurali, gastrocnemio) si allungano solo agendo su entrambe le articolazioni. Respirare lentamente ed evitare molleggi.
+**Note pratiche.** Principi di allungamento: la mobilità articolare dipende da forma delle superfici articolari, capsula e legamenti e dall'estensibilità dei muscoli. La sedentarietà prolungata può ridurre l'estensione d'anca: allungare con regolarità i flessori dell'anca (ileopsoas, retto femorale). Usare mobilità dinamica prima dell'allenamento e allungamento statico (20-60 s, senza dolore) a fine seduta. I muscoli biarticolari (retto femorale, ischiocrurali, gastrocnemio) si allungano completamente solo agendo su entrambe le articolazioni. Respirare lentamente ed evitare molleggi.
 
 ## 3. Schemi di movimento (pattern)
 
@@ -618,7 +618,7 @@ La colonna lombare ruota pochissimo: le rotazioni del tronco devono venire sopra
 | Extrarotazione (ginocchio flesso a 90°) | 30-40° |
 | Intrarotazione (ginocchio flesso a 90°) | ~10° |
 
-In estensione completa la rotazione è praticamente nulla (legamenti collaterali tesi). I crociati si avvolgono tra loro in intrarotazione: per questo le lesioni del legamento crociato anteriore avvengono spesso con ginocchio flesso, in valgo e intrarotazione.
+In estensione completa la rotazione è praticamente nulla (legamenti collaterali tesi). In intrarotazione i crociati si avvolgono tra loro e si tendono: è il motivo per cui l'intrarotazione ha un'escursione minore dell'extrarotazione. A parte, come dato epidemiologico: il meccanismo tipico di lesione del legamento crociato anteriore è il ginocchio flesso in valgo combinato con una rotazione.
 
 ### Caviglia e piede
 

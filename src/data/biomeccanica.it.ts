@@ -108,7 +108,7 @@ export const BIO_GRUPPI: Record<Gruppo, GruppoBio> = {
       { nome: 'Quadrato dei lombi', azione: 'Inclinazione laterale del tronco e del bacino; stabilizza lateralmente la colonna lombare', articolazione: 'rachide lombare e bacino' },
       { nome: 'Grande gluteo e ischiocrurali (sinergisti)', azione: "Estensione dell'anca: sono i veri motori di stacchi e hyperextension", articolazione: 'anca' },
     ],
-    note: "Neutralità del rachide: sotto carico mantenere le curve fisiologiche (lordosi lombare moderata). Il rachide lombare ha poca rotazione (~5° per lato in totale) ed è orientato alla flesso-estensione: evitare flessione + rotazione sotto carico, che sollecitano i dischi. Il movimento deve avvenire nell'anca, non nella zona lombare. La flessione massima del rachide a carico elevato (schiena 'a gatto') è la principale fonte di rischio negli stacchi.",
+    note: "Neutralità del rachide: sotto carico mantenere le curve fisiologiche (lordosi lombare moderata). Il rachide lombare ha poca rotazione (~5° per lato in tutto il tratto lombare) ed è orientato alla flesso-estensione: evitare flessione + rotazione sotto carico, che sollecitano i dischi. Il movimento deve avvenire nell'anca, non nella zona lombare. La flessione massima del rachide a carico elevato (schiena 'a gatto') è la principale fonte di rischio negli stacchi.",
   },
   glutei: {
     muscoli: [
@@ -136,7 +136,7 @@ export const BIO_GRUPPI: Record<Gruppo, GruppoBio> = {
       { nome: 'Grande adduttore, parte ischiatica (sinergista)', azione: "Estensione e intrarotazione dell'anca", articolazione: 'anca' },
       { nome: 'Gastrocnemio (sinergista)', azione: 'Collabora alla flessione del ginocchio', articolazione: 'ginocchio' },
     ],
-    note: "Gli ischiocrurali sono biarticolari: lavorano all'anca negli hinge (stacco rumeno, good morning) e al ginocchio nei leg curl; servono entrambi. Allenarli in allungamento (eccentrico negli hinge, Nordic curl) protegge dagli stiramenti tipici dello sprint. Con il ginocchio flesso perdono efficacia all'anca (insufficienza attiva): per questo il leg curl con anca flessa (da seduto) li impegna in posizione più allungata.",
+    note: "Gli ischiocrurali sono biarticolari: lavorano all'anca negli hinge (stacco rumeno, good morning) e al ginocchio nei leg curl; servono entrambi. Allenarli in allungamento (eccentrico negli hinge, Nordic curl) protegge dagli stiramenti tipici dello sprint. Nel leg curl sdraiato (anca estesa) gli ischiocrurali si accorciano su entrambe le articolazioni e si avvicinano all'insufficienza attiva; nel leg curl da seduto l'anca flessa li mantiene allungati, condizione favorevole allo stimolo ipertrofico.",
   },
   polpacci: {
     muscoli: [
@@ -185,7 +185,7 @@ export const BIO_GRUPPI: Record<Gruppo, GruppoBio> = {
   },
   mobilita: {
     muscoli: [],
-    note: "Principi di allungamento: la mobilità articolare dipende da forma delle superfici articolari, capsula e legamenti e dall'estensibilità dei muscoli. I muscoli posturali come l'ileopsoas tendono ad accorciarsi con la sedentarietà (bacino in antiversione, lordosi accentuata, estensione d'anca ridotta) e vanno allungati con regolarità. Usare mobilità dinamica prima dell'allenamento e allungamento statico (20-60 s, senza dolore) a fine seduta. I muscoli biarticolari (retto femorale, ischiocrurali, gastrocnemio) si allungano solo agendo su entrambe le articolazioni. Respirare lentamente ed evitare molleggi.",
+    note: "Principi di allungamento: la mobilità articolare dipende da forma delle superfici articolari, capsula e legamenti e dall'estensibilità dei muscoli. La sedentarietà prolungata può ridurre l'estensione d'anca: allungare con regolarità i flessori dell'anca (ileopsoas, retto femorale). Usare mobilità dinamica prima dell'allenamento e allungamento statico (20-60 s, senza dolore) a fine seduta. I muscoli biarticolari (retto femorale, ischiocrurali, gastrocnemio) si allungano completamente solo agendo su entrambe le articolazioni. Respirare lentamente ed evitare molleggi.",
   },
 }
 

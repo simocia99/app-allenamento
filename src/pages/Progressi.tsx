@@ -110,7 +110,7 @@ function Volume({ sedute }: { sedute: SedutaLog[] }) {
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-sm text-zinc-400">Riferimento indicativo: indicativamente 8–20 serie a settimana per i gruppi principali, in base a livello e obiettivo.</p>
+          <p className="mt-2 text-sm text-zinc-400">Riferimento: indicativamente 8–20 serie a settimana per i gruppi principali, in base a livello e obiettivo.</p>
         </>
       )}
     </section>
