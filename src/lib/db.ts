@@ -5,7 +5,7 @@ import type { Piano } from './generatore'
 export type ProfiloRecord = Profilo & { id: 'me'; aggiornatoIl: string }
 export interface Pesata { id: string; data: string; kg: number }
 export interface SerieLog { esercizioId: string; kg: number; rip: number; rir: number }
-export interface SedutaLog { id: string; pianoId: string; data: string; settimana: number; indiceSeduta: number; serie: SerieLog[]; completata: boolean }
+export interface SedutaLog { id: string; pianoId: string; data: string; settimana: number; indiceSeduta: number; serie: SerieLog[]; completata: boolean; cardioFatto?: boolean }
 export interface FotoProgresso { id: string; data: string; vista: 'fronte' | 'lato' | 'retro'; blob: Blob }
 export interface Impostazione { chiave: string; valore: unknown }
 

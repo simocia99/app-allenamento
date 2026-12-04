@@ -25,6 +25,8 @@ export function ultimoStorico(log: SedutaLog[], esercizioId: string): SerieLog[]
 
 /** Sostituisce un esercizio in una seduta mantenendo la prescrizione (immutabile). */
 export function sostituisciEsercizio(piano: Piano, indiceSeduta: number, vecchioId: string, nuovoId: string): Piano {
+  const seduta = piano.sedute[indiceSeduta]
+  if (!seduta || seduta.esercizi.some((p) => p.esercizioId === nuovoId)) return piano // niente doppioni nella stessa seduta
   return {
     ...piano,
     sedute: piano.sedute.map((s, i) =>
