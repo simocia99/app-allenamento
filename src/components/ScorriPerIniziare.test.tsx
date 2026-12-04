@@ -15,23 +15,46 @@ if (typeof window.PointerEvent === 'undefined') {
   ;(window as unknown as { PointerEvent: typeof PE }).PointerEvent = PE
 }
 
+function monta() {
+  const fn = vi.fn()
+  render(<ScorriPerIniziare dettaglio="Upper A" onCompleta={fn} />)
+  const b = screen.getByRole('button', { name: 'Scorri per iniziare: Upper A' })
+  Object.defineProperty(b, 'clientWidth', { value: 300 })
+  return { fn, b }
+}
+/** Sequenza reale di un dito: pointerdown → move → up → click (detail 1). */
+function trascina(b: HTMLElement, da: number, a: number) {
+  fireEvent.pointerDown(b, { button: 0, pointerId: 1, clientX: da })
+  fireEvent.pointerMove(b, { pointerId: 1, clientX: a })
+  fireEvent.pointerUp(b, { pointerId: 1, clientX: a })
+  fireEvent.click(b, { detail: 1 })
+}
+
 describe('ScorriPerIniziare', () => {
-  it('è un pulsante: un tocco (o Invio/Spazio) avvia', () => {
-    const fn = vi.fn()
-    render(<ScorriPerIniziare ariaLabel="Inizia l’allenamento: Spinta" onCompleta={fn} />)
-    const b = screen.getByRole('button', { name: 'Inizia l’allenamento: Spinta' })
-    fireEvent.click(b)
-    expect(fn).toHaveBeenCalledTimes(1)
+  it('il nome accessibile contiene il testo visibile', () => {
+    const { b } = monta()
+    expect(b).toHaveTextContent('Scorri per iniziare')
+    expect(b).toHaveAccessibleName('Scorri per iniziare: Upper A')
+  })
+  it('un tocco semplice NON avvia', () => {
+    const { fn, b } = monta()
+    trascina(b, 10, 10)
+    expect(fn).not.toHaveBeenCalled()
   })
   it('un trascinamento lasciato a metà non avvia', () => {
-    const fn = vi.fn()
-    render(<ScorriPerIniziare ariaLabel="Inizia" onCompleta={fn} />)
-    const b = screen.getByRole('button', { name: 'Inizia' })
-    Object.defineProperty(b, 'clientWidth', { value: 300 })
-    fireEvent.pointerDown(b, { button: 0, pointerId: 1, clientX: 10 })
-    fireEvent.pointerMove(b, { pointerId: 1, clientX: 80 })
-    fireEvent.pointerUp(b, { pointerId: 1, clientX: 80 })
-    fireEvent.click(b)
+    const { fn, b } = monta()
+    trascina(b, 10, 80)
     expect(fn).not.toHaveBeenCalled()
+  })
+  it('un trascinamento completo avvia una sola volta', () => {
+    const { fn, b } = monta()
+    trascina(b, 10, 400)
+    expect(fn).toHaveBeenCalledTimes(1)
+  })
+  it('Invio/Spazio sul pulsante a fuoco (click con detail 0) avvia', () => {
+    const { fn, b } = monta()
+    b.focus()
+    fireEvent.click(b, { detail: 0 })
+    expect(fn).toHaveBeenCalledTimes(1)
   })
 })
