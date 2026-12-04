@@ -10,14 +10,14 @@ import AnimazioneEsercizio from '../components/AnimazioneEsercizio'
 import TimerRecupero, { preparaAudio } from '../components/TimerRecupero'
 import { formatPrescrizione, inSecondi } from '../lib/prescrizione'
 import { parseDecimale } from '../lib/numeri'
+import { IconaAvanti, IconaIndietro, IconaSpunta } from '../components/Icone'
 
 interface Riga { kg: number; rip: number; rir: number; fatta: boolean }
 type Righe = Record<string, Riga[]>
 
-const btn = 'min-h-[48px] rounded-lg px-4 text-base font-bold'
-const primario = `${btn} bg-orange-400 text-zinc-950`
-const secondario = `${btn} border border-zinc-600 bg-zinc-800 text-zinc-100`
-const passo = 'flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-zinc-600 bg-zinc-800 text-2xl font-bold text-zinc-100'
+const primario = 'btn-primario'
+const secondario = 'btn-secondario'
+const passo = 'vetro-forte flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-[28px] font-light text-slate-900 active:bg-white'
 
 const fmtKg = (n: number) => String(n).replace('.', ',')
 
@@ -27,7 +27,7 @@ function Numero({ valore, onChange, passoStep, etichetta, decimale, min = 0 }: {
   useEffect(() => { if (valore !== ultimo.current) { ultimo.current = valore; setTxt(fmtKg(valore)) } }, [valore])
   const imposta = (n: number) => { const v = Math.max(min, Math.round(n * 100) / 100); ultimo.current = v; setTxt(fmtKg(v)); onChange(v) }
   return (
-    <div className="flex items-center gap-1" role="group" aria-label={etichetta}>
+    <div className="flex items-center gap-2" role="group" aria-label={etichetta}>
       <button type="button" className={passo} aria-label={`${etichetta} meno`} onClick={() => imposta(valore - passoStep)}>−</button>
       <input type="text" inputMode={decimale ? 'decimal' : 'numeric'} aria-label={etichetta} value={txt}
         onChange={(e) => {
@@ -36,7 +36,7 @@ function Numero({ valore, onChange, passoStep, etichetta, decimale, min = 0 }: {
           if (n !== null && n >= min) { ultimo.current = n; onChange(n) }
         }}
         onBlur={() => setTxt(fmtKg(valore))}
-        className="h-12 w-16 min-w-0 rounded-lg border border-zinc-600 bg-zinc-950 text-center text-xl font-bold text-zinc-100 focus:border-orange-400 focus:outline-none" />
+        className="h-14 w-[84px] min-w-0 rounded-full border border-white/80 bg-white/80 text-center text-[26px] font-light tabular-nums text-slate-900 focus:border-acciaio-500 focus:outline-none focus:ring-2 focus:ring-acciaio-400/60" />
       <button type="button" className={passo} aria-label={`${etichetta} più`} onClick={() => imposta(valore + passoStep)}>+</button>
     </div>
   )
@@ -136,9 +136,9 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
   if (abbandonato) {
     return (
       <section>
-        <h1 className="text-2xl font-bold text-orange-400">Allenamento abbandonato</h1>
-        <p className="mt-3 text-zinc-100">Nessuna serie salvata: la scheda resta alla stessa seduta.</p>
-        <Link to="/scheda" className={`${primario} mt-4 flex items-center justify-center`}>Torna alla scheda</Link>
+        <h1 className="titolo-pagina">Allenamento <b>abbandonato</b></h1>
+        <p className="mt-3 testo-2">Nessuna serie salvata: la scheda resta alla stessa seduta.</p>
+        <Link to="/scheda" className={`${primario} mt-5 w-full`}>Torna alla scheda</Link>
       </section>
     )
   }
@@ -146,9 +146,9 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
   if (finito) {
     return (
       <section>
-        <h1 className="text-2xl font-bold text-orange-400">Allenamento completato</h1>
-        <p className="mt-3 text-lg text-zinc-100">Ottimo lavoro! Hai registrato {fatte} serie.</p>
-        <Link to="/scheda" className={`${primario} mt-4 flex items-center justify-center`}>Torna alla scheda</Link>
+        <h1 className="titolo-pagina">Allenamento <b>completato</b></h1>
+        <p className="mt-3 text-lg text-slate-700">Ottimo lavoro! Hai registrato {fatte} serie.</p>
+        <Link to="/scheda" className={`${primario} mt-5 w-full`}>Torna alla scheda</Link>
       </section>
     )
   }
@@ -159,41 +159,41 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
 
   return (
     <section className="pb-40">
-      <h1 className="text-2xl font-bold text-orange-400">{tpl.nome}</h1>
-      <p className="mt-1 flex flex-wrap items-center gap-2 text-zinc-100">
+      <p className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
         Settimana {settimana} · Giorno {indice + 1}
-        {deload && <span className="rounded-full bg-sky-300 px-3 py-1 text-sm font-bold text-zinc-950">Settimana di scarico</span>}
+        {deload && <span className="rounded-full bg-acciaio-600 px-3 py-1 text-xs font-medium text-white">Settimana di scarico</span>}
       </p>
-      {erroreSalva && <p role="alert" className="mt-3 rounded-lg border border-red-500 bg-red-950 p-3 font-semibold text-red-200">Salvataggio non riuscito: riprova</p>}
+      <h1 className="titolo-pagina mt-1">{tpl.nome}</h1>
+      {erroreSalva && <p role="alert" className="errore mt-3 font-medium">Salvataggio non riuscito: riprova</p>}
 
-      <ol className="mt-3 flex flex-wrap gap-2" aria-label="Esercizi della seduta">
+      <ol className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]" aria-label="Esercizi della seduta">
         {prs.map((p, i) => {
           const tutte = (righe[p.esercizioId] ?? []).every((x) => x.fatta)
           return (
-            <li key={p.esercizioId}>
+            <li key={p.esercizioId} className="shrink-0">
               <button type="button" onClick={() => setCorrente(i)} aria-current={i === corrente ? 'step' : undefined} aria-label={`Esercizio ${i + 1}: ${perId.get(p.esercizioId)?.nome ?? p.esercizioId}${tutte ? ' (completato)' : ''}`}
-                className={`h-12 w-12 rounded-lg border text-lg font-bold ${i === corrente ? 'border-orange-400 bg-orange-400 text-zinc-950' : tutte ? 'border-green-500 bg-green-950 text-green-300' : 'border-zinc-700 bg-zinc-900 text-zinc-200'}`}>{tutte ? '✓' : i + 1}</button>
+                className={`flex h-12 w-12 items-center justify-center rounded-full text-lg ${i === corrente ? 'bg-notte-800 font-medium text-white shadow-[0_0_0_3px_rgba(169,188,207,0.8)]' : tutte ? 'bg-acciaio-500 text-white' : 'vetro text-slate-800'}`}>{tutte ? <IconaSpunta size={20} /> : i + 1}</button>
             </li>
           )
         })}
         {tpl.cardio && (
-          <li><button type="button" onClick={() => setCorrente(nEs)} aria-label="Cardio" aria-current={sulCardio ? 'step' : undefined}
-            className={`h-12 rounded-lg border px-3 text-base font-bold ${sulCardio ? 'border-orange-400 bg-orange-400 text-zinc-950' : cardioFatto ? 'border-green-500 bg-green-950 text-green-300' : 'border-zinc-700 bg-zinc-900 text-zinc-200'}`}>Cardio</button></li>
+          <li className="shrink-0"><button type="button" onClick={() => setCorrente(nEs)} aria-label="Cardio" aria-current={sulCardio ? 'step' : undefined}
+            className={`h-12 rounded-full px-4 text-base ${sulCardio ? 'bg-notte-800 font-medium text-white shadow-[0_0_0_3px_rgba(169,188,207,0.8)]' : cardioFatto ? 'bg-acciaio-500 text-white' : 'vetro text-slate-800'}`}>Cardio</button></li>
         )}
       </ol>
 
       {!sulCardio && pr && prSett && (
         <div className="mt-4">
-          <h2 className="text-xl font-bold text-zinc-100"><Link to={`/esercizio/${pr.esercizioId}`} className="underline decoration-zinc-600">{esercizio?.nome ?? pr.esercizioId}</Link></h2>
-          <div className="mx-auto mt-2 max-w-xs"><AnimazioneEsercizio immagini={esercizio?.immagini ?? []} nome={esercizio?.nome} /></div>
-          <p className="mt-2 text-lg text-zinc-100">{formatPrescrizione(prSett, sec)}</p>
-          {prSett.nota && <p className="text-sm text-zinc-300">{prSett.nota}</p>}
-          {sug && <p className="mt-2 rounded-lg bg-zinc-900 p-3 text-zinc-200">{sug.kg > 0 ? <strong className="text-orange-400">Carico suggerito: {fmtKg(sug.kg)} kg. </strong> : null}{sug.motivo}</p>}
+          <div className="mt-1"><AnimazioneEsercizio immagini={esercizio?.immagini ?? []} nome={esercizio?.nome} /></div>
+          <h2 className="mt-4 text-[22px] font-normal leading-tight tracking-tight text-slate-900"><Link to={`/esercizio/${pr.esercizioId}`} className="underline decoration-slate-400 underline-offset-4">{esercizio?.nome ?? pr.esercizioId}</Link></h2>
+          <p className="mt-1 text-lg text-slate-700">{formatPrescrizione(prSett, sec)}</p>
+          {prSett.nota && <p className="text-sm text-slate-600">{prSett.nota}</p>}
+          {sug && <p className="card mt-3 p-4 text-slate-700">{sug.kg > 0 ? <strong className="font-semibold text-slate-900">Carico suggerito: {fmtKg(sug.kg)} kg. </strong> : null}{sug.motivo}</p>}
 
           {warm.length > 0 && (
-            <div className="mt-3 rounded-lg border border-zinc-700 p-3">
-              <p className="font-bold text-zinc-100">Riscaldamento</p>
-              <ul className="text-zinc-300">
+            <div className="mt-3 rounded-[24px] border border-white/70 bg-acciaio-100/60 p-4">
+              <p className="font-medium text-slate-900">Riscaldamento</p>
+              <ul className="mt-1 text-slate-700">
                 {warm.map((w, k) => <li key={k}>{w.kg === 0 ? `${w.rip} ripetizioni a vuoto / a corpo libero` : `${fmtKg(w.kg)} kg × ${w.rip}`}</li>)}
               </ul>
             </div>
@@ -201,28 +201,28 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
 
           <ul className="mt-4 space-y-3">
             {righeCorr.map((r, i) => (
-              <li key={i} className={`rounded-xl border p-3 ${r.fatta ? 'border-green-600 bg-green-950/40' : i === prossimaDaFare ? 'border-orange-400 bg-zinc-900' : 'border-zinc-800 bg-zinc-900'}`}>
-                <p className="font-bold text-zinc-100">Serie {i + 1}</p>
+              <li key={i} className={`rounded-[28px] p-4 ${r.fatta ? 'border border-acciaio-300 bg-acciaio-100/70' : i === prossimaDaFare ? 'vetro-forte ring-2 ring-acciaio-500/70' : 'vetro'}`}>
+                <p className="font-medium text-slate-900">Serie {i + 1}</p>
                 {r.fatta ? (
                   <div className="mt-1 flex items-center justify-between gap-2">
-                    <p className="text-lg text-green-300">✓ {fmtKg(r.kg)} kg × {r.rip}{sec ? ' s' : ''} · RIR {r.rir}</p>
-                    <button type="button" className={secondario} onClick={() => annulla(i)} aria-label={`Annulla serie ${i + 1}`}>Annulla</button>
+                    <p className="flex items-center gap-1.5 text-lg text-slate-800"><span className="text-acciaio-700"><IconaSpunta size={20} /></span>{fmtKg(r.kg)} kg × {r.rip}{sec ? ' s' : ''} · RIR {r.rir}</p>
+                    <button type="button" className={`${secondario} min-h-[44px] text-sm`} onClick={() => annulla(i)} aria-label={`Annulla serie ${i + 1}`}>Annulla</button>
                   </div>
                 ) : (
                   <>
-                    <div className="mt-2 space-y-2">
-                      <div className="flex items-center justify-between gap-2"><span className="w-12 text-zinc-300">kg</span><Numero valore={r.kg} onChange={(n) => aggiorna(pr.esercizioId, i, { kg: n })} passoStep={2.5} etichetta={`Chilogrammi serie ${i + 1}`} decimale /></div>
-                      <div className="flex items-center justify-between gap-2"><span className="w-12 text-zinc-300">{sec ? 'sec' : 'rip'}</span><Numero valore={r.rip} onChange={(n) => aggiorna(pr.esercizioId, i, { rip: n })} passoStep={1} etichetta={`${sec ? 'Secondi' : 'Ripetizioni'} serie ${i + 1}`} /></div>
-                      <div><span className="text-zinc-300">RIR (ripetizioni di riserva)</span>
-                        <div role="radiogroup" aria-label={`RIR serie ${i + 1}`} className="mt-1 flex gap-1">
+                    <div className="mt-3 space-y-3">
+                      <div className="flex items-center justify-between gap-2"><span className="w-12 text-slate-600">kg</span><Numero valore={r.kg} onChange={(n) => aggiorna(pr.esercizioId, i, { kg: n })} passoStep={2.5} etichetta={`Chilogrammi serie ${i + 1}`} decimale /></div>
+                      <div className="flex items-center justify-between gap-2"><span className="w-12 text-slate-600">{sec ? 'sec' : 'rip'}</span><Numero valore={r.rip} onChange={(n) => aggiorna(pr.esercizioId, i, { rip: n })} passoStep={1} etichetta={`${sec ? 'Secondi' : 'Ripetizioni'} serie ${i + 1}`} /></div>
+                      <div><span className="text-sm text-slate-600">RIR (ripetizioni di riserva)</span>
+                        <div role="radiogroup" aria-label={`RIR serie ${i + 1}`} className="mt-1.5 flex gap-1.5">
                           {[0, 1, 2, 3, 4, 5].map((v) => (
                             <button key={v} type="button" role="radio" aria-checked={r.rir === v} onClick={() => aggiorna(pr.esercizioId, i, { rir: v })}
-                              className={`h-12 min-w-[44px] flex-1 rounded-lg border text-lg font-bold ${r.rir === v ? 'border-orange-400 bg-orange-400 text-zinc-950' : 'border-zinc-600 bg-zinc-800 text-zinc-100'}`}>{v}</button>
+                              className={`h-12 min-w-[44px] flex-1 rounded-full text-lg ${r.rir === v ? 'bg-acciaio-600 font-medium text-white shadow-[0_0_0_3px_rgba(169,188,207,0.7)]' : 'border border-white/80 bg-white/70 text-slate-800'}`}>{v}</button>
                           ))}
                         </div>
                       </div>
                     </div>
-                    <button type="button" onClick={() => serieFatta(i)} className={`${primario} mt-3 min-h-[56px] w-full text-lg`}>Serie fatta</button>
+                    <button type="button" onClick={() => serieFatta(i)} className={`${primario} mt-4 min-h-[56px] w-full text-lg`}>Serie fatta</button>
                   </>
                 )}
               </li>
@@ -232,26 +232,26 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
       )}
 
       {sulCardio && tpl.cardio && (
-        <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-          <h2 className="text-xl font-bold text-zinc-100">Cardio</h2>
-          <p className="mt-1 text-zinc-300">{tpl.cardio.tipo}, {tpl.cardio.minuti} min, {tpl.cardio.intensita}</p>
-          <label className="mt-3 flex min-h-[56px] cursor-pointer items-center gap-3 rounded-lg border border-zinc-700 px-3 text-lg text-zinc-100">
-            <input type="checkbox" className="h-7 w-7 accent-orange-400" checked={cardioFatto} onChange={(e) => setCardioFatto(e.target.checked)} />
+        <div className="card mt-4">
+          <h2 className="titolo-sezione">Cardio</h2>
+          <p className="mt-1 text-slate-700">{tpl.cardio.tipo}, {tpl.cardio.minuti} min, {tpl.cardio.intensita}</p>
+          <label className="vetro-forte mt-3 flex min-h-[56px] cursor-pointer items-center gap-3 rounded-full px-5 text-lg text-slate-900">
+            <input type="checkbox" className="h-6 w-6 accent-acciaio-600" checked={cardioFatto} onChange={(e) => setCardioFatto(e.target.checked)} />
             Cardio completato
           </label>
         </div>
       )}
 
-      <div className="mt-4 flex gap-2">
-        <button type="button" className={`${secondario} flex-1`} disabled={corrente === 0} onClick={() => setCorrente((c) => c - 1)}>← Precedente</button>
-        <button type="button" className={`${secondario} flex-1`} disabled={corrente >= (tpl.cardio ? nEs : nEs - 1)} onClick={() => setCorrente((c) => c + 1)}>Successivo →</button>
+      <div className="mt-5 flex gap-2">
+        <button type="button" className={`${secondario} flex-1`} disabled={corrente === 0} onClick={() => setCorrente((c) => c - 1)}><IconaIndietro size={18} />Precedente</button>
+        <button type="button" className={`${secondario} flex-1`} disabled={corrente >= (tpl.cardio ? nEs : nEs - 1)} onClick={() => setCorrente((c) => c + 1)}>Successivo<IconaAvanti size={18} /></button>
       </div>
       <button type="button" className={`${primario} mt-4 w-full`} onClick={() => (fatte < pianificate ? setConferma(true) : void termina())}>{fatte === 0 ? 'Abbandona allenamento' : 'Termina allenamento'}</button>
 
       {conferma && (
-        <div role="alertdialog" aria-modal="true" aria-label="Conferma fine allenamento" className="fixed inset-0 z-30 flex items-end bg-black/70 p-4 sm:items-center">
-          <div className="mx-auto w-full max-w-md rounded-xl border border-zinc-700 bg-zinc-900 p-4">
-            <p className="text-lg text-zinc-100">{fatte === 0 ? 'Nessuna serie registrata: l’allenamento non verrà salvato né conteggiato. Abbandonare?' : `Mancano ${pianificate - fatte} serie su ${pianificate}. Terminare comunque?`}</p>
+        <div role="alertdialog" aria-modal="true" aria-label="Conferma fine allenamento" className="dialogo-sfondo">
+          <div className="dialogo">
+            <p className="text-lg text-slate-900">{fatte === 0 ? 'Nessuna serie registrata: l’allenamento non verrà salvato né conteggiato. Abbandonare?' : `Mancano ${pianificate - fatte} serie su ${pianificate}. Terminare comunque?`}</p>
             <div className="mt-4 flex gap-2">
               <button type="button" className={`${secondario} flex-1`} onClick={() => setConferma(false)}>Continua</button>
               <button type="button" className={`${primario} flex-1`} onClick={() => void (fatte === 0 ? abbandona() : termina())}>{fatte === 0 ? 'Abbandona' : 'Termina'}</button>
@@ -272,13 +272,13 @@ export default function Allenamento() {
   }, [], null)
   const sedute = useLiveQuery(() => db.sedute.toArray(), [], null)
 
-  if (piano === null || sedute === null) return <p className="text-zinc-400">Caricamento…</p>
+  if (piano === null || sedute === null) return <p className="text-slate-600">Caricamento…</p>
   if (!piano) {
     return (
       <section>
-        <h1 className="text-2xl font-bold text-orange-400">Allenamento</h1>
-        <p className="mt-3 text-zinc-300">Non hai una scheda attiva: creane una per iniziare.</p>
-        <Link to="/scheda" className={`${primario} mt-4 flex items-center justify-center`}>Vai alla scheda</Link>
+        <h1 className="titolo-pagina">Pronto ad <b>allenarti</b>?</h1>
+        <p className="mt-3 testo-2">Non hai una scheda attiva: creane una per iniziare.</p>
+        <Link to="/scheda" className={`${primario} mt-5 w-full`}>Vai alla scheda</Link>
       </section>
     )
   }

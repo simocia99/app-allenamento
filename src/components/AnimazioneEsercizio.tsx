@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { imgUrl } from '../lib/immagini'
+import { IconaPausa, IconaPlay } from './Icone'
 
 function preferisceMenoMovimento(): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -28,12 +29,12 @@ export default function AnimazioneEsercizio({ immagini, nome = 'esercizio' }: Pr
 
   useEffect(() => { setErrore(false); setAttivo(0) }, [immagini.join('|')])
 
-  const box = 'relative aspect-[3/2] w-full overflow-hidden rounded-xl'
+  const box = 'relative aspect-[3/2] w-full overflow-hidden rounded-[28px] bg-notte-700 shadow-vetro'
 
   if (fotogrammi.length === 0 || errore) {
     return (
-      <div className={`${box} flex items-center justify-center border border-zinc-800 bg-zinc-900`}>
-        <p className="text-zinc-400">Immagine non disponibile</p>
+      <div className={`${box} flex items-center justify-center`}>
+        <p className="text-white/85">Immagine non disponibile</p>
       </div>
     )
   }
@@ -44,8 +45,9 @@ export default function AnimazioneEsercizio({ immagini, nome = 'esercizio' }: Pr
     return (
       <div className={`grid gap-2 ${fotogrammi.length === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {fotogrammi.map((p, i) => (
-          <div key={p} className={`${box} bg-white`}>
-            <img crossOrigin="anonymous" src={imgUrl(p)} alt={alt(i)} loading="lazy" onError={() => setErrore(true)} className="h-full w-full object-contain" />
+          <div key={p} className={box}>
+            <img crossOrigin="anonymous" src={imgUrl(p)} alt={alt(i)} loading="lazy" onError={() => setErrore(true)} className="h-full w-full object-cover foto-tonata" />
+            <div className="velo-acciaio bg-[#4f6b88]/20" aria-hidden="true" />
           </div>
         ))}
       </div>
@@ -53,16 +55,17 @@ export default function AnimazioneEsercizio({ immagini, nome = 'esercizio' }: Pr
   }
 
   return (
-    <div className={`${box} bg-white`}>
+    <div className={box}>
       {fotogrammi.map((p, i) => (
         <img key={p} crossOrigin="anonymous" src={imgUrl(p)} alt={alt(i)} loading="lazy" onError={() => setErrore(true)}
           aria-hidden={attivo !== i}
-          className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${attivo === i ? 'opacity-100' : 'opacity-0'}`} />
+          className={`absolute inset-0 h-full w-full object-cover foto-tonata transition-opacity duration-500 ${attivo === i ? 'opacity-100' : 'opacity-0'}`} />
       ))}
+      <div className="velo-acciaio bg-[#4f6b88]/20" aria-hidden="true" />
       <button type="button" onClick={() => setInPlay((v) => !v)} aria-pressed={!inPlay}
         aria-label={inPlay ? 'Metti in pausa l’animazione' : 'Riproduci l’animazione'}
-        className="absolute bottom-2 right-2 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-zinc-950/80 px-3 text-sm font-semibold text-zinc-100">
-        {inPlay ? '❚❚ Pausa' : '▶ Riproduci'}
+        className="vetro-forte absolute bottom-3 right-3 flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium text-slate-900">
+        {inPlay ? <><IconaPausa size={16} />Pausa</> : <><IconaPlay size={16} />Riproduci</>}
       </button>
     </div>
   )

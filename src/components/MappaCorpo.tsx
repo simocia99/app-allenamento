@@ -174,14 +174,14 @@ export default function MappaCorpo({ primari, secondari, regioniAttive = [], onR
   const focusabili = new Set<RegioneId>()
 
   const classe = (r: RegioneId) => {
-    const stato = prim.has(r) ? 'primario fill-red-500 stroke-red-300' : sec.has(r) ? 'secondario fill-orange-400 stroke-orange-200' : 'fill-zinc-700 stroke-zinc-600'
-    const click = onRegione ? ' cursor-pointer active:brightness-150 focus:outline-none focus-visible:stroke-white focus-visible:[stroke-width:2]' : ''
+    const stato = prim.has(r) ? 'primario fill-red-600 stroke-red-800' : sec.has(r) ? 'secondario fill-amber-500 stroke-amber-700' : 'fill-white/80 stroke-slate-400'
+    const click = onRegione ? ' cursor-pointer active:brightness-90 focus:outline-none focus-visible:stroke-slate-900 focus-visible:[stroke-width:2]' : ''
     return `${stato}${click}`
   }
 
   const disegna = (forme: Forma[], specchio: boolean) =>
     forme.map((f, i) => {
-      if (!f.r) return <path key={i} d={f.d} className="fill-zinc-700/50 stroke-zinc-600/70" strokeWidth={0.4} />
+      if (!f.r) return <path key={i} d={f.d} className="fill-white/45 stroke-slate-400/70" strokeWidth={0.4} />
       const r = f.r
       const nome = NOME_REGIONE[r]
       // una sola tappa di tabulazione per regione; le copie specchiate sono solo cliccabili (gruppo aria-hidden)
@@ -209,17 +209,17 @@ export default function MappaCorpo({ primari, secondari, regioniAttive = [], onR
     <figure className="flex-1 text-center">
       <svg viewBox="0 0 200 440" data-vista={vista} className="mx-auto h-auto w-full max-w-[200px]" role="group" aria-label={`Vista ${etichetta.toLowerCase()}`}>
         <g>
-          <path d={SAGOMA} className="fill-zinc-800" />
-          <path d={SAGOMA} className="fill-zinc-800" transform="matrix(-1 0 0 1 200 0)" />
+          <path d={SAGOMA} className="fill-slate-300" />
+          <path d={SAGOMA} className="fill-slate-300" transform="matrix(-1 0 0 1 200 0)" />
         </g>
         <g>{disegna(forme, false)}</g>
         <g transform="matrix(-1 0 0 1 200 0)" aria-hidden="true" data-specchio="">{disegna(forme, true)}</g>
-        <g className="pointer-events-none fill-none stroke-zinc-600" strokeWidth={0.6} strokeLinecap="round">
+        <g className="pointer-events-none fill-none stroke-slate-400" strokeWidth={0.6} strokeLinecap="round">
           <path d={dettagli} />
           <path d={dettagli} transform="matrix(-1 0 0 1 200 0)" />
         </g>
       </svg>
-      <figcaption className="mt-1 text-sm font-semibold uppercase tracking-wider text-zinc-400">{etichetta}</figcaption>
+      <figcaption className="mt-1 text-sm font-medium text-slate-600">{etichetta}</figcaption>
     </figure>
   )
 
@@ -229,9 +229,9 @@ export default function MappaCorpo({ primari, secondari, regioniAttive = [], onR
         {figura('fronte', FRONTE, DETTAGLI_FRONTE, 'Fronte')}
         {figura('retro', RETRO, DETTAGLI_RETRO, 'Retro')}
       </div>
-      <ul className="mt-3 flex justify-center gap-5 text-sm text-zinc-300" aria-label="Legenda">
-        <li className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-sm bg-red-500" aria-hidden="true" />Primari</li>
-        <li className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-sm bg-orange-400" aria-hidden="true" />Secondari</li>
+      <ul className="mt-3 flex justify-center gap-5 text-sm text-slate-700" aria-label="Legenda">
+        <li className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-full bg-red-600" aria-hidden="true" />Primari</li>
+        <li className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-full bg-amber-500" aria-hidden="true" />Secondari</li>
       </ul>
     </div>
   )
