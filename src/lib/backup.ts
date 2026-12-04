@@ -8,7 +8,7 @@ const str = (x: unknown) => typeof x === 'string'
 const num = (x: unknown) => typeof x === 'number' && Number.isFinite(x)
 const arr = (x: unknown): x is unknown[] => Array.isArray(x)
 const VALIDATORI: Record<(typeof TABELLE)[number] | 'foto', (r: Record<string, unknown>) => boolean> = {
-  profilo: r => r.id === 'me' && num(r.pesoKg) && num(r.altezzaCm) && num(r.eta),
+  profilo: r => r.id === 'me' && num(r.pesoKg) && num(r.altezzaCm) && num(r.eta) && (r.nome === undefined || str(r.nome)),
   sedute: r => str(r.id) && str(r.pianoId) && str(r.data) && typeof r.completata === 'boolean' && arr(r.serie)
     && r.serie.every(x => isObj(x) && str(x.esercizioId) && num(x.kg) && num(x.rip) && num(x.rir)),
   piani: r => str(r.id) && str(r.creatoIl) && typeof r.attivo === 'boolean' && arr(r.sedute)
