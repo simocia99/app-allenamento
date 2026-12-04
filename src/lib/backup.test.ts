@@ -1,0 +1,76 @@
+import 'fake-indexeddb/auto'
+import { describe, it, expect, beforeEach } from 'vitest'
+import JSZip from 'jszip'
+import { db } from './db'
+import { esportaBackup, importaBackup, nomeFileBackup } from './backup'
+
+const BYTES = new Uint8Array([255, 216, 255, 224, 1, 2, 3, 4, 5, 250])
+async function svuota() { for (const t of db.tables) await t.clear() }
+async function popola() {
+  await db.profilo.put({ id: 'me', aggiornatoIl: 'x', pesoKg: 80 } as never)
+  await db.piani.put({ id: 'p1', attivo: true, creatoIl: 'x', sedute: [] } as never)
+  await db.sedute.put({ id: 's1', pianoId: 'p1', data: '2026-01-01', settimana: 1, indiceSeduta: 0, serie: [], completata: true })
+  await db.pesate.put({ id: 'w1', data: '2026-01-01', kg: 80 })
+  await db.impostazioni.put({ chiave: 'ultimoBackup', valore: 'ieri' })
+  await db.foto.put({ id: 'f1', data: '2026-01-02', vista: 'fronte', blob: new Blob([BYTES], { type: 'image/jpeg' }) })
+}
+async function conteggi() { return Promise.all(db.tables.map(t => t.count())) }
+async function bytesFoto() { return new Uint8Array(await (await db.foto.get('f1'))!.blob.arrayBuffer()) }
+async function zipConDati(dati: unknown, extra: Record<string, Uint8Array> = {}) {
+  const z = new JSZip(); z.file('dati.json', JSON.stringify(dati))
+  for (const [k, v] of Object.entries(extra)) z.file(k, v)
+  return z.generateAsync({ type: 'blob' })
+}
+const base = { versione: 1, esportatoIl: 'x', profilo: [], piani: [], sedute: [], pesate: [], impostazioni: [], foto: [] }
+
+describe('backup', () => {
+  beforeEach(async () => { await svuota(); await popola() })
+
+  it('roundtrip esporta -> svuota -> importa', async () => {
+    const blob = await esportaBackup(true)
+    await svuota()
+    const r = await importaBackup(blob)
+    expect(r.ok).toBe(true)
+    if (r.ok) expect(r.conteggi).toMatchObject({ profilo: 1, piani: 1, sedute: 1, pesate: 1, impostazioni: 1, foto: 1 })
+    expect(await db.profilo.get('me')).toMatchObject({ pesoKg: 80 })
+    expect((await db.sedute.get('s1'))?.completata).toBe(true)
+    expect((await db.foto.get('f1'))?.vista).toBe('fronte')
+    expect(Array.from(await bytesFoto())).toEqual(Array.from(BYTES))
+  })
+  it('senza foto: nessuna voce foto/ e foto []', async () => {
+    const z = await JSZip.loadAsync(await esportaBackup(false))
+    expect(Object.keys(z.files).some(n => n.startsWith('foto/'))).toBe(false)
+    expect(JSON.parse(await z.file('dati.json')!.async('string')).foto).toEqual([])
+  })
+  it('con foto: zip contiene foto/<id>.jpg', async () => {
+    const z = await JSZip.loadAsync(await esportaBackup(true))
+    expect(z.file('foto/f1.jpg')).not.toBeNull()
+  })
+  it('non-zip: ok false, dati invariati', async () => {
+    const prima = await conteggi()
+    const r = await importaBackup(new Blob(['non sono uno zip']))
+    expect(r).toEqual({ ok: false, errore: 'File non valido' })
+    expect(await conteggi()).toEqual(prima)
+  })
+  it('versione 99: ok false, dati invariati', async () => {
+    const prima = await conteggi()
+    const r = await importaBackup(await zipConDati({ ...base, versione: 99 }))
+    expect(r).toEqual({ ok: false, errore: 'Versione del backup non supportata' })
+    expect(await conteggi()).toEqual(prima)
+  })
+  it('foto con file mancante: ok false, dati invariati', async () => {
+    const prima = await conteggi()
+    const r = await importaBackup(await zipConDati({ ...base, foto: [{ id: 'z', data: 'd', vista: 'lato', file: 'foto/z.jpg' }] }))
+    expect(r.ok).toBe(false)
+    expect(await conteggi()).toEqual(prima)
+  })
+  it('forma non valida: ok false, dati invariati', async () => {
+    const prima = await conteggi()
+    expect((await importaBackup(await zipConDati({ ...base, sedute: [{ nome: 'senza id' }] }))).ok).toBe(false)
+    expect((await importaBackup(await zipConDati({ ...base, pesate: 'no' }))).ok).toBe(false)
+    expect(await conteggi()).toEqual(prima)
+  })
+  it('nomeFileBackup', () => {
+    expect(nomeFileBackup(new Date(2026, 11, 4))).toBe('allenamento-backup-2026-12-04.zip')
+  })
+})
