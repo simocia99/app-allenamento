@@ -11,7 +11,7 @@ fc_min=88
 campioni=412
 kcal=356,7 kcal
 peso=80,2 kg`
-const ATTESO = { fcMedia: 128.4, fcMax: 171, fcMin: 88, kcal: 356.7, campioni: 412, peso: 80.2, fine: new Date('2026-12-04T10:32:00+01:00').toISOString() }
+const ATTESO = { fcMedia: 128.4, fcMax: 171, fcMin: 88, kcal: 356.7, campioni: 412, peso: 80.2, pesoData: null, fine: new Date('2026-12-04T10:32:00+01:00').toISOString() }
 
 describe('parseWatch', () => {
   it('parsa il formato completo', () => {
@@ -23,7 +23,7 @@ describe('parseWatch', () => {
   })
   it('forma a liste', () => {
     const r = parseWatch('ALLENAMENTO-WATCH v1\nbattito=72;80;95\nkcal=1,2; 3,4')
-    expect(r).toEqual({ ok: true, dati: { fcMedia: 82.3, fcMax: 95, fcMin: 72, campioni: 3, kcal: 4.6, peso: null, fine: null } })
+    expect(r).toEqual({ ok: true, dati: { fcMedia: 82.3, fcMax: 95, fcMin: 72, campioni: 3, kcal: 4.6, peso: null, pesoData: null, fine: null } })
   })
   it('liste su righe successive finché non arriva un\'altra chiave', () => {
     const r = parseWatch('ALLENAMENTO-WATCH v1\nbattito=\n70\n80\n90 count/min\nkcal=1\n2\n3')
@@ -42,7 +42,7 @@ describe('parseWatch', () => {
   })
   it('valori fuori range ignorati', () => {
     const r = parseWatch('ALLENAMENTO-WATCH v1\nfc_media=300\nfc_max=20\nfc_min=100\nkcal=6000\npeso=10')
-    expect(r).toEqual({ ok: true, dati: { fcMedia: null, fcMax: null, fcMin: 100, kcal: null, campioni: null, peso: null, fine: null } })
+    expect(r).toEqual({ ok: true, dati: { fcMedia: null, fcMax: null, fcMin: 100, kcal: null, campioni: null, peso: null, pesoData: null, fine: null } })
     expect(parseWatch('ALLENAMENTO-WATCH v1\npeso=400\nkcal=-1')).toMatchObject({ ok: false })
   })
   it('l\'esempio è valido', () => {
@@ -71,7 +71,23 @@ describe('numero e separatori', () => {
 
 const S = (id: string, data: string, completata = true): SedutaLog => ({ id, pianoId: 'p', data, settimana: 1, indiceSeduta: 0, serie: [], completata })
 
+describe('parseWatch peso_data', () => {
+  it('legge peso_data ISO', () => {
+    const r = parseWatch(COMPLETO + '\npeso_data=2026-11-30T08:00:00+01:00')
+    expect(r).toMatchObject({ ok: true, dati: { pesoData: new Date('2026-11-30T08:00:00+01:00').toISOString() } })
+  })
+  it('ESEMPIO_WATCH contiene peso_data', () => { expect(ESEMPIO_WATCH).toContain('peso_data=') })
+})
+
 describe('trovaSeduta', () => {
+  it('preferisce la più vicina senza watch, altrimenti la più vicina', () => {
+    const f = new Date('2026-12-04T10:32:00+01:00')
+    const w = { fcMedia: 1, fcMax: 1, fcMin: 1, kcal: 1, campioni: 1, fine: 'x', importatoIl: 'y' }
+    const a = { ...S('a', '2026-12-04T10:30:00+01:00'), watch: w }
+    const b = S('b', '2026-12-04T09:00:00+01:00')
+    expect(trovaSeduta([a, b], f)?.id).toBe('b')
+    expect(trovaSeduta([a], f)?.id).toBe('a')
+  })
   const fine = new Date('2026-12-04T10:32:00+01:00')
   it('sceglie la più vicina entro 4 ore, solo completate', () => {
     const l = [S('a', '2026-12-04T07:00:00+01:00'), S('b', '2026-12-04T10:00:00+01:00'), S('c', '2026-12-04T10:30:00+01:00', false)]
@@ -136,6 +152,31 @@ describe('importaWatch', () => {
     const r = await importaWatch(COMPLETO, { ora })
     expect(r).toMatchObject({ ok: true, pesoAggiunto: true })
     expect(await db.pesate.count()).toBe(2)
+  })
+  const conData = (peso: string, data?: string) => `ALLENAMENTO-WATCH v1\nfine=2026-12-04T10:32:00+01:00\nfc_max=150\npeso=${peso}${data ? `\npeso_data=${data}` : ''}`
+  it('stesso peso con stessa peso_data su 4 giorni -> 1 pesata', async () => {
+    for (let g = 1; g <= 4; g++) {
+      await db.sedute.put(S(`g${g}`, `2026-12-0${g}T10:00:00+01:00`))
+      await importaWatch(conData('80,2', '2026-11-25T08:00:00+01:00').replace('2026-12-04', `2026-12-0${g}`), { ora })
+    }
+    const p = await db.pesate.toArray()
+    expect(p).toHaveLength(1)
+    expect(p[0].data).toBe(new Date('2026-11-25T08:00:00+01:00').toISOString())
+  })
+  it('peso_data più vecchia di una pesata manuale: l\'ultima resta la manuale', async () => {
+    await db.sedute.put(S('s1', '2026-12-04T10:00:00+01:00'))
+    await db.pesate.put({ id: 'm', data: '2026-12-02T08:00:00+01:00', kg: 79.5 })
+    await importaWatch(conData('80,2', '2026-11-30T08:00:00+01:00'), { ora })
+    const ult = (await db.pesate.orderBy('data').toArray()).pop()
+    expect(ult?.kg).toBe(79.5)
+    expect(await db.pesate.count()).toBe(2)
+  })
+  it('senza peso_data: peso uguale all\'ultimo -> nessuna pesata', async () => {
+    await db.sedute.put(S('s1', '2026-12-04T10:00:00+01:00'))
+    await db.pesate.put({ id: 'm', data: '2026-11-20T08:00:00+01:00', kg: 80.2 })
+    const r = await importaWatch(conData('80,2'), { ora })
+    expect(r).toMatchObject({ ok: true, pesoAggiunto: false })
+    expect(await db.pesate.count()).toBe(1)
   })
   it('testo non valido: nessuna scrittura', async () => {
     await db.sedute.put(S('s1', '2026-12-04T10:00:00+01:00'))
