@@ -81,9 +81,14 @@ export default function Esercizio() {
   return (
     <article className="pb-8">
       {indietro}
-      <h1 className="mt-4 text-[30px] font-light leading-[1.12] tracking-tight text-slate-900">{e.nome}</h1>
-      <p className="mt-1 text-sm text-slate-600" lang="en">{e.nomeEn}</p>
+      {/* ≥1024px: immagine e muscoli a sinistra, testo a destra (l'ordine del DOM resta quello del telefono) */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8">
+      <div className="lg:col-start-2 lg:row-start-1">
+        <h1 className="mt-4 text-[30px] font-light leading-[1.12] tracking-tight text-slate-900 lg:text-[36px]">{e.nome}</h1>
+        <p className="mt-1 text-sm text-slate-600" lang="en">{e.nomeEn}</p>
+      </div>
 
+      <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
       <div className="mt-4"><AnimazioneEsercizio immagini={e.immagini} nome={e.nome} /></div>
 
       <ul className="mt-4 flex flex-wrap gap-2" aria-label="Caratteristiche">
@@ -101,6 +106,9 @@ export default function Esercizio() {
           {e.secondari.filter((m) => !e.primari.includes(m)).map((m) => <Muscolo key={'s' + m} id={m} tipo="secondario" />)}
         </ul>
       </Card>
+      </div>
+
+      <div className="lg:col-start-2 lg:row-start-2">
 
       {e.istruzioni.length > 0 && (
         <Card titolo="Come si esegue">
@@ -156,7 +164,7 @@ export default function Esercizio() {
           <ul className="elenco mt-2">
             {alt.map((a) => (
               <li key={a.id}>
-                <Link to={`/esercizio/${encodeURIComponent(a.id)}`} className="flex min-h-[56px] items-center gap-3 py-2">
+                <Link to={`/esercizio/${encodeURIComponent(a.id)}`} className="-mx-2 flex min-h-[56px] items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-white/60">
                   {a.immagini[0]
                     ? <span className="relative isolate h-12 w-16 shrink-0 overflow-hidden rounded-2xl bg-acciaio-500"><img crossOrigin="anonymous" src={imgUrl(a.immagini[0])} alt="" loading="lazy" className="foto-tonata h-full w-full object-cover" /><span className="velo-acciaio" /></span>
                     : <span className="h-12 w-16 shrink-0 rounded-2xl bg-acciaio-300" aria-hidden="true" />}
@@ -170,6 +178,8 @@ export default function Esercizio() {
           </ul>
         )}
       </Card>
+      </div>
+      </div>
 
       <footer className="mt-6 px-1 text-xs leading-relaxed text-slate-600">
         Fonti: free-exercise-db (pubblico dominio); biomeccanica rielaborata da Prometheus – Anatomia generale e apparato locomotore. <Link to="/fonti" className="font-medium text-acciaio-700 underline">Tutte le fonti</Link>

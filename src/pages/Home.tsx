@@ -60,7 +60,7 @@ function Intestazione({ profilo, adesso }: { profilo: ProfiloRecord; adesso: Dat
       </div>
       <div className="vetro flex shrink-0 items-center gap-1 rounded-full p-1">
         <Link to="/esercizi" state={{ cerca: true }} aria-label="Cerca esercizi"
-          className="flex h-11 w-11 items-center justify-center rounded-full text-slate-800 active:bg-white/70">
+          className="flex h-11 w-11 items-center justify-center rounded-full text-slate-800 hover:bg-white/70 active:bg-white/70">
           <IconaCerca />
         </Link>
         <Link to="/profilo" aria-label="Apri il profilo" className="rounded-full"><Avatar nome={nome} size={44} /></Link>
@@ -120,7 +120,7 @@ function ProssimoAllenamento({ piano, sedute }: { piano: Piano; sedute: SedutaLo
       <div className="-mx-1.5 mt-5 flex items-center gap-2">
         <ScorriPerIniziare etichetta={inCorso ? 'Scorri per riprendere' : 'Scorri per iniziare'}
           dettaglio={seduta.nome} onCompleta={() => nav('/allenamento')} />
-        <Link to="/scheda" className="vetro-scuro flex h-[60px] shrink-0 items-center gap-0.5 rounded-full pl-4 pr-3 text-[15px] font-medium">
+        <Link to="/scheda" className="vetro-scuro flex h-[60px] shrink-0 items-center gap-0.5 rounded-full pl-4 pr-3 text-[15px] font-medium transition-colors hover:bg-white/25">
           Scheda <IconaAvanti size={18} />
         </Link>
       </div>
@@ -136,7 +136,7 @@ function SenzaScheda() {
       <p className="text-[15px] text-white/85">Prossimo allenamento</p>
       <h2 id="h-senza" className="mt-3 max-w-[70%] text-[26px] font-light leading-tight">Non hai ancora una <span className="font-semibold">scheda</span>.</h2>
       <p className="mt-2 max-w-[70%] text-sm text-white/80">La creiamo dal tuo profilo: giorni, attrezzatura e obiettivo.</p>
-      <Link to="/scheda" className="mt-5 inline-flex h-[56px] items-center gap-2 rounded-full bg-white/95 pl-6 pr-5 text-base font-medium text-slate-900 shadow-galleggia">
+      <Link to="/scheda" className="mt-5 inline-flex h-[56px] items-center gap-2 rounded-full bg-white/95 pl-6 pr-5 text-base font-medium text-slate-900 shadow-galleggia transition-colors hover:bg-white">
         Genera la tua scheda <IconaAvanti size={18} />
       </Link>
     </section>
@@ -145,16 +145,17 @@ function SenzaScheda() {
 
 function Gruppi() {
   return (
-    <section aria-labelledby="h-gruppi" className="mt-8">
+    <section aria-labelledby="h-gruppi" className="mt-8 lg:col-span-2 lg:row-start-4 lg:mt-10">
       <div className="flex items-center justify-between">
         <h2 id="h-gruppi" className="titolo-sezione">Per gruppo muscolare</h2>
         <Link to="/esercizi" className="btn-testo text-sm text-slate-700">Vedi tutti</Link>
       </div>
-      <ul className="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none]">
+      {/* telefono: carosello orizzontale; da tablet in su: griglia che va a capo */}
+      <ul className="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-5 md:gap-4 md:overflow-visible md:px-0">
         {GRUPPI_HOME.map(({ g, img, n }) => (
           <li key={g} className="snap-start">
             <Link to={`/esercizi?gruppo=${g}`} aria-label={`${NOME_GRUPPO[g]}: ${n} esercizi`}
-              className="card-scura su-scuro isolate flex h-[172px] w-[150px] flex-col justify-between p-2.5 shadow-[0_12px_28px_-14px_rgba(31,42,55,0.6)]">
+              className="card-scura su-scuro solleva isolate flex h-[172px] w-[150px] flex-col justify-between p-2.5 shadow-[0_12px_28px_-14px_rgba(31,42,55,0.6)] hover:shadow-galleggia md:w-auto lg:h-[188px]">
               <Sagoma src={img} className="absolute inset-0 -z-10" />
               <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-notte-800/95 via-notte-800/10 to-notte-800/30" />
               <span aria-hidden="true" className="vetro-scuro self-start rounded-full px-2.5 py-1 text-xs font-medium">{n} esercizi</span>
@@ -176,7 +177,7 @@ function UltimiProgressi({ sedute, piano, adesso }: { sedute: SedutaLog[]; piano
   const ultima = pesate[pesate.length - 1]
   const delta = ultima && pesate.length > 1 ? Math.round((ultima.kg - pesate[0].kg) * 10) / 10 : null
   return (
-    <section aria-labelledby="h-progressi" className="mt-7">
+    <section aria-labelledby="h-progressi" className="mt-7 lg:col-start-2 lg:row-start-3">
       <div className="flex items-center justify-between">
         <h2 id="h-progressi" className="titolo-sezione">Ultimi progressi</h2>
         <Link to="/progressi" className="btn-testo text-sm text-slate-700">Dettagli</Link>
@@ -208,19 +209,27 @@ export default function Home({ profilo }: { profilo: ProfiloRecord }) {
   const [risultato, setRisultato] = useState(false)
   const daImportare = (sedute ?? []).some((s) => s.completata && !s.watch && adesso.getTime() - Date.parse(s.data) <= 12 * 3600_000 && Date.parse(s.data) <= adesso.getTime() + 3600_000)
   return (
-    <div className="pb-6">
-      <Intestazione profilo={profilo} adesso={adesso} />
-      <div className="mt-7 flex items-center justify-between">
-        <h2 className="titolo-sezione">La tua scheda</h2>
-        <Link to="/scheda" aria-label="Apri la scheda completa" className="vetro flex h-11 w-11 items-center justify-center rounded-full text-slate-800">
-          <IconaCalendario size={20} />
-        </Link>
+    // ≥1024px: griglia a due colonne (scheda a sinistra, Watch e progressi a destra, gruppi sotto a tutta larghezza).
+    // L'ordine nel DOM resta quello del telefono; su desktop la posizione è data dalla griglia.
+    <div className="pb-6 lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr_auto] lg:gap-x-8">
+      <div className="lg:col-span-2"><Intestazione profilo={profilo} adesso={adesso} /></div>
+      <div className="lg:col-start-1 lg:row-span-2 lg:row-start-2">
+        <div className="mt-7 flex items-center justify-between">
+          <h2 className="titolo-sezione">La tua scheda</h2>
+          <Link to="/scheda" aria-label="Apri la scheda completa" className="vetro flex h-11 w-11 items-center justify-center rounded-full text-slate-800 transition-colors hover:bg-white/85">
+            <IconaCalendario size={20} />
+          </Link>
+        </div>
+        <StrisciaSettimana sedute={sedute ?? []} adesso={adesso} />
+        {piano === null || sedute === null
+          ? <div className="card-scura mt-5 h-[248px]" aria-busy="true" />
+          : piano ? <ProssimoAllenamento piano={piano} sedute={sedute} /> : <SenzaScheda />}
       </div>
-      <StrisciaSettimana sedute={sedute ?? []} adesso={adesso} />
-      {piano === null || sedute === null
-        ? <div className="card-scura mt-5 h-[248px]" aria-busy="true" />
-        : piano ? <ProssimoAllenamento piano={piano} sedute={sedute} /> : <SenzaScheda />}
-      {(daImportare || risultato) && <ImportaWatch onAvvio={() => setRisultato(true)} onChiudi={() => setRisultato(false)} />}
+      {(daImportare || risultato) && (
+        <div className="lg:col-start-2 lg:row-start-2 lg:pt-2">
+          <ImportaWatch onAvvio={() => setRisultato(true)} onChiudi={() => setRisultato(false)} />
+        </div>
+      )}
       <Gruppi />
       <UltimiProgressi sedute={sedute ?? []} piano={piano ?? undefined} adesso={adesso} />
     </div>

@@ -59,7 +59,7 @@ function Peso() {
   }
   return (
     <section aria-labelledby="h-peso">
-      <h2 id="h-peso" className="titolo-sezione mt-7">Peso corporeo</h2>
+      <h2 id="h-peso" className="titolo-sezione mt-7 lg:mt-9">Peso corporeo</h2>
       {!pesate || pesate.length === 0
         ? <p className={vuoto}>Nessuna pesata registrata. Aggiungi la prima qui sotto.</p>
         : <Grafico dati={pesate} chiave="kg" unita="kg" etichetta="Peso" />}
@@ -152,7 +152,7 @@ function Storico({ sedute }: { sedute: SedutaLog[] }) {
             for (const x of s.serie) gruppi.set(x.esercizioId, [...(gruppi.get(x.esercizioId) ?? []), x])
             return (
               <li key={s.id} className="vetro overflow-hidden rounded-[24px]">
-                <button type="button" aria-expanded={open} onClick={() => setAperta(open ? null : s.id)} className="flex min-h-[60px] w-full items-center justify-between rounded-[24px] px-5 text-left">
+                <button type="button" aria-expanded={open} onClick={() => setAperta(open ? null : s.id)} className="flex min-h-[60px] w-full items-center justify-between rounded-[24px] px-5 text-left transition-colors hover:bg-white/40">
                   <span><span className="block font-medium text-slate-900">{fmt(s.data)}{nome ? ` · ${nome}` : ''}</span><span className="text-sm text-slate-600">{s.serie.length} serie</span>{s.watch && (s.watch.fcMedia != null || s.watch.fcMax != null || s.watch.kcal != null) && <span className="block text-sm text-slate-600"><span aria-hidden="true">♥</span> {[s.watch.fcMedia != null && s.watch.fcMax != null ? `${Math.round(s.watch.fcMedia)}/${Math.round(s.watch.fcMax)} bpm` : s.watch.fcMedia != null ? `${Math.round(s.watch.fcMedia)} bpm` : s.watch.fcMax != null ? `max ${Math.round(s.watch.fcMax)} bpm` : null, s.watch.kcal != null ? `${Math.round(s.watch.kcal)} kcal` : null].filter(Boolean).join(' · ')}</span>}</span>
                   <span aria-hidden className={`text-slate-600 transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}><IconaAvanti size={18} /></span>
                 </button>
@@ -420,13 +420,18 @@ export default function Progressi() {
   return (
     <section className="pb-8">
       <h1 className="titolo-pagina">I tuoi <b>progressi</b></h1>
-      <Peso />
-      <Forza sedute={lista} />
-      <Volume sedute={lista} />
-      <Battito sedute={lista} />
-      <Storico sedute={lista} />
-      <Foto />
-      <Backup />
+      {/* ≥1024px: sezioni (grafici compresi) su due colonne */}
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8">
+        <Peso />
+        <Forza sedute={lista} />
+        <Volume sedute={lista} />
+        <Battito sedute={lista} />
+        <Storico sedute={lista} />
+        <div>
+          <Foto />
+          <Backup />
+        </div>
+      </div>
     </section>
   )
 }

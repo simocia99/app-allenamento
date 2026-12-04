@@ -100,20 +100,20 @@ export default function Catalogo() {
       <p className="mt-2 testo-2">{ESERCIZI.length} esercizi con immagini, muscoli e biomeccanica.</p>
 
       <label htmlFor="cerca" className="sr-only">Cerca esercizio</label>
-      <div className="relative mt-5">
+      <div className="relative mt-5 lg:max-w-2xl">
         <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-600"><IconaCerca size={20} /></span>
         <input ref={cercaRef} id="cerca" type="search" value={q} onChange={(ev) => imposta('q', ev.target.value)} placeholder="Cerca (es. panca, squat, curl)…"
           className="campo min-h-[54px] rounded-full pl-12 text-[17px]" />
       </div>
 
-      <div ref={chipRef} role="group" aria-label="Gruppo muscolare" className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
+      <div ref={chipRef} role="group" aria-label="Gruppo muscolare" className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
         <button type="button" aria-pressed={!gruppo} className={chip(!gruppo)} onClick={() => imposta('gruppo', '')}>Tutti</button>
         {GRUPPI.map(([g, t]) => (
           <button key={g} type="button" aria-pressed={gruppo === g} className={chip(gruppo === g)} onClick={() => imposta('gruppo', gruppo === g ? '' : g)}>{t}</button>
         ))}
       </div>
 
-      <div className="mt-3 grid grid-cols-3 gap-2">
+      <div className="mt-3 grid grid-cols-3 gap-2 lg:max-w-2xl">
         <div>
           <label htmlFor="f-attrezzo" className="pl-3 text-xs font-medium text-slate-600">Attrezzo</label>
           <select id="f-attrezzo" className={select} value={attrezzo} onChange={(ev) => imposta('attrezzo', ev.target.value)}>
@@ -139,12 +139,12 @@ export default function Catalogo() {
 
       <div className="vetro mt-4 overflow-hidden rounded-[26px]">
         <button type="button" aria-expanded={mappaAperta} onClick={() => setMappaAperta((v) => !v)}
-          className="flex min-h-[56px] w-full items-center justify-between rounded-[26px] px-5 text-left font-medium text-slate-900">
+          className="flex min-h-[56px] w-full items-center justify-between rounded-[26px] px-5 text-left font-medium text-slate-900 transition-colors hover:bg-white/40">
           <span>Cerca sulla mappa muscolare{regione && <span className="ml-2 font-normal text-red-700">· {NOME_REGIONE[regione]}</span>}</span>
           <span aria-hidden="true" className={`text-slate-600 transition-transform ${mappaAperta ? '-rotate-90' : 'rotate-90'}`}><IconaAvanti size={18} /></span>
         </button>
         {mappaAperta && (
-          <div className="px-4 pb-5">
+          <div className="px-4 pb-5 md:mx-auto md:max-w-xl">
             <p className="mb-2 text-sm text-slate-600">Tocca un muscolo per vedere gli esercizi che lo allenano come primario.</p>
             <MappaCorpo primari={[]} secondari={[]} regioniAttive={regione ? [regione] : []}
               onRegione={(r) => imposta('regione', r === regione ? '' : r)} />
@@ -167,10 +167,10 @@ export default function Catalogo() {
       {risultati.length === 0 ? (
         <p className="card mt-3 text-slate-700">Nessun esercizio trovato con questi filtri. Prova a togliere un filtro o a cercare in inglese.</p>
       ) : (
-        <ul className="mt-1 space-y-2">
+        <ul className="mt-1 space-y-2 md:grid md:grid-cols-2 md:gap-3 md:space-y-0 lg:grid-cols-3 2xl:grid-cols-4">
           {risultati.slice(0, limite).map((e) => (
             <li key={e.id} data-testid="riga-esercizio" data-id={e.id}>
-              <Link to={`/esercizio/${encodeURIComponent(e.id)}`} className="vetro flex min-h-[76px] items-center gap-3 rounded-[24px] p-2 pr-4 active:bg-white/80">
+              <Link to={`/esercizio/${encodeURIComponent(e.id)}`} className="vetro solleva flex min-h-[76px] items-center gap-3 rounded-[24px] p-2 pr-4 hover:bg-white/80 active:bg-white/80 md:h-full">
                 <Miniatura e={e} />
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium leading-snug text-slate-900">{e.nome}</span>
@@ -185,7 +185,7 @@ export default function Catalogo() {
 
       {risultati.length > limite && (
         <button type="button" onClick={() => setLimite((l) => l + PAGINA)}
-          className="btn-secondario mt-4 w-full">
+          className="btn-secondario mt-4 w-full md:mx-auto md:flex md:w-fit md:px-8">
           Mostra altri ({risultati.length - limite})
         </button>
       )}
