@@ -101,10 +101,10 @@ export default function Profilo() {
   const ob = p ? obiettivoCalorico(p) : undefined
 
   return (
-    <section className="pb-8">
+    <section className="mx-auto max-w-[720px] pb-8">
       <div className="flex items-center justify-between gap-3">
         <h1 className="titolo-pagina">{salvato ? <>Il tuo <b>profilo</b></> : <>Parlaci di <b>te</b></>}</h1>
-        <Link to="/impostazioni" aria-label="Impostazioni e offline" className="vetro flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-800">
+        <Link to="/impostazioni" aria-label="Impostazioni e offline" className="vetro flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-800 transition-colors hover:bg-white/85">
           <IconaIngranaggio size={20} />
         </Link>
       </div>

@@ -13,7 +13,7 @@ const FONTI: { titolo: string; uso: string }[] = [
 
 export default function Fonti() {
   return (
-    <section className="pb-8">
+    <section className="mx-auto max-w-[720px] pb-8">
       <h1 className="titolo-pagina">Da dove vengono le <b>indicazioni</b></h1>
       <ul className="mt-5 space-y-3">
         {FONTI.map((f) => (

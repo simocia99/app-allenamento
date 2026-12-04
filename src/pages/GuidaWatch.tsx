@@ -22,7 +22,7 @@ export default function GuidaWatch() {
     }
   }
   return (
-    <section className="pb-8">
+    <section className="mx-auto max-w-[720px] pb-8">
       <h1 className="titolo-pagina">Dati dal <b>Watch</b></h1>
       <p className="mt-3 testo-2">Crei una volta sola un Comando Rapido su iPhone: alla fine di ogni allenamento raccoglie battito, calorie e peso e li copia negli appunti. Poi li importi qui con un tocco. I nomi delle azioni possono variare leggermente con la versione di iOS.</p>
 
