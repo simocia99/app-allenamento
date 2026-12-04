@@ -112,13 +112,38 @@ describe('backup', () => {
     expect((await db.profilo.get('me'))?.nome).toBe('Anna')
     expect(await importaBackup(await zipConDati({ ...base, profilo: [{ ...prof, nome: 42 }] }))).toEqual({ ok: false, errore: 'Backup non valido: profilo' })
   })
-  it('l’avatar (data URL in impostazioni) fa il giro esporta → importa', async () => {
+  it('backup completo: l’avatar (data URL in impostazioni) fa il giro esporta → importa', async () => {
     const avatar = 'data:image/jpeg;base64,/9j/4AAQSkZJRg=='
     await db.impostazioni.put({ chiave: 'avatar', valore: avatar })
-    const blob = await esportaBackup(false)
+    const blob = await esportaBackup(true)
     await svuota()
     expect((await importaBackup(blob)).ok).toBe(true)
     expect((await db.impostazioni.get('avatar'))?.valore).toBe(avatar)
+  })
+  it('backup senza foto: l’avatar non viene esportato', async () => {
+    await db.impostazioni.put({ chiave: 'avatar', valore: 'data:image/jpeg;base64,AAAA' })
+    const z = await JSZip.loadAsync(await esportaBackup(false))
+    const dati = JSON.parse(await z.file('dati.json')!.async('string'))
+    expect(dati.impostazioni.map((i: { chiave: string }) => i.chiave)).toEqual(['ultimoBackup'])
+  })
+  it('import senza foto: l’avatar attuale resta (anche se il file ne contiene uno vecchio)', async () => {
+    await db.impostazioni.put({ chiave: 'avatar', valore: 'data:image/jpeg;base64,ATTUALE' })
+    const r = await importaBackup(await zipConDati({ ...base, conFoto: false, impostazioni: [{ chiave: 'avatar', valore: 'data:image/jpeg;base64,VECCHIO' }, { chiave: 'x', valore: 1 }] }))
+    expect(r.ok).toBe(true)
+    expect((await db.impostazioni.get('avatar'))?.valore).toBe('data:image/jpeg;base64,ATTUALE')
+    expect((await db.impostazioni.get('x'))?.valore).toBe(1)
+    expect(await db.impostazioni.get('ultimoBackup')).toBeUndefined()
+  })
+  it('import senza foto e senza avatar attuale: nessun avatar', async () => {
+    const r = await importaBackup(await zipConDati({ ...base, conFoto: false }))
+    expect(r.ok).toBe(true)
+    expect(await db.impostazioni.get('avatar')).toBeUndefined()
+  })
+  it('import completo: l’avatar viene sostituito da quello del backup', async () => {
+    await db.impostazioni.put({ chiave: 'avatar', valore: 'data:image/jpeg;base64,ATTUALE' })
+    const r = await importaBackup(await zipConDati({ ...base, conFoto: true, impostazioni: [{ chiave: 'avatar', valore: 'data:image/jpeg;base64,BACKUP' }] }))
+    expect(r.ok).toBe(true)
+    expect((await db.impostazioni.get('avatar'))?.valore).toBe('data:image/jpeg;base64,BACKUP')
   })
   it('nomeFileBackup', () => {
     expect(nomeFileBackup(new Date(2026, 11, 4))).toBe('allenamento-backup-2026-12-04.zip')

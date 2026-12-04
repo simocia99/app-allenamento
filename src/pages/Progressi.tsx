@@ -394,7 +394,7 @@ function Backup() {
         </label>
       </div>
       {msg && <p role={msg.ok ? 'status' : 'alert'} className={`mt-3 font-medium ${msg.ok ? 'text-emerald-700' : 'text-red-700'}`}>{msg.testo}</p>}
-      {file && <Conferma etichetta="Conferma importazione" testo={`Sostituirà profilo, schede, allenamenti e pesate; le foto ${file.conFoto ? 'verranno sostituite' : 'resteranno quelle attuali'}. Continuare?`} azione="Importa" onNo={() => setFile(null)} onSi={importa} />}
+      {file && <Conferma etichetta="Conferma importazione" testo={`Sostituirà profilo, schede, allenamenti e pesate; le foto (anche quella del profilo) ${file.conFoto ? 'verranno sostituite' : 'resteranno quelle attuali'}. Continuare?`} azione="Importa" onNo={() => setFile(null)} onSi={importa} />}
     </section>
   )
 }
