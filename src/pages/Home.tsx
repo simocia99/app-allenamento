@@ -1,0 +1,208 @@
+import { useMemo } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db, type ProfiloRecord, type SedutaLog } from '../lib/db'
+import { leggiPianoAttivo } from '../lib/piano'
+import { posizione } from '../lib/progressione'
+import { seduteCompletate } from '../lib/sessione'
+import { chiaveLocale, giorniConSeduta, minutiStimati, saluto, settimanaCorrente } from '../lib/home'
+import { ESERCIZI, perId } from '../data/esercizi'
+import { NOME_GRUPPO } from '../data/etichette'
+import type { Piano } from '../lib/generatore'
+import type { Gruppo } from '../types'
+import Avatar from '../components/Avatar'
+import Sagoma from '../components/Sagoma'
+import ScorriPerIniziare from '../components/ScorriPerIniziare'
+import { IconaAvanti, IconaCalendario, IconaCerca, IconaOrologio } from '../components/Icone'
+
+const fmtKg = (n: number) => n.toLocaleString('it-IT', { maximumFractionDigits: 1 })
+
+/** Esercizio rappresentativo per la copertina di ogni gruppo (con riserva sul primo con immagini). */
+const COPERTINE: [Gruppo, string][] = [
+  ['petto', 'Pushups'], ['dorso', 'Pullups'], ['spalle', 'Dumbbell_Shoulder_Press'], ['quadricipiti', 'Barbell_Squat'],
+  ['glutei', 'Barbell_Hip_Thrust'], ['femorali', 'Romanian_Deadlift'], ['bicipiti', 'Barbell_Curl'],
+  ['tricipiti', 'Dips_-_Triceps_Version'], ['addome', 'Plank'], ['polpacci', 'Standing_Calf_Raises'],
+]
+const GRUPPI_HOME = COPERTINE.map(([g, id]) => {
+  const tutti = ESERCIZI.filter((e) => e.gruppo === g)
+  const img = perId.get(id)?.immagini[0] ?? tutti.find((e) => e.immagini.length > 0)?.immagini[0]
+  return { g, img, n: tutti.length }
+})
+
+function Intestazione({ profilo }: { profilo: ProfiloRecord }) {
+  const nome = profilo.nome?.trim()
+  return (
+    <header className="flex items-center justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="truncate text-[19px] font-light leading-tight text-slate-900">
+          {saluto(new Date().getHours())}{nome ? <> <span className="font-semibold">{nome}</span></> : null}!
+        </h1>
+        <p className="text-sm text-slate-600">Bentornato</p>
+      </div>
+      <div className="vetro flex shrink-0 items-center gap-1 rounded-full p-1">
+        <Link to="/esercizi" state={{ cerca: true }} aria-label="Cerca esercizi"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-slate-800 active:bg-white/70">
+          <IconaCerca />
+        </Link>
+        <Link to="/profilo" aria-label="Apri il profilo" className="rounded-full"><Avatar nome={nome} size={44} /></Link>
+      </div>
+    </header>
+  )
+}
+
+function StrisciaSettimana({ sedute }: { sedute: SedutaLog[] }) {
+  const giorni = useMemo(() => settimanaCorrente(new Date()), [])
+  const fatti = useMemo(() => giorniConSeduta(sedute), [sedute])
+  const lungo = (d: Date) => d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })
+  return (
+    <ol aria-label="Questa settimana" className="mt-3 flex gap-1.5">
+      {giorni.map((g) => {
+        const fatto = fatti.has(g.chiave)
+        return (
+          <li key={g.chiave} aria-current={g.oggi ? 'date' : undefined}
+            className={`flex flex-1 flex-col items-center gap-1.5 rounded-full pb-1.5 pt-2.5 ${g.oggi ? 'bg-acciaio-500 text-white shadow-[0_0_0_3px_rgba(255,255,255,0.75),0_8px_18px_-8px_rgba(59,82,105,0.8)]' : 'vetro text-slate-700'}`}>
+            <span className="text-[13px] font-medium" aria-hidden="true">{g.sigla}</span>
+            <span aria-hidden="true" className={`relative flex h-9 w-9 items-center justify-center rounded-full text-[15px] ${g.oggi ? 'bg-white/95 font-semibold text-acciaio-700' : 'bg-white/85 text-slate-800'}`}>
+              {g.numero}
+              {fatto && <span className={`absolute -bottom-0.5 h-1.5 w-1.5 rounded-full ${g.oggi ? 'bg-acciaio-600' : 'bg-acciaio-500'}`} />}
+            </span>
+            <span className="sr-only">{lungo(g.data)}{g.oggi ? ', oggi' : ''}{fatto ? ', allenamento completato' : ''}</span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function Chip({ children }: { children: React.ReactNode }) {
+  return <span className="vetro-scuro inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-[13px] font-medium">{children}</span>
+}
+
+function ProssimoAllenamento({ piano, sedute }: { piano: Piano; sedute: SedutaLog[] }) {
+  const nav = useNavigate()
+  const pos = posizione(piano, seduteCompletate(sedute, piano.id))
+  const inCorso = sedute.filter((s) => s.pianoId === piano.id && !s.completata).sort((a, b) => b.data.localeCompare(a.data))[0]
+  const indice = inCorso && inCorso.indiceSeduta < piano.sedute.length ? inCorso.indiceSeduta : pos.indiceSeduta
+  const settimana = inCorso?.settimana ?? pos.settimana
+  const seduta = piano.sedute[indice]
+  const img = seduta.esercizi.map((p) => perId.get(p.esercizioId)?.immagini[0]).find(Boolean)
+  return (
+    <section aria-labelledby="h-prossimo" className="card-scura su-scuro isolate mt-5 min-h-[248px] p-5">
+      <Sagoma src={img} className="absolute inset-0 -z-10" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-notte-800/95 via-notte-800/35 to-notte-800/10" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-notte-800/75 via-notte-800/20 to-transparent" />
+
+      <div className="flex items-start justify-between gap-2">
+        <p id="h-prossimo" className="pt-1 text-[15px] text-white/85">{inCorso ? 'Allenamento in corso' : 'Prossimo allenamento'}</p>
+        <span className="vetro-scuro rounded-full px-3 py-1.5 text-xs font-medium text-white/95">Giorno {indice + 1} di {piano.sedute.length}</span>
+      </div>
+      <h2 className="mt-3 max-w-[78%] text-[27px] font-normal leading-[1.12] tracking-tight">{seduta.nome}</h2>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Chip><IconaOrologio size={16} />≈ {minutiStimati(seduta)} min</Chip>
+        <Chip><IconaCalendario size={16} />{settimana === 5 ? 'Scarico' : `Settimana ${settimana} di 5`}</Chip>
+      </div>
+      <div className="-mx-1.5 mt-5 flex items-center gap-2">
+        <ScorriPerIniziare etichetta={inCorso ? 'Scorri per riprendere' : 'Scorri per iniziare'}
+          ariaLabel={`${inCorso ? 'Riprendi' : 'Inizia'} l’allenamento: ${seduta.nome}`} onCompleta={() => nav('/allenamento')} />
+        <Link to="/scheda" className="vetro-scuro flex h-[60px] shrink-0 items-center gap-0.5 rounded-full pl-4 pr-3 text-[15px] font-medium">
+          Scheda <IconaAvanti size={18} />
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+function SenzaScheda() {
+  return (
+    <section aria-labelledby="h-senza" className="card-scura su-scuro isolate mt-5 p-5">
+      <Sagoma src="Bodyweight_Squat/0.jpg" className="absolute inset-0 -z-10" imgClass="object-[70%_50%]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-notte-800/95 via-notte-800/70 to-notte-800/20" />
+      <p className="text-[15px] text-white/85">Prossimo allenamento</p>
+      <h2 id="h-senza" className="mt-3 max-w-[70%] text-[26px] font-light leading-tight">Non hai ancora una <span className="font-semibold">scheda</span>.</h2>
+      <p className="mt-2 max-w-[70%] text-sm text-white/80">La creiamo dal tuo profilo: giorni, attrezzatura e obiettivo.</p>
+      <Link to="/scheda" className="mt-5 inline-flex h-[56px] items-center gap-2 rounded-full bg-white/95 pl-6 pr-5 text-base font-medium text-slate-900 shadow-galleggia">
+        Genera la tua scheda <IconaAvanti size={18} />
+      </Link>
+    </section>
+  )
+}
+
+function Gruppi() {
+  return (
+    <section aria-labelledby="h-gruppi" className="mt-8">
+      <div className="flex items-center justify-between">
+        <h2 id="h-gruppi" className="titolo-sezione">Per gruppo muscolare</h2>
+        <Link to="/esercizi" className="btn-testo text-sm text-slate-700">Vedi tutti</Link>
+      </div>
+      <ul className="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none]">
+        {GRUPPI_HOME.map(({ g, img, n }) => (
+          <li key={g} className="snap-start">
+            <Link to={`/esercizi?gruppo=${g}`} aria-label={`${NOME_GRUPPO[g]}: ${n} esercizi`}
+              className="card-scura su-scuro isolate flex h-[172px] w-[150px] flex-col justify-between p-2.5 shadow-[0_12px_28px_-14px_rgba(31,42,55,0.6)]">
+              <Sagoma src={img} className="absolute inset-0 -z-10" />
+              <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-notte-800/95 via-notte-800/10 to-notte-800/30" />
+              <span aria-hidden="true" className="vetro-scuro self-start rounded-full px-2.5 py-1 text-xs font-medium">{n} esercizi</span>
+              <span aria-hidden="true" className="px-1.5 pb-1 text-[15px] font-medium leading-tight">{NOME_GRUPPO[g]}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function UltimiProgressi({ sedute, piano }: { sedute: SedutaLog[]; piano?: Piano }) {
+  const pesate = useLiveQuery(() => db.pesate.orderBy('data').toArray(), [], [])
+  const settimana = useMemo(() => {
+    const giorni = new Set(settimanaCorrente(new Date()).map((g) => g.chiave))
+    return sedute.filter((s) => s.completata && giorni.has(chiaveLocale(new Date(s.data)))).length
+  }, [sedute])
+  const ultima = pesate[pesate.length - 1]
+  const delta = ultima && pesate.length > 1 ? Math.round((ultima.kg - pesate[0].kg) * 10) / 10 : null
+  return (
+    <section aria-labelledby="h-progressi" className="mt-7">
+      <div className="flex items-center justify-between">
+        <h2 id="h-progressi" className="titolo-sezione">Ultimi progressi</h2>
+        <Link to="/progressi" className="btn-testo text-sm text-slate-700">Dettagli</Link>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="card p-4">
+          <p className="text-sm text-slate-600">Peso attuale</p>
+          <p className="mt-1 text-[28px] font-light leading-none tracking-tight text-slate-900">{ultima ? <>{fmtKg(ultima.kg)}<span className="ml-1 text-base text-slate-600">kg</span></> : '—'}</p>
+          <p className="mt-2 text-[13px] text-slate-600">
+            {delta === null ? 'Una sola pesata finora' : delta === 0 ? 'Stabile dall’inizio' : `${delta > 0 ? '+' : '−'}${fmtKg(Math.abs(delta))} kg dall’inizio`}
+          </p>
+        </div>
+        <div className="card p-4">
+          <p className="text-sm text-slate-600">Questa settimana</p>
+          <p className="mt-1 text-[28px] font-light leading-none tracking-tight text-slate-900">
+            {settimana}{piano && <span className="text-base text-slate-600"> / {piano.sedute.length}</span>}
+          </p>
+          <p className="mt-2 text-[13px] text-slate-600">{settimana === 1 ? 'seduta completata' : 'sedute completate'}</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default function Home({ profilo }: { profilo: ProfiloRecord }) {
+  const piano = useLiveQuery(leggiPianoAttivo, [], null)
+  const sedute = useLiveQuery(() => db.sedute.toArray(), [], null)
+  return (
+    <div className="pb-6">
+      <Intestazione profilo={profilo} />
+      <div className="mt-7 flex items-center justify-between">
+        <h2 className="titolo-sezione">La tua scheda</h2>
+        <Link to="/scheda" aria-label="Apri la scheda completa" className="vetro flex h-11 w-11 items-center justify-center rounded-full text-slate-800">
+          <IconaCalendario size={20} />
+        </Link>
+      </div>
+      <StrisciaSettimana sedute={sedute ?? []} />
+      {piano === null || sedute === null
+        ? <div className="card-scura mt-5 h-[248px]" aria-busy="true" />
+        : piano ? <ProssimoAllenamento piano={piano} sedute={sedute} /> : <SenzaScheda />}
+      <Gruppi />
+      <UltimiProgressi sedute={sedute ?? []} piano={piano ?? undefined} />
+    </div>
+  )
+}

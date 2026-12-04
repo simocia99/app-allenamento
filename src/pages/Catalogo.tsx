@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { ESERCIZI } from '../data/esercizi'
 import { MUSCOLI, type RegioneId } from '../data/muscoli'
 import { ATTREZZI, CATEGORIE, GRUPPI, LIVELLI, NOME_ATTREZZO, NOME_GRUPPO, NOME_LIVELLO } from '../data/etichette'
 import MappaCorpo, { NOME_REGIONE } from '../components/MappaCorpo'
 import { imgUrl } from '../lib/immagini'
 import type { Esercizio } from '../types'
+import { IconaAvanti, IconaCerca } from '../components/Icone'
 
 const PAGINA = 60
 
@@ -19,14 +20,17 @@ function colpisceRegione(e: Esercizio, r: RegioneId): boolean {
   return e.primari.some((m) => MUSCOLI[m]?.regione.includes(r))
 }
 
-const chip = (on: boolean) =>
-  `min-h-[44px] shrink-0 rounded-full border px-4 text-sm font-semibold ${on ? 'border-orange-400 bg-orange-400 text-zinc-950' : 'border-zinc-700 bg-zinc-900 text-zinc-200'}`
-const select = 'block min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-900 px-2 text-sm text-zinc-100 focus:border-orange-400 focus:outline-none'
+const chip = (on: boolean) => (on ? 'chip-on' : 'chip-off')
+const select = 'campo mt-1 min-h-[44px] rounded-full px-3 text-sm'
 
 function Miniatura({ e }: { e: Esercizio }) {
   const [ko, setKo] = useState(false)
-  if (!e.immagini[0] || ko) return <div className="h-14 w-20 shrink-0 rounded-md bg-zinc-800" aria-hidden="true" />
-  return <img crossOrigin="anonymous" src={imgUrl(e.immagini[0])} alt="" loading="lazy" onError={() => setKo(true)} className="h-14 w-20 shrink-0 rounded-md bg-white object-cover" />
+  if (!e.immagini[0] || ko) return <div className="h-[60px] w-[76px] shrink-0 rounded-2xl bg-gradient-to-br from-acciaio-300 to-acciaio-500" aria-hidden="true" />
+  return (
+    <span className="relative isolate h-[60px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-acciaio-500" aria-hidden="true">
+      <img crossOrigin="anonymous" src={imgUrl(e.immagini[0])} alt="" loading="lazy" onError={() => setKo(true)} className="foto-tonata h-full w-full object-cover" /><span className="velo-acciaio" />
+    </span>
+  )
 }
 
 export default function Catalogo() {
@@ -57,6 +61,12 @@ export default function Catalogo() {
   }
 
   const chipRef = useRef<HTMLDivElement>(null)
+  const cercaRef = useRef<HTMLInputElement>(null)
+  const loc = useLocation()
+  // dalla Home ("Cerca esercizi"): il campo di ricerca prende subito il fuoco
+  useEffect(() => {
+    if ((loc.state as { cerca?: boolean } | null)?.cerca) cercaRef.current?.focus()
+  }, [loc.state])
   useEffect(() => {
     chipRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
   }, [gruppo])
@@ -82,13 +92,17 @@ export default function Catalogo() {
 
   return (
     <section className="pb-8">
-      <h1 className="text-2xl font-bold text-orange-400">Esercizi</h1>
+      <h1 className="titolo-pagina">Trova il tuo <b>esercizio</b></h1>
+      <p className="mt-2 testo-2">{ESERCIZI.length} esercizi con immagini, muscoli e biomeccanica.</p>
 
       <label htmlFor="cerca" className="sr-only">Cerca esercizio</label>
-      <input id="cerca" type="search" value={q} onChange={(ev) => imposta('q', ev.target.value)} placeholder="Cerca (es. panca, squat, curl)…"
-        className="mt-4 block min-h-[48px] w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-lg text-zinc-100 placeholder:text-zinc-400 focus:border-orange-400 focus:outline-none" />
+      <div className="relative mt-5">
+        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-600"><IconaCerca size={20} /></span>
+        <input ref={cercaRef} id="cerca" type="search" value={q} onChange={(ev) => imposta('q', ev.target.value)} placeholder="Cerca (es. panca, squat, curl)…"
+          className="campo min-h-[54px] rounded-full pl-12 text-[17px]" />
+      </div>
 
-      <div ref={chipRef} role="group" aria-label="Gruppo muscolare" className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <div ref={chipRef} role="group" aria-label="Gruppo muscolare" className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
         <button type="button" aria-pressed={!gruppo} className={chip(!gruppo)} onClick={() => imposta('gruppo', '')}>Tutti</button>
         {GRUPPI.map(([g, t]) => (
           <button key={g} type="button" aria-pressed={gruppo === g} className={chip(gruppo === g)} onClick={() => imposta('gruppo', gruppo === g ? '' : g)}>{t}</button>
@@ -97,21 +111,21 @@ export default function Catalogo() {
 
       <div className="mt-3 grid grid-cols-3 gap-2">
         <div>
-          <label htmlFor="f-attrezzo" className="text-xs text-zinc-400">Attrezzo</label>
+          <label htmlFor="f-attrezzo" className="pl-3 text-xs font-medium text-slate-600">Attrezzo</label>
           <select id="f-attrezzo" className={select} value={attrezzo} onChange={(ev) => imposta('attrezzo', ev.target.value)}>
             <option value="">Tutti</option>
             {ATTREZZI.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
         </div>
         <div>
-          <label htmlFor="f-livello" className="text-xs text-zinc-400">Livello</label>
+          <label htmlFor="f-livello" className="pl-3 text-xs font-medium text-slate-600">Livello</label>
           <select id="f-livello" className={select} value={livello} onChange={(ev) => imposta('livello', ev.target.value)}>
             <option value="">Tutti</option>
             {LIVELLI.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
         </div>
         <div>
-          <label htmlFor="f-categoria" className="text-xs text-zinc-400">Tipo</label>
+          <label htmlFor="f-categoria" className="pl-3 text-xs font-medium text-slate-600">Tipo</label>
           <select id="f-categoria" className={select} value={categoria} onChange={(ev) => imposta('categoria', ev.target.value)}>
             <option value="">Tutti</option>
             {CATEGORIE.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
@@ -119,45 +133,46 @@ export default function Catalogo() {
         </div>
       </div>
 
-      <div className="mt-3 rounded-xl border border-zinc-800 bg-zinc-900">
+      <div className="vetro mt-4 overflow-hidden rounded-[26px]">
         <button type="button" aria-expanded={mappaAperta} onClick={() => setMappaAperta((v) => !v)}
-          className="flex min-h-[48px] w-full items-center justify-between px-4 text-left font-semibold text-zinc-100">
-          <span>Cerca sulla mappa muscolare{regione && <span className="ml-2 font-normal text-red-400">· {NOME_REGIONE[regione]}</span>}</span>
-          <span aria-hidden="true" className="text-zinc-400">{mappaAperta ? '▲' : '▼'}</span>
+          className="flex min-h-[56px] w-full items-center justify-between rounded-[26px] px-5 text-left font-medium text-slate-900">
+          <span>Cerca sulla mappa muscolare{regione && <span className="ml-2 font-normal text-red-700">· {NOME_REGIONE[regione]}</span>}</span>
+          <span aria-hidden="true" className={`text-slate-600 transition-transform ${mappaAperta ? '-rotate-90' : 'rotate-90'}`}><IconaAvanti size={18} /></span>
         </button>
         {mappaAperta && (
-          <div className="px-3 pb-4">
-            <p className="mb-2 text-sm text-zinc-400">Tocca un muscolo per vedere gli esercizi che lo allenano come primario.</p>
+          <div className="px-4 pb-5">
+            <p className="mb-2 text-sm text-slate-600">Tocca un muscolo per vedere gli esercizi che lo allenano come primario.</p>
             <MappaCorpo primari={[]} secondari={[]} regioniAttive={regione ? [regione] : []}
               onRegione={(r) => imposta('regione', r === regione ? '' : r)} />
             {regione && (
               <button type="button" onClick={() => imposta('regione', '')}
-                className="mt-3 min-h-[44px] w-full rounded-lg border border-zinc-700 text-sm font-semibold text-zinc-200">Rimuovi filtro muscolo</button>
+                className="btn-secondario mt-3 w-full text-sm">Rimuovi filtro muscolo</button>
             )}
           </div>
         )}
       </div>
 
       <div className="mt-4 flex min-h-[44px] items-center justify-between">
-        <p className="text-sm text-zinc-300" role="status">{risultati.length} {risultati.length === 1 ? 'esercizio' : 'esercizi'}</p>
+        <p className="pl-1 text-sm text-slate-600" role="status">{risultati.length} {risultati.length === 1 ? 'esercizio' : 'esercizi'}</p>
         {filtriAttivi && (
           <button type="button" onClick={() => { setLimite(PAGINA); setSp(new URLSearchParams(), { replace: true }) }}
-            className="min-h-[44px] px-2 text-sm font-semibold text-orange-400">Azzera filtri</button>
+            className="btn-testo px-2 text-sm">Azzera filtri</button>
         )}
       </div>
 
       {risultati.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-zinc-300">Nessun esercizio trovato con questi filtri.</p>
+        <p className="card mt-3 text-slate-700">Nessun esercizio trovato con questi filtri. Prova a togliere un filtro o a cercare in inglese.</p>
       ) : (
-        <ul className="mt-2 divide-y divide-zinc-800 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
+        <ul className="mt-1 space-y-2">
           {risultati.slice(0, limite).map((e) => (
             <li key={e.id} data-testid="riga-esercizio" data-id={e.id}>
-              <Link to={`/esercizio/${encodeURIComponent(e.id)}`} className="flex min-h-[64px] items-center gap-3 px-3 py-2 active:bg-zinc-800">
+              <Link to={`/esercizio/${encodeURIComponent(e.id)}`} className="vetro flex min-h-[76px] items-center gap-3 rounded-[24px] p-2 pr-4 active:bg-white/80">
                 <Miniatura e={e} />
-                <span className="min-w-0">
-                  <span className="block font-semibold leading-snug text-zinc-100">{e.nome}</span>
-                  <span className="block text-sm text-zinc-400">{NOME_GRUPPO[e.gruppo]} · {NOME_ATTREZZO[e.attrezzo]} · {NOME_LIVELLO[e.livello]}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium leading-snug text-slate-900">{e.nome}</span>
+                  <span className="mt-0.5 block text-sm text-slate-600">{NOME_GRUPPO[e.gruppo]} · {NOME_ATTREZZO[e.attrezzo]} · {NOME_LIVELLO[e.livello]}</span>
                 </span>
+                <span aria-hidden="true" className="text-slate-500"><IconaAvanti size={18} /></span>
               </Link>
             </li>
           ))}
@@ -166,7 +181,7 @@ export default function Catalogo() {
 
       {risultati.length > limite && (
         <button type="button" onClick={() => setLimite((l) => l + PAGINA)}
-          className="mt-4 min-h-[48px] w-full rounded-lg border border-orange-400 font-bold text-orange-400">
+          className="btn-secondario mt-4 w-full">
           Mostra altri ({risultati.length - limite})
         </button>
       )}

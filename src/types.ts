@@ -27,6 +27,8 @@ export type Dotazione = 'palestra' | 'manubri' | 'corpo_libero' | 'elastici' | '
 export type Attivita = 'sedentario' | 'leggero' | 'moderato' | 'attivo' | 'molto_attivo'
 
 export interface Profilo {
+  /** Nome per il saluto in Home (facoltativo). */
+  nome?: string
   sesso: 'M' | 'F'
   eta: number
   altezzaCm: number
