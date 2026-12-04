@@ -184,11 +184,12 @@ export default function MappaCorpo({ primari, secondari, regioniAttive = [], onR
       if (!f.r) return <path key={i} d={f.d} className="fill-zinc-700/50 stroke-zinc-600/70" strokeWidth={0.4} />
       const r = f.r
       const nome = NOME_REGIONE[r]
-      // una sola tappa di tabulazione per regione (le copie specchiate restano cliccabili)
+      // una sola tappa di tabulazione per regione; le copie specchiate sono solo cliccabili (gruppo aria-hidden)
       const primaVolta = !specchio && !focusabili.has(r)
       if (primaVolta) focusabili.add(r)
-      const interattivo = onRegione
-        ? {
+      const interattivo = !onRegione ? {} : specchio
+        ? { onClick: () => onRegione(r) }
+        : {
             role: 'button',
             'aria-label': nome,
             tabIndex: primaVolta ? 0 : -1,
@@ -197,7 +198,6 @@ export default function MappaCorpo({ primari, secondari, regioniAttive = [], onR
               if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onRegione(r) }
             },
           }
-        : {}
       return (
         <path key={i} d={f.d} data-regione={r} className={classe(r)} strokeWidth={0.7} strokeLinejoin="round" {...interattivo}>
           <title>{nome}</title>
@@ -213,7 +213,7 @@ export default function MappaCorpo({ primari, secondari, regioniAttive = [], onR
           <path d={SAGOMA} className="fill-zinc-800" transform="matrix(-1 0 0 1 200 0)" />
         </g>
         <g>{disegna(forme, false)}</g>
-        <g transform="matrix(-1 0 0 1 200 0)">{disegna(forme, true)}</g>
+        <g transform="matrix(-1 0 0 1 200 0)" aria-hidden="true" data-specchio="">{disegna(forme, true)}</g>
         <g className="pointer-events-none fill-none stroke-zinc-600" strokeWidth={0.6} strokeLinecap="round">
           <path d={dettagli} />
           <path d={dettagli} transform="matrix(-1 0 0 1 200 0)" />
