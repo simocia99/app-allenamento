@@ -7,7 +7,7 @@ import { esportaBackup, importaBackup, nomeFileBackup } from './backup'
 const BYTES = new Uint8Array([255, 216, 255, 224, 1, 2, 3, 4, 5, 250])
 async function svuota() { for (const t of db.tables) await t.clear() }
 async function popola() {
-  await db.profilo.put({ id: 'me', aggiornatoIl: 'x', pesoKg: 80 } as never)
+  await db.profilo.put({ id: 'me', aggiornatoIl: 'x', pesoKg: 80, altezzaCm: 180, eta: 30 } as never)
   await db.piani.put({ id: 'p1', attivo: true, creatoIl: 'x', sedute: [] } as never)
   await db.sedute.put({ id: 's1', pianoId: 'p1', data: '2026-01-01', settimana: 1, indiceSeduta: 0, serie: [], completata: true })
   await db.pesate.put({ id: 'w1', data: '2026-01-01', kg: 80 })
@@ -68,6 +68,14 @@ describe('backup', () => {
     const prima = await conteggi()
     expect((await importaBackup(await zipConDati({ ...base, sedute: [{ nome: 'senza id' }] }))).ok).toBe(false)
     expect((await importaBackup(await zipConDati({ ...base, pesate: 'no' }))).ok).toBe(false)
+    expect(await conteggi()).toEqual(prima)
+  })
+  it('seduta senza serie / piano senza sedute: ok false, dati invariati', async () => {
+    const prima = await conteggi()
+    const r1 = await importaBackup(await zipConDati({ ...base, sedute: [{ id: 's', pianoId: 'p', data: 'd', completata: true }] }))
+    expect(r1).toEqual({ ok: false, errore: 'Backup non valido: sedute' })
+    const r2 = await importaBackup(await zipConDati({ ...base, piani: [{ id: 'p', creatoIl: 'x', attivo: true }] }))
+    expect(r2).toEqual({ ok: false, errore: 'Backup non valido: piani' })
     expect(await conteggi()).toEqual(prima)
   })
   it('nomeFileBackup', () => {

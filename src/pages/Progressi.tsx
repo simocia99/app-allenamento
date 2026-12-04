@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { db, type FotoProgresso, type SedutaLog } from '../lib/db'
 import { perId } from '../data/esercizi'
-import { andamentoE1rm, eserciziRegistrati, GRUPPI, serieSettimanaliPerGruppo } from '../lib/statistiche'
+import { andamentoE1rm, eserciziRegistrati, GRUPPI, parseData, serieSettimanaliPerGruppo } from '../lib/statistiche'
 import { ridimensiona } from '../lib/foto'
 import { esportaBackup, importaBackup, nomeFileBackup } from '../lib/backup'
 
@@ -20,7 +20,7 @@ function oggi(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 function fmt(iso: string): string {
-  const d = new Date(iso)
+  const d = parseData(iso)
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
 }
 const breve = (iso: string) => fmt(iso).slice(0, 5)

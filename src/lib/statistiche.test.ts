@@ -35,6 +35,14 @@ describe('serieSettimanaliPerGruppo', () => {
     expect(r.spalle).toBe(0)
   })
 })
+describe('serieSettimanaliPerGruppo data locale', () => {
+  it('data solo-giorno: lunedi e domenica restano nella stessa settimana', () => {
+    const sedute = [s('1', '2026-11-30T00:30:00', [['a', 50, 8]]), s('2', '2026-12-06T23:30:00', [['a', 50, 8]])]
+    expect(serieSettimanaliPerGruppo(sedute, perId, '2026-11-30').petto).toBe(2)
+    expect(serieSettimanaliPerGruppo(sedute, perId, '2026-12-06').petto).toBe(2)
+    expect(serieSettimanaliPerGruppo(sedute, perId, '2026-12-07').petto).toBe(0)
+  })
+})
 describe('andamentoE1rm / eserciziRegistrati', () => {
   const sedute = [
     s('2', '2026-02-01T10:00:00', [['a', 60, 5], ['a', 70, 3]]),
