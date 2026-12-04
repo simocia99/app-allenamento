@@ -26,17 +26,20 @@ const select = 'block min-h-[44px] w-full rounded-lg border border-zinc-700 bg-z
 function Miniatura({ e }: { e: Esercizio }) {
   const [ko, setKo] = useState(false)
   if (!e.immagini[0] || ko) return <div className="h-14 w-20 shrink-0 rounded-md bg-zinc-800" aria-hidden="true" />
-  return <img src={imgUrl(e.immagini[0])} alt="" loading="lazy" onError={() => setKo(true)} className="h-14 w-20 shrink-0 rounded-md bg-white object-cover" />
+  return <img crossOrigin="anonymous" src={imgUrl(e.immagini[0])} alt="" loading="lazy" onError={() => setKo(true)} className="h-14 w-20 shrink-0 rounded-md bg-white object-cover" />
 }
 
 export default function Catalogo() {
   const [sp, setSp] = useSearchParams()
   const q = sp.get('q') ?? ''
-  const gruppo = sp.get('gruppo') ?? ''
+  // parametri URL sconosciuti (link vecchi o modificati a mano) vengono ignorati
+  const gruppoUrl = sp.get('gruppo') ?? ''
+  const gruppo = GRUPPI.some(([g]) => g === gruppoUrl) ? gruppoUrl : ''
   const attrezzo = sp.get('attrezzo') ?? ''
   const livello = sp.get('livello') ?? ''
   const categoria = sp.get('categoria') ?? ''
-  const regione = (sp.get('regione') ?? '') as RegioneId | ''
+  const regioneUrl = sp.get('regione') ?? ''
+  const regione: RegioneId | '' = Object.prototype.hasOwnProperty.call(NOME_REGIONE, regioneUrl) ? (regioneUrl as RegioneId) : ''
   const [limite, setLimite] = useState(PAGINA)
   const [mappaAperta, setMappaAperta] = useState(regione !== '')
 
@@ -83,7 +86,7 @@ export default function Catalogo() {
 
       <label htmlFor="cerca" className="sr-only">Cerca esercizio</label>
       <input id="cerca" type="search" value={q} onChange={(ev) => imposta('q', ev.target.value)} placeholder="Cerca (es. panca, squat, curl)…"
-        className="mt-4 block min-h-[48px] w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-lg text-zinc-100 placeholder:text-zinc-500 focus:border-orange-400 focus:outline-none" />
+        className="mt-4 block min-h-[48px] w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-lg text-zinc-100 placeholder:text-zinc-400 focus:border-orange-400 focus:outline-none" />
 
       <div ref={chipRef} role="group" aria-label="Gruppo muscolare" className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         <button type="button" aria-pressed={!gruppo} className={chip(!gruppo)} onClick={() => imposta('gruppo', '')}>Tutti</button>

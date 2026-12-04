@@ -77,6 +77,11 @@ function seedDaProfilo(p: Profilo): number {
   ]))
 }
 
+/** Seed per "Rigenera": mescola l'orario al profilo così una rigenerazione a profilo invariato cambia la scheda. */
+export function seedRigenera(p: Profilo, ora: number = Date.now()): number {
+  return (seedDaProfilo(p) ^ hashStringa(String(ora))) >>> 0
+}
+
 function nuovoId(seed: number): string {
   const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto
   if (c?.randomUUID) return c.randomUUID()

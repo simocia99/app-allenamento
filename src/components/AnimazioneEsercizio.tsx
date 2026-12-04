@@ -45,7 +45,7 @@ export default function AnimazioneEsercizio({ immagini, nome = 'esercizio' }: Pr
       <div className={`grid gap-2 ${fotogrammi.length === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {fotogrammi.map((p, i) => (
           <div key={p} className={`${box} bg-white`}>
-            <img src={imgUrl(p)} alt={alt(i)} loading="lazy" onError={() => setErrore(true)} className="h-full w-full object-contain" />
+            <img crossOrigin="anonymous" src={imgUrl(p)} alt={alt(i)} loading="lazy" onError={() => setErrore(true)} className="h-full w-full object-contain" />
           </div>
         ))}
       </div>
@@ -55,7 +55,7 @@ export default function AnimazioneEsercizio({ immagini, nome = 'esercizio' }: Pr
   return (
     <div className={`${box} bg-white`}>
       {fotogrammi.map((p, i) => (
-        <img key={p} src={imgUrl(p)} alt={alt(i)} loading="lazy" onError={() => setErrore(true)}
+        <img key={p} crossOrigin="anonymous" src={imgUrl(p)} alt={alt(i)} loading="lazy" onError={() => setErrore(true)}
           aria-hidden={attivo !== i}
           className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${attivo === i ? 'opacity-100' : 'opacity-0'}`} />
       ))}

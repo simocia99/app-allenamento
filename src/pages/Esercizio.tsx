@@ -38,7 +38,7 @@ function Muscolo({ id, tipo }: { id: string; tipo: 'primario' | 'secondario' }) 
       <span className={`mt-1.5 h-3 w-3 shrink-0 rounded-sm ${tipo === 'primario' ? 'bg-red-500' : 'bg-orange-400'}`} aria-hidden="true" />
       <span>
         <span className="font-semibold text-zinc-100">{m?.it ?? id}</span>
-        <span className="ml-2 text-xs uppercase tracking-wide text-zinc-500">{tipo}</span>
+        <span className="ml-2 text-xs uppercase tracking-wide text-zinc-400">{tipo}</span>
         {m && <span className="block text-sm text-zinc-400">{m.anatomici.join(', ')}</span>}
       </span>
     </li>
@@ -81,7 +81,7 @@ export default function Esercizio() {
     <article className="pb-8">
       {indietro}
       <h1 className="mt-1 text-2xl font-bold leading-tight text-zinc-50">{e.nome}</h1>
-      <p className="text-sm text-zinc-500" lang="en">{e.nomeEn}</p>
+      <p className="text-sm text-zinc-400" lang="en">{e.nomeEn}</p>
 
       <div className="mt-4"><AnimazioneEsercizio immagini={e.immagini} nome={e.nome} /></div>
 
@@ -137,7 +137,7 @@ export default function Esercizio() {
           {gr.muscoli.map((m) => (
             <li key={m.nome} className="py-2">
               <span className="font-semibold text-zinc-100">{m.nome}</span>
-              <span className="text-zinc-500"> — {m.articolazione}</span>
+              <span className="text-zinc-400"> — {m.articolazione}</span>
               <span className="block text-zinc-300">{m.azione}</span>
             </li>
           ))}
@@ -157,7 +157,7 @@ export default function Esercizio() {
               <li key={a.id}>
                 <Link to={`/esercizio/${encodeURIComponent(a.id)}`} className="flex min-h-[56px] items-center gap-3 py-2">
                   {a.immagini[0]
-                    ? <img src={imgUrl(a.immagini[0])} alt="" loading="lazy" className="h-12 w-16 shrink-0 rounded-md bg-white object-cover" />
+                    ? <img crossOrigin="anonymous" src={imgUrl(a.immagini[0])} alt="" loading="lazy" className="h-12 w-16 shrink-0 rounded-md bg-white object-cover" />
                     : <span className="h-12 w-16 shrink-0 rounded-md bg-zinc-800" aria-hidden="true" />}
                   <span>
                     <span className="block font-semibold text-zinc-100">{a.nome}</span>
@@ -170,7 +170,7 @@ export default function Esercizio() {
         )}
       </Card>
 
-      <footer className="mt-6 text-xs leading-relaxed text-zinc-500">
+      <footer className="mt-6 text-xs leading-relaxed text-zinc-400">
         Fonti: free-exercise-db (pubblico dominio); biomeccanica rielaborata da Prometheus – Anatomia generale e apparato locomotore. <Link to="/fonti" className="underline">Tutte le fonti</Link>
       </footer>
     </article>

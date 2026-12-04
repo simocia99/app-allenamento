@@ -48,4 +48,10 @@ describe('Catalogo – mappa', () => {
     expect(r.length).toBeGreaterThan(0)
     r.forEach((el) => expect(perId.get(el.getAttribute('data-id')!)!.primari).toContain('hamstrings'))
   })
+
+  it('ignora ?regione e ?gruppo sconosciuti (nessun crash, lista completa)', () => {
+    render(<MemoryRouter initialEntries={['/?regione=inesistente&gruppo=boh']}><Catalogo /></MemoryRouter>)
+    expect(righe().length).toBeGreaterThan(0)
+    expect(screen.getByRole('button', { name: 'Tutti' })).toHaveAttribute('aria-pressed', 'true')
+  })
 })

@@ -54,6 +54,20 @@ describe('MappaCorpo', () => {
     expect(fn).toHaveBeenNthCalledWith(2, 'polpacci')
   })
 
+  it('le copie specchiate sono nascoste agli screen reader ma restano cliccabili', () => {
+    const fn = vi.fn()
+    const { container } = render(<MappaCorpo primari={[]} secondari={[]} onRegione={fn} />)
+    const specchi = Array.from(container.querySelectorAll('[data-specchio] [data-regione]'))
+    expect(specchi.length).toBeGreaterThan(0)
+    for (const p of specchi) {
+      expect(p.closest('[aria-hidden="true"]')).not.toBeNull()
+      expect(p).not.toHaveAttribute('role')
+      expect(p).not.toHaveAttribute('tabindex')
+    }
+    fireEvent.click(specchi[0])
+    expect(fn).toHaveBeenCalledTimes(1)
+  })
+
   it('senza onRegione le regioni non sono bottoni', () => {
     const { container } = render(<MappaCorpo primari={[]} secondari={[]} />)
     expect(regioni(container, 'quadricipite')[0]).not.toHaveAttribute('role', 'button')

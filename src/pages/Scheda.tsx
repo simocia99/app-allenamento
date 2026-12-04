@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
 import { ESERCIZI, perId } from '../data/esercizi'
-import { alternative, generaPiano, type Piano } from '../lib/generatore'
-import { posizione } from '../lib/progressione'
+import { alternative, generaPiano, seedRigenera, type Piano } from '../lib/generatore'
+import { posizione, prescrizioneSettimana } from '../lib/progressione'
 import { seduteCompletate, sostituisciEsercizio } from '../lib/sessione'
 import { formatPrescrizione, inSecondi } from '../lib/prescrizione'
 
@@ -45,7 +45,8 @@ export default function Scheda() {
   async function genera() {
     setErrore('')
     try {
-      await attivaNuovoPiano(generaPiano(profilo!, ESERCIZI))
+      // prima scheda: derivata dal profilo; "Rigenera": seed mescolato con l'orario, così cambia anche a profilo invariato
+      await attivaNuovoPiano(generaPiano(profilo!, ESERCIZI, piano ? seedRigenera(profilo!) : undefined))
       setConfermaRigenera(false)
     } catch (e) {
       setErrore(e instanceof Error ? e.message : 'Impossibile generare la scheda.')
@@ -65,6 +66,8 @@ export default function Scheda() {
 
   const pos = posizione(piano, seduteCompletate(sedute, piano.id))
   const modificato = profilo.aggiornatoIl > piano.creatoIl
+  // serie già registrate nell'allenamento in corso: quegli esercizi non si sostituiscono finché la seduta è aperta
+  const registratiInCorso = new Set(sedute.filter((l) => l.pianoId === piano.id && !l.completata).flatMap((l) => l.serie.map((x) => x.esercizioId)))
 
   async function sostituisci(indice: number, vecchio: string, nuovo: string) {
     await db.piani.put(sostituisciEsercizio(piano!, indice, vecchio, nuovo))
@@ -84,7 +87,7 @@ export default function Scheda() {
         <Link to="/allenamento" className={`${primario} mt-3 flex items-center justify-center`}>Vai all’allenamento</Link>
       </div>
 
-      {modificato && <p role="status" className="mt-3 rounded-lg border border-amber-400 bg-amber-950 p-3 text-amber-100">Hai modificato il profilo: rigenera la scheda.</p>}
+      {modificato && <p role="status" className="mt-3 rounded-lg border border-amber-400 bg-amber-950 p-3 text-amber-100">Hai modificato il profilo: nuovi infortuni e attrezzatura valgono per la scheda solo dopo “Rigenera scheda” (le sostituzioni li considerano già).</p>}
       {piano.avvisi.length > 0 && (
         <div className="mt-3 rounded-lg border border-amber-400 bg-amber-950 p-3 text-amber-100">
           <ul className="list-disc space-y-1 pl-5">{piano.avvisi.map((a) => <li key={a}>{a}</li>)}</ul>
@@ -99,15 +102,21 @@ export default function Scheda() {
               const e = perId.get(pr.esercizioId)
               const aperto = sostituendo?.seduta === i && sostituendo.id === pr.esercizioId
               const presenti = new Set(s.esercizi.map((x) => x.esercizioId))
-              const alt = aperto && e ? alternative(e, piano.profilo, ESERCIZI).filter((a) => !presenti.has(a.id)) : []
+              const bloccato = registratiInCorso.has(pr.esercizioId)
+              // profilo attuale (non quello salvato alla creazione): rispetta infortuni e attrezzatura aggiornati
+              const alt = aperto && e && !bloccato ? alternative(e, profilo, ESERCIZI).filter((a) => !presenti.has(a.id)) : []
+              const prSett = prescrizioneSettimana(pr, pos.settimana)
               return (
                 <li key={pr.esercizioId} className="py-3">
                   <Link to={`/esercizio/${pr.esercizioId}`} className="text-lg font-semibold text-zinc-100 underline decoration-zinc-600">{e?.nome ?? pr.esercizioId}</Link>
-                  <p className="text-zinc-300">{formatPrescrizione(pr, inSecondi(pr.esercizioId))}</p>
-                  {pr.nota && <p className="text-sm text-zinc-400">{pr.nota}</p>}
+                  <p className="text-zinc-300">{formatPrescrizione(prSett, inSecondi(pr.esercizioId))}</p>
+                  {prSett.nota && <p className="text-sm text-zinc-400">{prSett.nota}</p>}
                   <button type="button" onClick={() => setSostituendo(aperto ? null : { seduta: i, id: pr.esercizioId })}
                     aria-expanded={aperto} aria-label={`Sostituisci ${e?.nome ?? pr.esercizioId}`} className={`${secondario} mt-2`}>Sostituisci</button>
-                  {aperto && e && (
+                  {aperto && bloccato && (
+                    <p role="status" className="mt-2 rounded-lg border border-amber-400 bg-amber-950 p-3 text-amber-100">Hai già registrato serie di questo esercizio nell’allenamento in corso: terminalo o abbandonalo prima di sostituirlo.</p>
+                  )}
+                  {aperto && e && !bloccato && (
                     <ul className="mt-2 space-y-2" aria-label="Alternative">
                       {alt.map((a) => (
                         <li key={a.id}>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { generaPiano, alternative, idoneoPrincipale, type Piano } from './generatore'
+import { generaPiano, alternative, idoneoPrincipale, seedRigenera, type Piano } from './generatore'
 import type { Esercizio, Profilo, Obiettivo, Dotazione, Livello, Gruppo } from '../types'
 import dati from '../data/exercises.it.json'
 
@@ -284,5 +284,16 @@ describe('alternative', () => {
     }
     const inf = alternative(panca, { ...BASE, infortuni: ['gomito'] }, ES)
     for (const a of inf) expect(a.zone).not.toContain('gomito')
+  })
+})
+
+describe('rigenera', () => {
+  const firma = (p: Piano) => JSON.stringify(p.sedute.map((s) => s.esercizi.map((e) => e.esercizioId)))
+  it('con profilo invariato produce una scheda diversa (seed mescolato con l\'orario)', () => {
+    const prima = firma(generaPiano(BASE, ES))
+    expect(firma(generaPiano(BASE, ES))).toBe(prima) // prima generazione: deterministica dal profilo
+    const ore = [1_764_800_000_000, 1_764_800_000_001, 1_764_900_123_456]
+    expect(new Set(ore.map((t) => seedRigenera(BASE, t))).size).toBe(3)
+    expect(ore.some((t) => firma(generaPiano(BASE, ES, seedRigenera(BASE, t))) !== prima)).toBe(true)
   })
 })
