@@ -41,12 +41,12 @@ body::before {
   .testo-2 { @apply text-slate-600; }
 
   .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-5 text-base font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primario { @apply btn bg-notte-800 text-white shadow-galleggia active:bg-notte-700; }
-  .btn-secondario { @apply btn vetro text-slate-900 active:bg-white/80; }
+  .btn-primario { @apply btn bg-notte-800 text-white shadow-galleggia hover:bg-notte-700 active:bg-notte-700 disabled:hover:bg-notte-800; }
+  .btn-secondario { @apply btn vetro text-slate-900 hover:bg-white/85 active:bg-white/80 disabled:hover:bg-white/60; }
   .btn-testo { @apply inline-flex min-h-[44px] items-center gap-1 rounded-full px-1 font-medium text-acciaio-700 underline-offset-4 hover:underline; }
 
   .chip { @apply inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-4 text-sm font-medium transition-colors; }
-  .chip-off { @apply chip vetro text-slate-700; }
+  .chip-off { @apply chip vetro text-slate-700 hover:bg-white/85 hover:text-slate-900; }
   .chip-on { @apply chip bg-acciaio-600 text-white shadow-[0_0_0_3px_rgba(169,188,207,0.7)]; }
   .etichetta { @apply inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 text-sm text-slate-700; }
 
@@ -64,6 +64,8 @@ body::before {
   .velo-acciaio { @apply pointer-events-none absolute inset-0 bg-[#4f6b88]/35; }
   .dialogo-sfondo { @apply fixed inset-0 z-40 flex items-end bg-slate-900/35 p-4 backdrop-blur-sm sm:items-center; }
   .dialogo { @apply vetro-forte mx-auto w-full max-w-md rounded-[28px] p-5; }
+  /* card cliccabili (link): leggero sollevamento al passaggio del mouse */
+  .solleva { @apply transition-[transform,box-shadow,background-color] duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
