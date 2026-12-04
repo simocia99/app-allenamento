@@ -4,8 +4,8 @@ export default defineConfig({
   preset: {
     ...minimal2023Preset,
     transparent: { ...minimal2023Preset.transparent, padding: 0.1 },
-    maskable: { ...minimal2023Preset.maskable, padding: 0.2, resizeOptions: { background: '#09090b' } },
-    apple: { ...minimal2023Preset.apple, padding: 0.1, resizeOptions: { background: '#09090b' } },
+    maskable: { ...minimal2023Preset.maskable, padding: 0.2, resizeOptions: { background: '#dfe7f0' } },
+    apple: { ...minimal2023Preset.apple, padding: 0.1, resizeOptions: { background: '#dfe7f0' } },
   },
   images: ['public/icon.svg'],
 })

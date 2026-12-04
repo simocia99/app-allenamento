@@ -3,4 +3,69 @@
 @tailwind utilities;
 
 html, body, #root { min-height: 100%; }
-body { @apply bg-zinc-950 text-zinc-100 antialiased; }
+body {
+  @apply bg-[#dbe4ee] font-sans text-slate-900 antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+/* sfondo: gradiente verticale tenue fisso dietro a tutto (background-attachment: fixed è inaffidabile su iOS) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(120% 60% at 15% 0%, rgba(255,255,255,0.65), transparent 60%),
+    linear-gradient(180deg, #e6edf5 0%, #d6e0eb 45%, #c8d5e5 100%);
+}
+
+@layer base {
+  :focus-visible { outline: 2.5px solid #2d3f52; outline-offset: 2px; }
+  .su-scuro :focus-visible, .su-scuro:focus-visible { outline-color: #fff; }
+  h1, h2, h3 { letter-spacing: -0.02em; }
+  ::selection { background: #a9bccf; }
+}
+
+@layer components {
+  /* superficie di vetro smerigliato */
+  .vetro { @apply border border-white/70 bg-white/60 shadow-vetro backdrop-blur-xl; }
+  .vetro-forte { @apply border border-white/80 bg-white/75 shadow-vetro backdrop-blur-xl; }
+  /* vetro su fondo scuro (chip e controlli sulle card foto) */
+  .vetro-scuro { @apply border border-white/25 bg-white/15 text-white backdrop-blur-md; }
+
+  .card { @apply vetro rounded-[28px] p-5; }
+  .card-scura { @apply relative overflow-hidden rounded-[30px] bg-gradient-to-br from-notte-800 to-notte-600 text-white shadow-galleggia; }
+
+  .titolo-pagina { @apply text-[34px] font-light leading-[1.1] tracking-tight text-slate-900; }
+  .titolo-pagina b, .titolo-pagina strong { @apply font-semibold; }
+  .titolo-sezione { @apply text-xl font-medium tracking-tight text-slate-900; }
+  .testo-2 { @apply text-slate-600; }
+
+  .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-5 text-base font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primario { @apply btn bg-notte-800 text-white shadow-galleggia active:bg-notte-700; }
+  .btn-secondario { @apply btn vetro text-slate-900 active:bg-white/80; }
+  .btn-testo { @apply inline-flex min-h-[44px] items-center gap-1 rounded-full px-1 font-medium text-acciaio-700 underline-offset-4 hover:underline; }
+
+  .chip { @apply inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-4 text-sm font-medium transition-colors; }
+  .chip-off { @apply chip vetro text-slate-700; }
+  .chip-on { @apply chip bg-acciaio-600 text-white shadow-[0_0_0_3px_rgba(169,188,207,0.7)]; }
+  .etichetta { @apply inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 text-sm text-slate-700; }
+
+  .campo { @apply block min-h-[48px] w-full rounded-2xl border border-white/80 bg-white/70 px-4 text-lg text-slate-900 shadow-[inset_0_1px_2px_rgba(31,42,55,0.06)] placeholder:text-slate-500 focus:border-acciaio-500 focus:bg-white/90 focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-acciaio-400/60; }
+  .campo-label { @apply block text-sm font-medium text-slate-700; }
+
+  .avviso { @apply rounded-3xl border border-amber-300/80 bg-amber-50/80 p-4 text-amber-900 backdrop-blur; }
+  .errore { @apply rounded-3xl border border-red-300 bg-red-50/90 p-4 text-red-800; }
+  .elenco { @apply divide-y divide-slate-900/[0.07]; }
+
+  /* foto di free-exercise-db (palestra con pareti rosse) virata in monocromia blu-grigia, in tono con la palette.
+     Solo filtro + velo semitrasparente (niente blend mode): il risultato non dipende dallo sfondo sotto. */
+  .foto-tonata { filter: grayscale(1) contrast(1.05) brightness(0.96); }
+  /* velo acciaio sopra la foto in scala di grigi: la vira verso il blu-grigio della palette */
+  .velo-acciaio { @apply pointer-events-none absolute inset-0 bg-[#4f6b88]/35; }
+  .dialogo-sfondo { @apply fixed inset-0 z-40 flex items-end bg-slate-900/35 p-4 backdrop-blur-sm sm:items-center; }
+  .dialogo { @apply vetro-forte mx-auto w-full max-w-md rounded-[28px] p-5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
