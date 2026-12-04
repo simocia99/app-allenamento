@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
 import '@testing-library/jest-dom/vitest'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import Inizio from './Inizio'
 import App from '../App'
@@ -60,5 +60,34 @@ describe('App', () => {
     expect(nav.querySelectorAll('a')).toHaveLength(5)
     expect(screen.getByRole('link', { name: 'Esercizi' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByLabelText('Cerca esercizio')).toBeInTheDocument()
+  })
+
+  describe('finestra desktop (≥1024px)', () => {
+    beforeEach(() => {
+      vi.stubGlobal('matchMedia', (q: string) => ({
+        matches: q === '(min-width: 1024px)', media: q, onchange: null,
+        addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false,
+      }))
+    })
+    afterEach(() => { vi.unstubAllGlobals() })
+
+    it('barra laterale con etichette, Scheda e Impostazioni; niente barra in basso', async () => {
+      await db.profilo.put({ ...P, id: 'me', aggiornatoIl: new Date().toISOString() })
+      render(<MemoryRouter initialEntries={['/scheda']}><App /></MemoryRouter>)
+      const navs = await screen.findAllByRole('navigation', { name: 'Navigazione principale' })
+      expect(navs).toHaveLength(1)
+      const nav = navs[0]
+      for (const nome of ['Home', 'Esercizi', 'Progressi', 'Allenamento', 'Profilo', 'Scheda', 'Impostazioni']) {
+        expect(within(nav).getByRole('link', { name: nome })).toBeInTheDocument()
+      }
+      expect(within(nav).getByRole('link', { name: 'Scheda' })).toHaveAttribute('aria-current', 'page')
+      expect(within(nav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
+    })
+
+    it('il benvenuto resta a tutto schermo, senza barra laterale', async () => {
+      render(<MemoryRouter initialEntries={['/']}><App /></MemoryRouter>)
+      await screen.findByRole('link', { name: 'Inizia' })
+      expect(screen.queryByRole('navigation', { name: 'Navigazione principale' })).toBeNull()
+    })
   })
 })
