@@ -14,19 +14,19 @@ const FONTI: { titolo: string; uso: string }[] = [
 export default function Fonti() {
   return (
     <section className="pb-8">
-      <h1 className="text-2xl font-bold text-orange-400">Fonti</h1>
-      <ul className="mt-4 space-y-3">
+      <h1 className="titolo-pagina">Da dove vengono le <b>indicazioni</b></h1>
+      <ul className="mt-5 space-y-3">
         {FONTI.map((f) => (
-          <li key={f.titolo} className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-            <p className="font-semibold text-zinc-100">{f.titolo}</p>
-            <p className="mt-1 text-sm text-zinc-300">{f.uso}</p>
+          <li key={f.titolo} className="card p-4">
+            <p className="font-medium text-slate-900">{f.titolo}</p>
+            <p className="mt-1 text-sm text-slate-600">{f.uso}</p>
           </li>
         ))}
       </ul>
-      <p className="mt-6 rounded-xl border border-zinc-700 p-4 text-sm text-zinc-300">
+      <p className="avviso mt-6 text-sm">
         Le informazioni non sostituiscono il parere di un medico, fisioterapista o professionista qualificato.
       </p>
-      <Link to="/impostazioni" className="mt-4 inline-flex min-h-[44px] items-center text-orange-400 underline">Impostazioni e offline</Link>
+      <Link to="/impostazioni" className="btn-testo mt-4 underline">Impostazioni e offline</Link>
     </section>
   )
 }

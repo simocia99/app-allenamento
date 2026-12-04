@@ -56,18 +56,19 @@ export default function TimerRecupero({ secondi, onChiudi }: Props) {
   }
   const mm = String(Math.floor(rim / 60)).padStart(1, '0')
   const ss = String(rim % 60).padStart(2, '0')
-  const btn = 'min-h-[56px] flex-1 rounded-xl border border-zinc-600 bg-zinc-800 text-lg font-semibold text-zinc-100'
+  const btn = 'btn-secondario min-h-[56px] flex-1 text-lg'
 
   return (
-    <div role="dialog" aria-label="Timer di recupero" className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-orange-400 bg-zinc-900 px-4 pb-6 pt-4"
-      style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
-      <div className="mx-auto max-w-2xl text-center">
-        <p className="text-sm text-zinc-400">{rim === 0 ? 'Recupero finito: tocca a te!' : 'Recupero'}</p>
-        <p className={`text-7xl font-bold tabular-nums ${rim === 0 ? 'text-green-400' : 'text-orange-400'}`} aria-live="off">{mm}:{ss}</p>
-        <div className="mt-3 flex gap-2">
+    <div role="dialog" aria-label="Timer di recupero" className="fixed inset-x-0 bottom-0 z-30 px-3"
+      style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+      <div className="vetro-forte mx-auto max-w-2xl rounded-[32px] bg-white/90 px-4 pb-4 pt-3 text-center shadow-galleggia">
+        <span aria-hidden="true" className="mx-auto block h-1 w-10 rounded-full bg-slate-300" />
+        <p className="mt-2 text-sm text-slate-600">{rim === 0 ? 'Recupero finito: tocca a te!' : 'Recupero'}</p>
+        <p className={`text-[84px] font-extralight leading-none tracking-tight tabular-nums ${rim === 0 ? 'text-emerald-700' : 'text-slate-900'}`} aria-live="off">{mm}:{ss}</p>
+        <div className="mt-4 flex gap-2">
           <button type="button" className={btn} onClick={() => regola(-15)}>−15 s</button>
           <button type="button" className={btn} onClick={() => regola(15)}>+15 s</button>
-          <button type="button" className="min-h-[56px] flex-1 rounded-xl bg-orange-400 text-lg font-bold text-zinc-950" onClick={onChiudi}>{rim === 0 ? 'Chiudi' : 'Salta'}</button>
+          <button type="button" className="btn-primario min-h-[56px] flex-1 text-lg" onClick={onChiudi}>{rim === 0 ? 'Chiudi' : 'Salta'}</button>
         </div>
       </div>
     </div>

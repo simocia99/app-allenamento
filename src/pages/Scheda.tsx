@@ -7,10 +7,12 @@ import { alternative, generaPiano, seedRigenera, type Piano } from '../lib/gener
 import { posizione, prescrizioneSettimana } from '../lib/progressione'
 import { seduteCompletate, sostituisciEsercizio } from '../lib/sessione'
 import { formatPrescrizione, inSecondi } from '../lib/prescrizione'
+import { minutiStimati } from '../lib/home'
+import { imgUrl } from '../lib/immagini'
+import { IconaAvanti, IconaCalendario, IconaOrologio } from '../components/Icone'
 
-const btn = 'min-h-[48px] rounded-lg px-4 text-base font-bold'
-const primario = `${btn} bg-orange-400 text-zinc-950`
-const secondario = `${btn} border border-zinc-600 bg-zinc-800 text-zinc-100`
+const primario = 'btn-primario'
+const secondario = 'btn-secondario'
 
 export async function attivaNuovoPiano(p: Piano): Promise<void> {
   await db.transaction('rw', db.piani, async () => {
@@ -30,14 +32,14 @@ export default function Scheda() {
   const [sostituendo, setSostituendo] = useState<{ seduta: number; id: string } | null>(null)
   const [errore, setErrore] = useState('')
 
-  if (profilo === null || piano === null) return <p className="text-zinc-400">Caricamento…</p>
+  if (profilo === null || piano === null) return <p className="text-slate-600">Caricamento…</p>
 
   if (!profilo) {
     return (
       <section>
-        <h1 className="text-2xl font-bold text-orange-400">La tua scheda</h1>
-        <p className="mt-3 text-zinc-300">Per creare la scheda serve prima il tuo profilo.</p>
-        <Link to="/profilo" className={`${primario} mt-4 flex items-center justify-center`}>Compila il profilo</Link>
+        <h1 className="titolo-pagina">La tua <b>scheda</b></h1>
+        <p className="mt-3 testo-2">Per creare la scheda serve prima il tuo profilo.</p>
+        <Link to="/profilo" className={`${primario} mt-5 w-full`}>Compila il profilo</Link>
       </section>
     )
   }
@@ -56,10 +58,10 @@ export default function Scheda() {
   if (!piano) {
     return (
       <section>
-        <h1 className="text-2xl font-bold text-orange-400">La tua scheda</h1>
-        <p className="mt-3 text-zinc-300">Non hai ancora una scheda attiva.</p>
-        <button type="button" onClick={genera} className={`${primario} mt-4 w-full`}>Genera la mia scheda</button>
-        {errore && <p role="alert" className="mt-3 text-red-300">{errore}</p>}
+        <h1 className="titolo-pagina">La tua <b>scheda</b></h1>
+        <p className="mt-3 testo-2">Non hai ancora una scheda attiva. La generiamo dal tuo profilo: giorni, attrezzatura, obiettivo e zone da proteggere.</p>
+        <button type="button" onClick={genera} className={`${primario} mt-5 h-[56px] w-full`}>Genera la mia scheda</button>
+        {errore && <p role="alert" className="errore mt-3">{errore}</p>}
       </section>
     )
   }
@@ -76,28 +78,36 @@ export default function Scheda() {
 
   return (
     <section className="pb-8">
-      <h1 className="text-2xl font-bold text-orange-400">La tua scheda</h1>
-      <div className="mt-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-        <p className="text-lg font-semibold text-zinc-100">{piano.split}</p>
-        <p className="text-zinc-300">{piano.sedute.length} giorni a settimana · obiettivo: {piano.profilo.obiettivo}</p>
-        <p className="mt-2 flex flex-wrap items-center gap-2 text-zinc-100">
-          Settimana {pos.settimana} di {piano.settimane}
-          {pos.deload && <span className="rounded-full bg-sky-300 px-3 py-1 text-sm font-bold text-zinc-950">Settimana di scarico</span>}
+      <h1 className="titolo-pagina">La tua <b>scheda</b></h1>
+      <div className="card-scura su-scuro isolate mt-5 p-5">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(70%_90%_at_95%_10%,#8ea3b8_0%,transparent_70%)]" />
+        <p className="text-[15px] text-white/80">Piano attivo</p>
+        <p className="mt-1 text-[26px] font-light leading-tight tracking-tight">{piano.split}</p>
+        <p className="mt-1 text-sm text-white/80">{piano.sedute.length} giorni a settimana · obiettivo: {piano.profilo.obiettivo}</p>
+        <p className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="vetro-scuro inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-[13px] font-medium"><IconaCalendario size={16} />Settimana {pos.settimana} di {piano.settimane}</span>
+          {pos.deload && <span className="inline-flex min-h-[34px] items-center rounded-full bg-white/90 px-3 text-[13px] font-medium text-notte-800">Settimana di scarico</span>}
         </p>
-        <Link to="/allenamento" className={`${primario} mt-3 flex items-center justify-center`}>Vai all’allenamento</Link>
+        <Link to="/allenamento" className="mt-5 flex h-[56px] w-full items-center justify-center gap-2 rounded-full bg-white/95 text-base font-medium text-slate-900 shadow-galleggia">Vai all’allenamento <IconaAvanti size={18} /></Link>
       </div>
 
-      {modificato && <p role="status" className="mt-3 rounded-lg border border-amber-400 bg-amber-950 p-3 text-amber-100">Hai modificato il profilo: nuovi infortuni e attrezzatura valgono per la scheda solo dopo “Rigenera scheda” (le sostituzioni li considerano già).</p>}
+      {modificato && <p role="status" className="avviso mt-3">Hai modificato il profilo: nuovi infortuni e attrezzatura valgono per la scheda solo dopo “Rigenera scheda” (le sostituzioni li considerano già).</p>}
       {piano.avvisi.length > 0 && (
-        <div className="mt-3 rounded-lg border border-amber-400 bg-amber-950 p-3 text-amber-100">
+        <div className="avviso mt-3">
           <ul className="list-disc space-y-1 pl-5">{piano.avvisi.map((a) => <li key={a}>{a}</li>)}</ul>
         </div>
       )}
 
       {piano.sedute.map((s, i) => (
-        <article key={i} className="mt-4 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-          <h2 className="text-xl font-bold text-orange-400">Giorno {i + 1} · {s.nome}</h2>
-          <ul className="mt-2 divide-y divide-zinc-800">
+        <article key={i} className={`card mt-4 ${i === pos.indiceSeduta ? 'ring-2 ring-acciaio-400/70' : ''}`}>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-sm text-slate-600">Giorno {i + 1}{i === pos.indiceSeduta ? ' · il prossimo' : ''}</p>
+              <h2 className="titolo-sezione mt-0.5">{s.nome}</h2>
+            </div>
+            <span className="etichetta shrink-0"><IconaOrologio size={15} />≈ {minutiStimati(s)} min</span>
+          </div>
+          <ul className="elenco mt-3">
             {s.esercizi.map((pr) => {
               const e = perId.get(pr.esercizioId)
               const aperto = sostituendo?.seduta === i && sostituendo.id === pr.esercizioId
@@ -107,49 +117,56 @@ export default function Scheda() {
               const alt = aperto && e && !bloccato ? alternative(e, profilo, ESERCIZI).filter((a) => !presenti.has(a.id)) : []
               const prSett = prescrizioneSettimana(pr, pos.settimana)
               return (
-                <li key={pr.esercizioId} className="py-3">
-                  <Link to={`/esercizio/${pr.esercizioId}`} className="text-lg font-semibold text-zinc-100 underline decoration-zinc-600">{e?.nome ?? pr.esercizioId}</Link>
-                  <p className="text-zinc-300">{formatPrescrizione(prSett, inSecondi(pr.esercizioId))}</p>
-                  {prSett.nota && <p className="text-sm text-zinc-400">{prSett.nota}</p>}
-                  <button type="button" onClick={() => setSostituendo(aperto ? null : { seduta: i, id: pr.esercizioId })}
-                    aria-expanded={aperto} aria-label={`Sostituisci ${e?.nome ?? pr.esercizioId}`} className={`${secondario} mt-2`}>Sostituisci</button>
+                <li key={pr.esercizioId} className="py-3.5">
+                  <div className="flex gap-3">
+                    {e?.immagini[0]
+                      ? <span aria-hidden="true" className="relative isolate h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-acciaio-500"><img crossOrigin="anonymous" src={imgUrl(e.immagini[0])} alt="" loading="lazy" className="foto-tonata h-full w-full object-cover" /><span className="velo-acciaio" /></span>
+                      : <span aria-hidden="true" className="h-14 w-14 shrink-0 rounded-2xl bg-acciaio-300" />}
+                    <div className="min-w-0">
+                      <Link to={`/esercizio/${pr.esercizioId}`} className="text-[17px] font-medium leading-snug text-slate-900 underline decoration-slate-400 underline-offset-4">{e?.nome ?? pr.esercizioId}</Link>
+                      <p className="mt-0.5 text-slate-700">{formatPrescrizione(prSett, inSecondi(pr.esercizioId))}</p>
+                      {prSett.nota && <p className="text-sm text-slate-600">{prSett.nota}</p>}
+                      <button type="button" onClick={() => setSostituendo(aperto ? null : { seduta: i, id: pr.esercizioId })}
+                        aria-expanded={aperto} aria-label={`Sostituisci ${e?.nome ?? pr.esercizioId}`} className={`${secondario} mt-2.5 min-h-[44px] text-sm`}>Sostituisci</button>
+                    </div>
+                  </div>
                   {aperto && bloccato && (
-                    <p role="status" className="mt-2 rounded-lg border border-amber-400 bg-amber-950 p-3 text-amber-100">Hai già registrato serie di questo esercizio nell’allenamento in corso: terminalo o abbandonalo prima di sostituirlo.</p>
+                    <p role="status" className="avviso mt-2">Hai già registrato serie di questo esercizio nell’allenamento in corso: terminalo o abbandonalo prima di sostituirlo.</p>
                   )}
                   {aperto && e && !bloccato && (
                     <ul className="mt-2 space-y-2" aria-label="Alternative">
                       {alt.map((a) => (
                         <li key={a.id}>
                           <button type="button" onClick={() => sostituisci(i, pr.esercizioId, a.id)}
-                            className="min-h-[48px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-left text-zinc-100">{a.nome}</button>
+                            className="vetro-forte min-h-[48px] w-full rounded-2xl px-4 text-left text-slate-900 active:bg-white">{a.nome}</button>
                         </li>
                       ))}
-                      {alt.length === 0 && <li className="text-zinc-400">Nessuna alternativa disponibile.</li>}
+                      {alt.length === 0 && <li className="text-slate-600">Nessuna alternativa disponibile.</li>}
                     </ul>
                   )}
                 </li>
               )
             })}
           </ul>
-          {s.cardio && <p className="mt-2 rounded-lg bg-zinc-800 p-3 text-zinc-100">Cardio: {s.cardio.tipo}, {s.cardio.minuti} min, {s.cardio.intensita}</p>}
+          {s.cardio && <p className="mt-2 rounded-2xl bg-acciaio-100/80 p-3 text-slate-800">Cardio: {s.cardio.tipo}, {s.cardio.minuti} min, {s.cardio.intensita}</p>}
         </article>
       ))}
 
-      <details className="mt-4 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-        <summary className="min-h-[48px] cursor-pointer py-3 text-lg font-bold text-orange-400">Perché questa scheda</summary>
+      <details className="card mt-4 py-2">
+        <summary className="min-h-[48px] cursor-pointer py-3 text-lg font-medium text-slate-900">Perché questa scheda</summary>
         <ul className="space-y-3">
           {piano.spiegazioni.map((x, k) => (
-            <li key={k}><p className="text-zinc-100">{x.testo}</p><p className="text-sm text-zinc-400">Fonte: {x.fonte}</p></li>
+            <li key={k}><p className="text-slate-800">{x.testo}</p><p className="text-sm text-slate-600">Fonte: {x.fonte}</p></li>
           ))}
         </ul>
       </details>
 
       <button type="button" onClick={() => setConfermaRigenera(true)} className={`${secondario} mt-6 w-full`}>Rigenera scheda</button>
-      {errore && <p role="alert" className="mt-3 text-red-300">{errore}</p>}
+      {errore && <p role="alert" className="errore mt-3">{errore}</p>}
       {confermaRigenera && (
-        <div role="alertdialog" aria-modal="true" aria-label="Conferma rigenerazione" className="fixed inset-0 z-30 flex items-end bg-black/70 p-4 sm:items-center">
-          <div className="mx-auto w-full max-w-md rounded-xl border border-zinc-700 bg-zinc-900 p-4">
-            <p className="text-lg text-zinc-100">Rigenerare la scheda? La scheda attuale verrà archiviata e ripartirai dalla settimana 1. Lo storico degli allenamenti resta.</p>
+        <div role="alertdialog" aria-modal="true" aria-label="Conferma rigenerazione" className="dialogo-sfondo">
+          <div className="dialogo">
+            <p className="text-lg text-slate-900">Rigenerare la scheda? La scheda attuale verrà archiviata e ripartirai dalla settimana 1. Lo storico degli allenamenti resta.</p>
             <div className="mt-4 flex gap-2">
               <button type="button" onClick={() => setConfermaRigenera(false)} className={`${secondario} flex-1`}>Annulla</button>
               <button type="button" onClick={genera} className={`${primario} flex-1`}>Rigenera</button>
