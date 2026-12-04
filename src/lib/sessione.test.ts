@@ -50,6 +50,15 @@ describe('sostituisciEsercizio', () => {
   })
 })
 
+describe('sostituisciEsercizio doppioni', () => {
+  const pr = (id: string) => ({ esercizioId: id, serie: 3, ripMin: 8, ripMax: 12, rir: 2, recuperoSec: 90 })
+  const piano = { id: 'p', sedute: [{ nome: 'A', focus: [], esercizi: [pr('a'), pr('b')] }] } as unknown as Piano
+  it('rifiuta un esercizio già presente nella seduta', () => {
+    expect(sostituisciEsercizio(piano, 0, 'a', 'b')).toBe(piano)
+    expect(sostituisciEsercizio(piano, 5, 'a', 'z')).toBe(piano)
+  })
+})
+
 describe('tempoRimanente', () => {
   it('calcola dai timestamp, mai negativo', () => {
     expect(tempoRimanente(10_000, 4_000)).toBe(6)

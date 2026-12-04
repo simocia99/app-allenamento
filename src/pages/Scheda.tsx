@@ -3,24 +3,14 @@ import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
 import { ESERCIZI, perId } from '../data/esercizi'
-import { alternative, generaPiano, type Piano, type Prescrizione } from '../lib/generatore'
+import { alternative, generaPiano, type Piano } from '../lib/generatore'
 import { posizione } from '../lib/progressione'
 import { seduteCompletate, sostituisciEsercizio } from '../lib/sessione'
+import { formatPrescrizione, inSecondi } from '../lib/prescrizione'
 
 const btn = 'min-h-[48px] rounded-lg px-4 text-base font-bold'
 const primario = `${btn} bg-orange-400 text-zinc-950`
 const secondario = `${btn} border border-zinc-600 bg-zinc-800 text-zinc-100`
-
-export function formatPrescrizione(p: Prescrizione, unitaSecondi: boolean): string {
-  const u = unitaSecondi ? ' s' : ''
-  const rip = p.ripMin === p.ripMax ? `${p.ripMin}${u}` : `${p.ripMin}–${p.ripMax}${u}`
-  return `${p.serie} × ${rip} · RIR ${p.rir} · recupero ${p.recuperoSec} s`
-}
-
-export function inSecondi(esercizioId: string): boolean {
-  const e = perId.get(esercizioId)
-  return !!e && (e.gruppo === 'mobilita' || e.pattern === 'mobilita' || /isometric|plank|hold/i.test(e.nomeEn) || e.categoria === 'stretching')
-}
 
 export async function attivaNuovoPiano(p: Piano): Promise<void> {
   await db.transaction('rw', db.piani, async () => {
@@ -108,6 +98,8 @@ export default function Scheda() {
             {s.esercizi.map((pr) => {
               const e = perId.get(pr.esercizioId)
               const aperto = sostituendo?.seduta === i && sostituendo.id === pr.esercizioId
+              const presenti = new Set(s.esercizi.map((x) => x.esercizioId))
+              const alt = aperto && e ? alternative(e, piano.profilo, ESERCIZI).filter((a) => !presenti.has(a.id)) : []
               return (
                 <li key={pr.esercizioId} className="py-3">
                   <Link to={`/esercizio/${pr.esercizioId}`} className="text-lg font-semibold text-zinc-100 underline decoration-zinc-600">{e?.nome ?? pr.esercizioId}</Link>
@@ -117,13 +109,13 @@ export default function Scheda() {
                     aria-expanded={aperto} aria-label={`Sostituisci ${e?.nome ?? pr.esercizioId}`} className={`${secondario} mt-2`}>Sostituisci</button>
                   {aperto && e && (
                     <ul className="mt-2 space-y-2" aria-label="Alternative">
-                      {alternative(e, piano.profilo, ESERCIZI).map((a) => (
+                      {alt.map((a) => (
                         <li key={a.id}>
                           <button type="button" onClick={() => sostituisci(i, pr.esercizioId, a.id)}
                             className="min-h-[48px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-left text-zinc-100">{a.nome}</button>
                         </li>
                       ))}
-                      {alternative(e, piano.profilo, ESERCIZI).length === 0 && <li className="text-zinc-400">Nessuna alternativa disponibile.</li>}
+                      {alt.length === 0 && <li className="text-zinc-400">Nessuna alternativa disponibile.</li>}
                     </ul>
                   )}
                 </li>

@@ -8,7 +8,7 @@ import { posizione, prescrizioneSettimana, prossimoCarico } from '../lib/progres
 import { riscaldamento, seduteCompletate, ultimoStorico } from '../lib/sessione'
 import AnimazioneEsercizio from '../components/AnimazioneEsercizio'
 import TimerRecupero, { preparaAudio } from '../components/TimerRecupero'
-import { formatPrescrizione, inSecondi } from './Scheda'
+import { formatPrescrizione, inSecondi } from '../lib/prescrizione'
 
 interface Riga { kg: number; rip: number; rir: number; fatta: boolean }
 type Righe = Record<string, Riga[]>
@@ -61,9 +61,10 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
   const [righe, setRighe] = useState<Righe>(() => costruisciRighe(piano, indice, settimana, storico, inCorso?.serie ?? []))
   const [corrente, setCorrente] = useState(0)
   const [timer, setTimer] = useState<{ sec: number; k: number } | null>(null)
-  const [cardioFatto, setCardioFatto] = useState(false)
+  const [cardioFatto, setCardioFatto] = useState(inCorso?.cardioFatto ?? false)
   const [conferma, setConferma] = useState(false)
   const [finito, setFinito] = useState(false)
+  const [abbandonato, setAbbandonato] = useState(false)
 
   const prs = tpl.esercizi
   const nEs = prs.length
@@ -77,7 +78,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
   const appiattisci = (r: Righe): SerieLog[] =>
     prs.flatMap((p) => (r[p.esercizioId] ?? []).filter((x) => x.fatta).map((x) => ({ esercizioId: p.esercizioId, kg: x.kg, rip: x.rip, rir: x.rir })))
   const salva = (r: Righe, completata: boolean) =>
-    db.sedute.put({ id: idSeduta, pianoId: piano.id, data: completata ? new Date().toISOString() : dataInizio, settimana, indiceSeduta: indice, serie: appiattisci(r), completata })
+    db.sedute.put({ id: idSeduta, pianoId: piano.id, data: completata ? new Date().toISOString() : dataInizio, settimana, indiceSeduta: indice, serie: appiattisci(r), completata, cardioFatto })
 
   const pianificate = prs.reduce((n, p) => n + (righe[p.esercizioId]?.length ?? 0), 0)
   const fatte = appiattisci(righe).length
@@ -104,8 +105,25 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
     void salva(nuove, false)
   }
   async function termina() {
+    if (fatte === 0) return
     await salva(righe, true)
+    await db.sedute.where('pianoId').equals(piano.id).filter((l) => !l.completata && l.id !== idSeduta).delete()
     setTimer(null); setConferma(false); setFinito(true)
+  }
+
+  async function abbandona() {
+    await db.sedute.where('pianoId').equals(piano.id).filter((l) => !l.completata).delete()
+    setTimer(null); setConferma(false); setAbbandonato(true)
+  }
+
+  if (abbandonato) {
+    return (
+      <section>
+        <h1 className="text-2xl font-bold text-orange-400">Allenamento abbandonato</h1>
+        <p className="mt-3 text-zinc-100">Nessuna serie salvata: la scheda resta alla stessa seduta.</p>
+        <Link to="/scheda" className={`${primario} mt-4 flex items-center justify-center`}>Torna alla scheda</Link>
+      </section>
+    )
   }
 
   if (finito) {
@@ -210,15 +228,15 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
         <button type="button" className={`${secondario} flex-1`} disabled={corrente === 0} onClick={() => setCorrente((c) => c - 1)}>← Precedente</button>
         <button type="button" className={`${secondario} flex-1`} disabled={corrente >= (tpl.cardio ? nEs : nEs - 1)} onClick={() => setCorrente((c) => c + 1)}>Successivo →</button>
       </div>
-      <button type="button" className={`${primario} mt-4 w-full`} onClick={() => (fatte < pianificate ? setConferma(true) : void termina())}>Termina allenamento</button>
+      <button type="button" className={`${primario} mt-4 w-full`} onClick={() => (fatte < pianificate ? setConferma(true) : void termina())}>{fatte === 0 ? 'Abbandona allenamento' : 'Termina allenamento'}</button>
 
       {conferma && (
         <div role="alertdialog" aria-modal="true" aria-label="Conferma fine allenamento" className="fixed inset-0 z-30 flex items-end bg-black/70 p-4 sm:items-center">
           <div className="mx-auto w-full max-w-md rounded-xl border border-zinc-700 bg-zinc-900 p-4">
-            <p className="text-lg text-zinc-100">Mancano {pianificate - fatte} serie su {pianificate}. Terminare comunque?</p>
+            <p className="text-lg text-zinc-100">{fatte === 0 ? 'Nessuna serie registrata: l’allenamento non verrà salvato né conteggiato. Abbandonare?' : `Mancano ${pianificate - fatte} serie su ${pianificate}. Terminare comunque?`}</p>
             <div className="mt-4 flex gap-2">
               <button type="button" className={`${secondario} flex-1`} onClick={() => setConferma(false)}>Continua</button>
-              <button type="button" className={`${primario} flex-1`} onClick={() => void termina()}>Termina</button>
+              <button type="button" className={`${primario} flex-1`} onClick={() => void (fatte === 0 ? abbandona() : termina())}>{fatte === 0 ? 'Abbandona' : 'Termina'}</button>
             </div>
           </div>
         </div>
