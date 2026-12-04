@@ -9,10 +9,12 @@ type Esito = { ok: true; conteggi: Record<string, number> } | { ok: false; error
 const str = (x: unknown) => typeof x === 'string'
 const num = (x: unknown) => typeof x === 'number' && Number.isFinite(x)
 const arr = (x: unknown): x is unknown[] => Array.isArray(x)
+const watchValido = (w: unknown) => isObj(w) && ['fcMedia', 'fcMax', 'fcMin', 'kcal', 'campioni'].every(k => w[k] === null || num(w[k])) && str(w.fine) && str(w.importatoIl)
 const VALIDATORI: Record<(typeof TABELLE)[number] | 'foto', (r: Record<string, unknown>) => boolean> = {
   profilo: r => r.id === 'me' && num(r.pesoKg) && num(r.altezzaCm) && num(r.eta) && (r.nome === undefined || str(r.nome)),
   sedute: r => str(r.id) && str(r.pianoId) && str(r.data) && typeof r.completata === 'boolean' && arr(r.serie)
-    && r.serie.every(x => isObj(x) && str(x.esercizioId) && num(x.kg) && num(x.rip) && num(x.rir)),
+    && r.serie.every(x => isObj(x) && str(x.esercizioId) && num(x.kg) && num(x.rip) && num(x.rir))
+    && (r.watch === undefined || watchValido(r.watch)),
   piani: r => str(r.id) && str(r.creatoIl) && typeof r.attivo === 'boolean' && arr(r.sedute)
     && r.sedute.every(s => isObj(s) && str(s.nome) && arr(s.esercizi)
       && s.esercizi.every(e => isObj(e) && str(e.esercizioId) && num(e.serie) && num(e.ripMin) && num(e.ripMax) && num(e.rir) && num(e.recuperoSec))),

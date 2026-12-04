@@ -148,4 +148,22 @@ describe('backup', () => {
   it('nomeFileBackup', () => {
     expect(nomeFileBackup(new Date(2026, 11, 4))).toBe('allenamento-backup-2026-12-04.zip')
   })
+
+  describe('watch', () => {
+    const W = { fcMedia: 120, fcMax: 160, fcMin: null, kcal: 300, campioni: 10, fine: '2026-01-01T10:00:00.000Z', importatoIl: '2026-01-01T11:00:00.000Z' }
+    const seduta = { id: 's1', pianoId: 'p1', data: '2026-01-01', settimana: 1, indiceSeduta: 0, serie: [], completata: true }
+    it('roundtrip di una seduta con watch', async () => {
+      await db.sedute.put({ ...seduta, watch: W })
+      const blob = await esportaBackup(false)
+      await svuota()
+      expect((await importaBackup(blob)).ok).toBe(true)
+      expect((await db.sedute.get('s1'))?.watch).toEqual(W)
+    })
+    it('watch malformato rifiutato', async () => {
+      for (const watch of ['x', { ...W, fcMedia: 'x' }, { ...W, fine: 5 }]) {
+        const r = await importaBackup(await zipConDati({ ...base, sedute: [{ ...seduta, watch }] }))
+        expect(r).toEqual({ ok: false, errore: 'Backup non valido: sedute' })
+      }
+    })
+  })
 })
