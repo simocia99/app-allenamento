@@ -1,11 +1,9 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type ProfiloRecord, type SedutaLog } from '../lib/db'
 import { leggiPianoAttivo } from '../lib/piano'
-import { posizione } from '../lib/progressione'
-import { seduteCompletate } from '../lib/sessione'
-import { chiaveLocale, giorniConSeduta, minutiStimati, saluto, settimanaCorrente } from '../lib/home'
+import { chiaveLocale, giorniConSeduta, minutiStimati, prossimaSeduta, saluto, settimanaCorrente } from '../lib/home'
 import { ESERCIZI, perId } from '../data/esercizi'
 import { NOME_GRUPPO } from '../data/etichette'
 import type { Piano } from '../lib/generatore'
@@ -29,13 +27,33 @@ const GRUPPI_HOME = COPERTINE.map(([g, id]) => {
   return { g, img, n: tutti.length }
 })
 
-function Intestazione({ profilo }: { profilo: ProfiloRecord }) {
+/**
+ * "Adesso" che si aggiorna quando cambia l'ora o il giorno (controllo ogni minuto e al ritorno in primo piano),
+ * così saluto e settimana non restano vecchi se l'app resta aperta oltre la mezzanotte.
+ */
+export function useAdesso(): Date {
+  const [ora, setOra] = useState(() => new Date())
+  useEffect(() => {
+    const aggiorna = () => setOra((prima) => {
+      const n = new Date()
+      return n.getHours() !== prima.getHours() || n.getDate() !== prima.getDate() || n.getMonth() !== prima.getMonth() ? n : prima
+    })
+    const vis = () => { if (document.visibilityState !== 'hidden') aggiorna() }
+    const t = window.setInterval(aggiorna, 60_000)
+    document.addEventListener('visibilitychange', vis)
+    window.addEventListener('focus', aggiorna)
+    return () => { window.clearInterval(t); document.removeEventListener('visibilitychange', vis); window.removeEventListener('focus', aggiorna) }
+  }, [])
+  return ora
+}
+
+function Intestazione({ profilo, adesso }: { profilo: ProfiloRecord; adesso: Date }) {
   const nome = profilo.nome?.trim()
   return (
     <header className="flex items-center justify-between gap-3">
       <div className="min-w-0">
         <h1 className="truncate text-[19px] font-light leading-tight text-slate-900">
-          {saluto(new Date().getHours())}{nome ? <> <span className="font-semibold">{nome}</span></> : null}!
+          {saluto(adesso.getHours())}{nome ? <> <span className="font-semibold">{nome}</span></> : null}!
         </h1>
         <p className="text-sm text-slate-600">Bentornato</p>
       </div>
@@ -50,8 +68,8 @@ function Intestazione({ profilo }: { profilo: ProfiloRecord }) {
   )
 }
 
-function StrisciaSettimana({ sedute }: { sedute: SedutaLog[] }) {
-  const giorni = useMemo(() => settimanaCorrente(new Date()), [])
+function StrisciaSettimana({ sedute, adesso }: { sedute: SedutaLog[]; adesso: Date }) {
+  const giorni = useMemo(() => settimanaCorrente(adesso), [adesso])
   const fatti = useMemo(() => giorniConSeduta(sedute), [sedute])
   const lungo = (d: Date) => d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })
   return (
@@ -80,11 +98,8 @@ function Chip({ children }: { children: React.ReactNode }) {
 
 function ProssimoAllenamento({ piano, sedute }: { piano: Piano; sedute: SedutaLog[] }) {
   const nav = useNavigate()
-  const pos = posizione(piano, seduteCompletate(sedute, piano.id))
-  const inCorso = sedute.filter((s) => s.pianoId === piano.id && !s.completata).sort((a, b) => b.data.localeCompare(a.data))[0]
-  const indice = inCorso && inCorso.indiceSeduta < piano.sedute.length ? inCorso.indiceSeduta : pos.indiceSeduta
-  const settimana = inCorso?.settimana ?? pos.settimana
-  const seduta = piano.sedute[indice]
+  const { indice, settimana, inCorso, seduta } = prossimaSeduta(piano, sedute)
+  if (!seduta) return <SenzaScheda />
   const img = seduta.esercizi.map((p) => perId.get(p.esercizioId)?.immagini[0]).find(Boolean)
   return (
     <section aria-labelledby="h-prossimo" className="card-scura su-scuro isolate mt-5 min-h-[248px] p-5">
@@ -103,7 +118,7 @@ function ProssimoAllenamento({ piano, sedute }: { piano: Piano; sedute: SedutaLo
       </div>
       <div className="-mx-1.5 mt-5 flex items-center gap-2">
         <ScorriPerIniziare etichetta={inCorso ? 'Scorri per riprendere' : 'Scorri per iniziare'}
-          ariaLabel={`${inCorso ? 'Riprendi' : 'Inizia'} l’allenamento: ${seduta.nome}`} onCompleta={() => nav('/allenamento')} />
+          dettaglio={seduta.nome} onCompleta={() => nav('/allenamento')} />
         <Link to="/scheda" className="vetro-scuro flex h-[60px] shrink-0 items-center gap-0.5 rounded-full pl-4 pr-3 text-[15px] font-medium">
           Scheda <IconaAvanti size={18} />
         </Link>
@@ -151,12 +166,12 @@ function Gruppi() {
   )
 }
 
-function UltimiProgressi({ sedute, piano }: { sedute: SedutaLog[]; piano?: Piano }) {
+function UltimiProgressi({ sedute, piano, adesso }: { sedute: SedutaLog[]; piano?: Piano; adesso: Date }) {
   const pesate = useLiveQuery(() => db.pesate.orderBy('data').toArray(), [], [])
   const settimana = useMemo(() => {
-    const giorni = new Set(settimanaCorrente(new Date()).map((g) => g.chiave))
+    const giorni = new Set(settimanaCorrente(adesso).map((g) => g.chiave))
     return sedute.filter((s) => s.completata && giorni.has(chiaveLocale(new Date(s.data)))).length
-  }, [sedute])
+  }, [sedute, adesso])
   const ultima = pesate[pesate.length - 1]
   const delta = ultima && pesate.length > 1 ? Math.round((ultima.kg - pesate[0].kg) * 10) / 10 : null
   return (
@@ -188,21 +203,22 @@ function UltimiProgressi({ sedute, piano }: { sedute: SedutaLog[]; piano?: Piano
 export default function Home({ profilo }: { profilo: ProfiloRecord }) {
   const piano = useLiveQuery(leggiPianoAttivo, [], null)
   const sedute = useLiveQuery(() => db.sedute.toArray(), [], null)
+  const adesso = useAdesso()
   return (
     <div className="pb-6">
-      <Intestazione profilo={profilo} />
+      <Intestazione profilo={profilo} adesso={adesso} />
       <div className="mt-7 flex items-center justify-between">
         <h2 className="titolo-sezione">La tua scheda</h2>
         <Link to="/scheda" aria-label="Apri la scheda completa" className="vetro flex h-11 w-11 items-center justify-center rounded-full text-slate-800">
           <IconaCalendario size={20} />
         </Link>
       </div>
-      <StrisciaSettimana sedute={sedute ?? []} />
+      <StrisciaSettimana sedute={sedute ?? []} adesso={adesso} />
       {piano === null || sedute === null
         ? <div className="card-scura mt-5 h-[248px]" aria-busy="true" />
         : piano ? <ProssimoAllenamento piano={piano} sedute={sedute} /> : <SenzaScheda />}
       <Gruppi />
-      <UltimiProgressi sedute={sedute ?? []} piano={piano ?? undefined} />
+      <UltimiProgressi sedute={sedute ?? []} piano={piano ?? undefined} adesso={adesso} />
     </div>
   )
 }
