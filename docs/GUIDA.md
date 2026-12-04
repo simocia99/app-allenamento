@@ -16,6 +16,7 @@ Non serve saper programmare: segui i passi in ordine.
    ```
 4. Su GitHub apri il repository → **Settings** → **Pages** → alla voce **Source** scegli **GitHub Actions**.
 5. Vai nella scheda **Actions**: parte da solo il lavoro "Deploy su GitHub Pages". Quando diventa verde (1-3 minuti), l'indirizzo dell'app è `https://TUO-NOME.github.io/allenamento/`.
+   **Se il primo lavoro fallisce al passo "configure-pages"**: vai in **Settings → Pages → Source** e scegli **GitHub Actions**, poi torna in **Actions**, apri il lavoro fallito e tocca **Re-run jobs**.
 
 ## 2. Installare l'app sull'iPhone
 
@@ -31,8 +32,9 @@ Non serve saper programmare: segui i passi in ordine.
 
 ## 4. Backup (importante)
 
-- Fai un backup regolare: **Progressi → Backup**. Si scarica un file .zip: salvalo in iCloud Drive o invialo a te stesso.
-- Per ripristinare: **Progressi → Backup → Ripristina** e scegli il file .zip.
+- Fai un backup regolare: **Progressi → Backup → Prepara backup completo**, poi **Condividi / Salva backup**: scegli **Salva su File** (iCloud Drive) o invialo a te stesso.
+- Il backup "senza foto" è più leggero: importandolo, le foto già presenti sul telefono restano.
+- Per ripristinare: **Progressi → Backup → Importa backup** e scegli il file .zip.
 
 ## 5. Attenzione ai dati su iPhone
 
