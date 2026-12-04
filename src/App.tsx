@@ -49,8 +49,8 @@ export function BarraNavigazione() {
 export default function App() {
   const { pathname } = useLocation()
   const profilo = useLiveQuery(() => db.profilo.get('me'), [], null)
-  // il benvenuto è a tutto schermo: niente barra finché non esiste un profilo
-  const benvenuto = pathname === '/' && profilo !== null && !profilo
+  // il benvenuto è a tutto schermo: su "/" niente barra finché il profilo è in caricamento (null) o assente (undefined)
+  const benvenuto = pathname === '/' && !profilo
   return (
     <div className="min-h-screen text-slate-900">
       <main className={`mx-auto max-w-2xl ${benvenuto ? 'px-3 pt-3' : 'px-5 pb-32 pt-[max(1.25rem,env(safe-area-inset-top))]'}`}>

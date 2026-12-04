@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ESERCIZI } from '../data/esercizi'
 import { MUSCOLI, type RegioneId } from '../data/muscoli'
 import { ATTREZZI, CATEGORIE, GRUPPI, LIVELLI, NOME_ATTREZZO, NOME_GRUPPO, NOME_LIVELLO } from '../data/etichette'
@@ -63,10 +63,14 @@ export default function Catalogo() {
   const chipRef = useRef<HTMLDivElement>(null)
   const cercaRef = useRef<HTMLInputElement>(null)
   const loc = useLocation()
-  // dalla Home ("Cerca esercizi"): il campo di ricerca prende subito il fuoco
+  const navTo = useNavigate()
+  // dalla Home ("Cerca esercizi"): il campo di ricerca prende subito il fuoco, una volta sola.
+  // Lo stato viene poi tolto (replace) così indietro/ricarica non rimettono il fuoco né riaprono la tastiera.
   useEffect(() => {
-    if ((loc.state as { cerca?: boolean } | null)?.cerca) cercaRef.current?.focus()
-  }, [loc.state])
+    if (!(loc.state as { cerca?: boolean } | null)?.cerca) return
+    cercaRef.current?.focus()
+    navTo({ pathname: loc.pathname, search: loc.search }, { replace: true, state: null })
+  }, [loc.state, loc.pathname, loc.search, navTo])
   useEffect(() => {
     chipRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
   }, [gruppo])

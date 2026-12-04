@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { leggiPianoAttivo } from '../lib/piano'
 import { db } from '../lib/db'
 import { ESERCIZI, perId } from '../data/esercizi'
 import { alternative, generaPiano, seedRigenera, type Piano } from '../lib/generatore'
@@ -23,10 +24,7 @@ export async function attivaNuovoPiano(p: Piano): Promise<void> {
 
 export default function Scheda() {
   const profilo = useLiveQuery(() => db.profilo.get('me'), [], null)
-  const piano = useLiveQuery(async () => {
-    const tutti = await db.piani.toArray()
-    return tutti.filter((p) => p.attivo).sort((a, b) => b.creatoIl.localeCompare(a.creatoIl))[0] ?? undefined
-  }, [], null)
+  const piano = useLiveQuery(leggiPianoAttivo, [], null)
   const sedute = useLiveQuery(() => db.sedute.toArray(), [], [])
   const [confermaRigenera, setConfermaRigenera] = useState(false)
   const [sostituendo, setSostituendo] = useState<{ seduta: number; id: string } | null>(null)

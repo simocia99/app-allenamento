@@ -1,6 +1,7 @@
 import { ESERCIZI } from '../data/esercizi'
 import { db } from './db'
 import { imgUrl } from './immagini'
+import { leggiPianoAttivo } from './piano'
 import type { Piano } from './generatore'
 
 export const CACHE_IMMAGINI = 'immagini-esercizi'
@@ -22,10 +23,8 @@ export function tutteLeImmagini(catalogo: { immagini: string[] }[] = ESERCIZI): 
   return dedupe(catalogo.flatMap((e) => e.immagini))
 }
 
-export async function pianoAttivo(): Promise<Piano | undefined> {
-  const tutti = await db.piani.toArray()
-  return tutti.filter((p) => p.attivo).sort((a, b) => b.creatoIl.localeCompare(a.creatoIl))[0]
-}
+/** Alias storico: stessa logica di lib/piano. */
+export const pianoAttivo = leggiPianoAttivo
 
 export async function scaricaImmagini(
   paths: string[],

@@ -89,7 +89,8 @@ export default function Profilo() {
     e.preventDefault()
     setTentato(true)
     if (errori.length > 0) return
-    const primo = salvato === undefined
+    // letto dal db (non dallo stato live, che può essere ancora in caricamento)
+    const primo = !(await db.profilo.get('me'))
     await salvaProfilo(aProfilo(bozza) as ProfiloT)
     setMsg('Profilo salvato.')
     // primo salvataggio dal benvenuto: si va alla Home
