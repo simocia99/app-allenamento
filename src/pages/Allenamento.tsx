@@ -5,7 +5,7 @@ import { db, type SedutaLog, type SerieLog } from '../lib/db'
 import type { Piano, Prescrizione } from '../lib/generatore'
 import { perId } from '../data/esercizi'
 import { posizione, prescrizioneSettimana, prossimoCarico } from '../lib/progressione'
-import { riscaldamento, seduteCompletate, ultimoStorico } from '../lib/sessione'
+import { riconciliaRighe, riscaldamento, seduteCompletate, ultimoStorico } from '../lib/sessione'
 import AnimazioneEsercizio from '../components/AnimazioneEsercizio'
 import TimerRecupero, { preparaAudio } from '../components/TimerRecupero'
 import { formatPrescrizione, inSecondi } from '../lib/prescrizione'
@@ -42,16 +42,18 @@ function Numero({ valore, onChange, passoStep, etichetta, decimale, min = 0 }: {
   )
 }
 
+function righePrescrizione(pr: Prescrizione, settimana: number, storico: SedutaLog[], salvate: SerieLog[]): Riga[] {
+  const p = prescrizioneSettimana(pr, settimana)
+  const e = perId.get(pr.esercizioId)
+  const sug = prossimoCarico(ultimoStorico(storico, pr.esercizioId), p, e).kg
+  const fatte = salvate.filter((s) => s.esercizioId === pr.esercizioId)
+  return Array.from({ length: Math.max(p.serie, fatte.length) }, (_, i) =>
+    fatte[i] ? { kg: fatte[i].kg, rip: fatte[i].rip, rir: fatte[i].rir, fatta: true } : { kg: sug, rip: p.ripMax, rir: p.rir, fatta: false })
+}
+
 function costruisciRighe(piano: Piano, indice: number, settimana: number, storico: SedutaLog[], salvate: SerieLog[]): Righe {
   const out: Righe = {}
-  for (const pr of piano.sedute[indice].esercizi) {
-    const p = prescrizioneSettimana(pr, settimana)
-    const e = perId.get(pr.esercizioId)
-    const sug = prossimoCarico(ultimoStorico(storico, pr.esercizioId), p, e).kg
-    const fatte = salvate.filter((s) => s.esercizioId === pr.esercizioId)
-    out[pr.esercizioId] = Array.from({ length: Math.max(p.serie, fatte.length) }, (_, i) =>
-      fatte[i] ? { kg: fatte[i].kg, rip: fatte[i].rip, rir: fatte[i].rir, fatta: true } : { kg: sug, rip: p.ripMax, rir: p.rir, fatta: false })
-  }
+  for (const pr of piano.sedute[indice].esercizi) out[pr.esercizioId] = righePrescrizione(pr, settimana, storico, salvate)
   return out
 }
 
@@ -59,7 +61,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
   const tpl = piano.sedute[indice]
   const [idSeduta] = useState(() => inCorso?.id ?? crypto.randomUUID())
   const [dataInizio] = useState(() => inCorso?.data ?? new Date().toISOString())
-  const [righe, setRighe] = useState<Righe>(() => costruisciRighe(piano, indice, settimana, storico, inCorso?.serie ?? []))
+  const [righeStato, setRighe] = useState<Righe>(() => costruisciRighe(piano, indice, settimana, storico, inCorso?.serie ?? []))
   const [corrente, setCorrente] = useState(0)
   const [timer, setTimer] = useState<{ sec: number; k: number } | null>(null)
   const [cardioFatto, setCardioFatto] = useState(inCorso?.cardioFatto ?? false)
@@ -69,6 +71,11 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
   const [erroreSalva, setErroreSalva] = useState(false)
 
   const prs = tpl.esercizi
+  // Il piano è live: se in Scheda si sostituisce un esercizio senza serie, le righe si riallineano alle prescrizioni correnti.
+  const righe = useMemo(
+    () => riconciliaRighe(righeStato, prs, (p) => righePrescrizione(p, settimana, storico, [])),
+    [righeStato, prs, settimana, storico],
+  )
   const nEs = prs.length
   const sulCardio = corrente >= nEs
   const pr: Prescrizione | undefined = prs[corrente]
@@ -78,7 +85,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
   const sug = useMemo(() => (pr && prSett ? prossimoCarico(ultimoStorico(storico, pr.esercizioId), prSett, esercizio) : undefined), [pr, prSett, esercizio, storico])
 
   const appiattisci = (r: Righe): SerieLog[] =>
-    prs.flatMap((p) => (r[p.esercizioId] ?? []).filter((x) => x.fatta).map((x) => ({ esercizioId: p.esercizioId, kg: x.kg, rip: x.rip, rir: x.rir })))
+    Object.entries(r).flatMap(([esercizioId, rs]) => (rs ?? []).filter((x) => x.fatta).map((x) => ({ esercizioId, kg: x.kg, rip: x.rip, rir: x.rir })))
   const salva = (r: Righe, completata: boolean) =>
     db.sedute.put({ id: idSeduta, pianoId: piano.id, data: completata ? new Date().toISOString() : dataInizio, settimana, indiceSeduta: indice, serie: appiattisci(r), completata, cardioFatto })
   /** Salvataggio in background durante la seduta: un errore mostra il banner invece di perdersi. */
@@ -90,14 +97,14 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
   const fatte = appiattisci(righe).length
 
   function aggiorna(id: string, i: number, patch: Partial<Riga>) {
-    setRighe((r) => ({ ...r, [id]: r[id].map((x, k) => (k === i ? { ...x, ...patch } : x)) }))
+    setRighe((r) => ({ ...r, [id]: (r[id] ?? righe[id] ?? []).map((x, k) => (k === i ? { ...x, ...patch } : x)) }))
   }
   function serieFatta(i: number) {
     if (!pr || !prSett) return
     preparaAudio()
-    const nuove: Righe = { ...righe, [pr.esercizioId]: righe[pr.esercizioId].map((x, k) => {
+    const nuove: Righe = { ...righe, [pr.esercizioId]: (righe[pr.esercizioId] ?? []).map((x, k) => {
       if (k === i) return { ...x, fatta: true }
-      if (k > i && !x.fatta) return { ...x, kg: righe[pr.esercizioId][i].kg } // le serie successive ereditano il carico
+      if (k > i && !x.fatta) return { ...x, kg: righe[pr.esercizioId]?.[i]?.kg ?? x.kg } // le serie successive ereditano il carico
       return x
     }) }
     setRighe(nuove)
@@ -106,7 +113,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
   }
   function annulla(i: number) {
     if (!pr) return
-    const nuove: Righe = { ...righe, [pr.esercizioId]: righe[pr.esercizioId].map((x, k) => (k === i ? { ...x, fatta: false } : x)) }
+    const nuove: Righe = { ...righe, [pr.esercizioId]: (righe[pr.esercizioId] ?? []).map((x, k) => (k === i ? { ...x, fatta: false } : x)) }
     setRighe(nuove)
     salvaInCorso(nuove)
   }
@@ -146,7 +153,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
     )
   }
 
-  const righeCorr = pr ? righe[pr.esercizioId] : []
+  const righeCorr = pr ? (righe[pr.esercizioId] ?? []) : []
   const prossimaDaFare = righeCorr.findIndex((x) => !x.fatta)
   const warm = corrente === 0 && pr && righeCorr.length > 0 && !sec ? riscaldamento(righeCorr[0].kg || sug?.kg || 0) : []
 
