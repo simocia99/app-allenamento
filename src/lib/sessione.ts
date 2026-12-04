@@ -41,3 +41,21 @@ export function sostituisciEsercizio(piano: Piano, indiceSeduta: number, vecchio
 export function tempoRimanente(fineMs: number, oraMs: number): number {
   return Math.max(0, Math.ceil((fineMs - oraMs) / 1000))
 }
+
+/**
+ * Allinea le righe di una seduta in corso alle prescrizioni correnti (es. dopo una sostituzione in Scheda):
+ * crea righe per gli id nuovi, conserva quelle esistenti, scarta gli id spariti solo se senza serie fatte.
+ * Restituisce lo stesso oggetto se non c'è nulla da cambiare.
+ */
+export function riconciliaRighe<R extends { fatta: boolean }, P extends { esercizioId: string }>(
+  righe: Record<string, R[]>, prs: P[], crea: (pr: P) => R[],
+): Record<string, R[]> {
+  const ids = new Set(prs.map((p) => p.esercizioId))
+  const nuovi = prs.filter((p) => !righe[p.esercizioId])
+  const scartati = Object.keys(righe).filter((id) => !ids.has(id) && !righe[id].some((r) => r.fatta))
+  if (nuovi.length === 0 && scartati.length === 0) return righe
+  const out: Record<string, R[]> = { ...righe }
+  for (const id of scartati) delete out[id]
+  for (const p of nuovi) out[p.esercizioId] = crea(p)
+  return out
+}

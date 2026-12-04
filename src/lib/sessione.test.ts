@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { seduteCompletate, riscaldamento, ultimoStorico, sostituisciEsercizio, tempoRimanente } from './sessione'
+import { seduteCompletate, riscaldamento, ultimoStorico, sostituisciEsercizio, tempoRimanente, riconciliaRighe } from './sessione'
 import type { SedutaLog } from './db'
 import type { Piano } from './generatore'
 
@@ -71,5 +71,33 @@ describe('tempoRimanente', () => {
     expect(tempoRimanente(10_000, 4_000)).toBe(6)
     expect(tempoRimanente(10_000, 9_001)).toBe(1)
     expect(tempoRimanente(10_000, 12_000)).toBe(0)
+  })
+})
+
+describe('riconciliaRighe', () => {
+  type R = { kg: number; fatta: boolean }
+  type P = { esercizioId: string }
+  const pr = (id: string): P => ({ esercizioId: id })
+  const crea = (p: P): R[] => [{ kg: p.esercizioId.length, fatta: false }]
+
+  it('aggiunge righe fresche per un nuovo id', () => {
+    const r = riconciliaRighe<R, P>({ a: [{ kg: 1, fatta: false }] }, [pr('a'), pr('nuovo')], crea)
+    expect(r.nuovo).toEqual([{ kg: 5, fatta: false }])
+  })
+  it('lascia intatte le righe esistenti', () => {
+    const a = [{ kg: 50, fatta: true }]
+    expect(riconciliaRighe<R, P>({ a }, [pr('a')], crea).a).toBe(a)
+  })
+  it('scarta un id rimosso senza serie fatte', () => {
+    const r = riconciliaRighe<R, P>({ a: [{ kg: 1, fatta: false }], b: [{ kg: 1, fatta: false }] }, [pr('a')], crea)
+    expect(Object.keys(r)).toEqual(['a'])
+  })
+  it('mantiene un id rimosso con serie fatte', () => {
+    const b = [{ kg: 1, fatta: true }]
+    expect(riconciliaRighe<R, P>({ a: [{ kg: 1, fatta: false }], b }, [pr('a')], crea).b).toBe(b)
+  })
+  it('restituisce lo stesso oggetto se non cambia nulla', () => {
+    const righe = { a: [{ kg: 1, fatta: false }] }
+    expect(riconciliaRighe<R, P>(righe, [pr('a')], crea)).toBe(righe)
   })
 })
