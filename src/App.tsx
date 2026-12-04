@@ -1,10 +1,15 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
 import Catalogo from './pages/Catalogo'
 import Esercizio from './pages/Esercizio'
 import Scheda from './pages/Scheda'
 import Allenamento from './pages/Allenamento'
-import Progressi from './pages/Progressi'
 import Profilo from './pages/Profilo'
+import Impostazioni from './pages/Impostazioni'
+import Fonti from './pages/Fonti'
+
+// Progressi porta con sé recharts: caricato solo quando serve.
+const Progressi = lazy(() => import('./pages/Progressi'))
 
 const tabs = [
   { to: '/', label: 'Esercizi', end: true },
@@ -18,6 +23,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
       <main className="mx-auto max-w-2xl px-4 pt-6 pb-28">
+        <Suspense fallback={<p className="text-zinc-400">Caricamento…</p>}>
         <Routes>
           <Route path="/" element={<Catalogo />} />
           <Route path="/esercizio/:id" element={<Esercizio />} />
@@ -25,7 +31,10 @@ export default function App() {
           <Route path="/allenamento" element={<Allenamento />} />
           <Route path="/progressi" element={<Progressi />} />
           <Route path="/profilo" element={<Profilo />} />
+          <Route path="/impostazioni" element={<Impostazioni />} />
+          <Route path="/fonti" element={<Fonti />} />
         </Routes>
+        </Suspense>
       </main>
       <nav
         aria-label="Navigazione principale"

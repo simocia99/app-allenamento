@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, salvaProfilo } from '../lib/db'
@@ -88,6 +89,7 @@ export default function Profilo() {
   return (
     <section className="pb-8">
       <h1 className="text-2xl font-bold text-orange-400">Profilo</h1>
+      <Link to="/impostazioni" className="mt-2 inline-flex min-h-[44px] items-center text-base text-orange-400 underline">Impostazioni e offline</Link>
 
       {p && ob && (
         <div className="mt-4">

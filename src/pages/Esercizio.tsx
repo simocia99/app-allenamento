@@ -171,7 +171,7 @@ export default function Esercizio() {
       </Card>
 
       <footer className="mt-6 text-xs leading-relaxed text-zinc-500">
-        Fonti: free-exercise-db (pubblico dominio); biomeccanica rielaborata da Prometheus – Anatomia generale e apparato locomotore.
+        Fonti: free-exercise-db (pubblico dominio); biomeccanica rielaborata da Prometheus – Anatomia generale e apparato locomotore. <Link to="/fonti" className="underline">Tutte le fonti</Link>
       </footer>
     </article>
   )
