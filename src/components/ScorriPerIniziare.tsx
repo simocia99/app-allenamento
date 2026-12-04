@@ -5,10 +5,13 @@ const SOGLIA = 0.72
 
 /**
  * Pomello da trascinare verso destra per avviare l'allenamento.
- * È anche un normale pulsante: tocco, Invio o Spazio lo attivano subito (accessibile senza trascinare).
+ * - Dito/mouse: avvia solo un trascinamento completo; un tocco semplice no (evita avvii per sbaglio).
+ * - Tastiera e tecnologie assistive: Invio/Spazio sul pulsante a fuoco avviano (click con detail 0).
+ * Il nome accessibile inizia con il testo visibile ("Scorri per iniziare: <dettaglio>").
  * Con "riduci movimento" il pomello non scorre con animazione: torna indietro o arriva in fondo di scatto.
  */
-export default function ScorriPerIniziare({ etichetta = 'Scorri per iniziare', ariaLabel, onCompleta }: { etichetta?: string; ariaLabel: string; onCompleta: () => void }) {
+export default function ScorriPerIniziare({ etichetta = 'Scorri per iniziare', dettaglio, onCompleta }: { etichetta?: string; dettaglio?: string; onCompleta: () => void }) {
+  const ariaLabel = dettaglio ? `${etichetta}: ${dettaglio}` : etichetta
   const traccia = useRef<HTMLButtonElement>(null)
   const inizio = useRef<{ x: number; max: number; id: number } | null>(null)
   const trascinato = useRef(false)
@@ -53,10 +56,10 @@ export default function ScorriPerIniziare({ etichetta = 'Scorri per iniziare', a
     <button ref={traccia} type="button" aria-label={ariaLabel}
       onPointerDown={giu} onPointerMove={muovi} onPointerUp={su}
       onPointerCancel={() => { inizio.current = null; setAttivo(false); setDx(0) }}
-      onClick={() => {
-        // un trascinamento interrotto a metà non deve avviare; un tocco semplice (o Invio/Spazio) sì
-        if (trascinato.current) { trascinato.current = false; return }
-        onCompleta()
+      onClick={(e) => {
+        // detail 0 = attivazione da tastiera / screen reader; detail ≥ 1 = tocco o clic del puntatore (ignorato)
+        trascinato.current = false
+        if (e.detail === 0) onCompleta()
       }}
       className="relative flex h-[60px] flex-1 touch-pan-y select-none items-center overflow-hidden rounded-full bg-white/90 p-1 text-left text-slate-800 shadow-[0_8px_24px_-10px_rgba(0,0,0,0.5)]">
       <span aria-hidden="true" className="absolute inset-y-1 left-1 rounded-full bg-acciaio-200/70"
