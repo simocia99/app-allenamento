@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { describe, it, expect, beforeEach } from 'vitest'
 import { db, type SedutaLog } from './db'
-import { parseWatch, trovaSeduta, importaWatch, ESEMPIO_WATCH } from './watch'
+import { numero, parseWatch, trovaSeduta, importaWatch, ESEMPIO_WATCH } from './watch'
 
 const COMPLETO = `ALLENAMENTO-WATCH v1
 fine=2026-12-04T10:32:00+01:00
@@ -47,6 +47,25 @@ describe('parseWatch', () => {
   })
   it('l\'esempio è valido', () => {
     expect(parseWatch(ESEMPIO_WATCH).ok).toBe(true)
+  })
+})
+
+describe('numero e separatori', () => {
+  it('separatori', () => {
+    const c: [string, number][] = [['1.234,5', 1234.5], ['1,234.5', 1234.5], ['1.234', 1234], ['80.2', 80.2], ['80,2', 80.2], ['356,7 kcal', 356.7]]
+    for (const [i, o] of c) expect(numero(i)).toBe(o)
+  })
+  it('kcal con migliaia e fc_media=1.234 fuori range', () => {
+    expect(parseWatch('ALLENAMENTO-WATCH v1\nkcal=1.234,5 kcal')).toMatchObject({ ok: true, dati: { kcal: 1234.5 } })
+    expect(parseWatch('ALLENAMENTO-WATCH v1\nfc_media=1.234\nfc_max=150')).toMatchObject({ ok: true, dati: { fcMedia: null } })
+  })
+  it('segno meno e testo spurio -> null', () => {
+    expect(numero('-5')).toBeNull()
+    expect(numero('80-90')).toBeNull()
+    expect(parseWatch('ALLENAMENTO-WATCH v1\nfc_max=80-90')).toMatchObject({ ok: false })
+  })
+  it('solo campioni non è un dato utile', () => {
+    expect(parseWatch('ALLENAMENTO-WATCH v1\ncampioni=5')).toEqual({ ok: false, errore: 'Il Comando non ha trovato dati di Salute nelle ultime 2 ore.' })
   })
 })
 
