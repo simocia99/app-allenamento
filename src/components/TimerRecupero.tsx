@@ -59,12 +59,13 @@ export default function TimerRecupero({ secondi, onChiudi }: Props) {
   const btn = 'btn-secondario min-h-[56px] flex-1 text-lg'
 
   return (
-    <div role="dialog" aria-label="Timer di recupero" className="fixed inset-x-0 bottom-0 z-30 px-3"
+    // telefono/tablet: foglio a tutta larghezza in basso; ≥1024px: pannello flottante in basso a destra
+    <div role="dialog" aria-label="Timer di recupero" className="fixed inset-x-0 bottom-0 z-30 px-3 lg:inset-x-auto lg:right-6 lg:w-[340px] lg:px-0"
       style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
-      <div className="vetro-forte mx-auto max-w-2xl rounded-[32px] bg-white/90 px-4 pb-4 pt-3 text-center shadow-galleggia">
-        <span aria-hidden="true" className="mx-auto block h-1 w-10 rounded-full bg-slate-300" />
+      <div className="vetro-forte mx-auto max-w-2xl rounded-[32px] bg-white/90 px-4 pb-4 pt-3 text-center shadow-galleggia lg:mb-3 lg:max-w-none lg:pt-4">
+        <span aria-hidden="true" className="mx-auto block h-1 w-10 rounded-full bg-slate-300 lg:hidden" />
         <p className="mt-2 text-sm text-slate-600">{rim === 0 ? 'Recupero finito: tocca a te!' : 'Recupero'}</p>
-        <p className={`text-[84px] font-extralight leading-none tracking-tight tabular-nums ${rim === 0 ? 'text-emerald-700' : 'text-slate-900'}`} aria-live="off">{mm}:{ss}</p>
+        <p className={`text-[84px] lg:text-[72px] font-extralight leading-none tracking-tight tabular-nums ${rim === 0 ? 'text-emerald-700' : 'text-slate-900'}`} aria-live="off">{mm}:{ss}</p>
         <div className="mt-4 flex gap-2">
           <button type="button" className={btn} onClick={() => regola(-15)}>−15 s</button>
           <button type="button" className={btn} onClick={() => regola(15)}>+15 s</button>

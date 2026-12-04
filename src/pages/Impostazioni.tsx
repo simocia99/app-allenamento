@@ -47,7 +47,7 @@ export default function Impostazioni() {
 
   const occupato = prog !== null
   return (
-    <section className="pb-8">
+    <section className="mx-auto max-w-[720px] pb-8">
       <h1 className="titolo-pagina">Impostazioni e <b>offline</b></h1>
       <p className="mt-3 testo-2">Le immagini si salvano anche quando le apri. Qui puoi scaricarle in anticipo (serve connessione).</p>
 

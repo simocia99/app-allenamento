@@ -19,7 +19,7 @@ type Righe = Record<string, Riga[]>
 
 const primario = 'btn-primario'
 const secondario = 'btn-secondario'
-const passo = 'vetro-forte flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-[28px] font-light text-slate-900 active:bg-white'
+const passo = 'vetro-forte flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-[28px] font-light text-slate-900 hover:bg-white active:bg-white'
 
 const fmtKg = (n: number) => String(n).replace('.', ',')
 
@@ -137,7 +137,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
 
   if (abbandonato) {
     return (
-      <section>
+      <section className="mx-auto max-w-[680px]">
         <h1 className="titolo-pagina">Allenamento <b>abbandonato</b></h1>
         <p className="mt-3 testo-2">Nessuna serie salvata: la scheda resta alla stessa seduta.</p>
         <Link to="/scheda" className={`${primario} mt-5 w-full`}>Torna alla scheda</Link>
@@ -147,7 +147,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
 
   if (finito) {
     return (
-      <section>
+      <section className="mx-auto max-w-[680px]">
         <h1 className="titolo-pagina">Allenamento <b>completato</b></h1>
         <p className="mt-3 text-lg text-slate-700">Ottimo lavoro! Hai registrato {fatte} serie.</p>
         <ImportaWatch variante="compatto" />
@@ -161,7 +161,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
   const warm = corrente === 0 && pr && righeCorr.length > 0 && !sec ? riscaldamento(righeCorr[0].kg || sug?.kg || 0) : []
 
   return (
-    <section className="pb-40">
+    <section className="mx-auto max-w-[680px] pb-40 lg:pb-16">
       <p className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
         Settimana {settimana} · Giorno {indice + 1}
         {deload && <span className="rounded-full bg-acciaio-600 px-3 py-1 text-xs font-medium text-white">Settimana di scarico</span>}
@@ -275,7 +275,7 @@ export default function Allenamento() {
   if (piano === null || sedute === null) return <p className="text-slate-600">Caricamento…</p>
   if (!piano) {
     return (
-      <section>
+      <section className="mx-auto max-w-[680px]">
         <h1 className="titolo-pagina">Pronto ad <b>allenarti</b>?</h1>
         <p className="mt-3 testo-2">Non hai una scheda attiva: creane una per iniziare.</p>
         <Link to="/scheda" className={`${primario} mt-5 w-full`}>Vai alla scheda</Link>
