@@ -11,6 +11,7 @@ import { alternative } from '../lib/generatore'
 import { db } from '../lib/db'
 import { imgUrl } from '../lib/immagini'
 import type { Profilo } from '../types'
+import { IconaIndietro } from '../components/Icone'
 
 /** Profilo neutro per le alternative quando l'utente non ha ancora compilato il proprio. */
 const PROFILO_NEUTRO: Profilo = {
@@ -20,26 +21,26 @@ const PROFILO_NEUTRO: Profilo = {
 
 function Card({ titolo, children }: { titolo: string; children: ReactNode }) {
   return (
-    <section className="mt-5 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-      <h2 className="text-lg font-bold text-orange-400">{titolo}</h2>
-      <div className="mt-2">{children}</div>
+    <section className="card mt-4">
+      <h2 className="titolo-sezione">{titolo}</h2>
+      <div className="mt-3">{children}</div>
     </section>
   )
 }
 
 function Chip({ children }: { children: ReactNode }) {
-  return <li className="rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-sm text-zinc-200">{children}</li>
+  return <li className="vetro rounded-full px-3.5 py-1.5 text-sm text-slate-700">{children}</li>
 }
 
 function Muscolo({ id, tipo }: { id: string; tipo: 'primario' | 'secondario' }) {
   const m = MUSCOLI[id]
   return (
     <li className="flex gap-3 py-2">
-      <span className={`mt-1.5 h-3 w-3 shrink-0 rounded-sm ${tipo === 'primario' ? 'bg-red-500' : 'bg-orange-400'}`} aria-hidden="true" />
+      <span className={`mt-1.5 h-3 w-3 shrink-0 rounded-full ${tipo === 'primario' ? 'bg-red-600' : 'bg-amber-500'}`} aria-hidden="true" />
       <span>
-        <span className="font-semibold text-zinc-100">{m?.it ?? id}</span>
-        <span className="ml-2 text-xs uppercase tracking-wide text-zinc-400">{tipo}</span>
-        {m && <span className="block text-sm text-zinc-400">{m.anatomici.join(', ')}</span>}
+        <span className="font-medium text-slate-900">{m?.it ?? id}</span>
+        <span className="ml-2 text-xs text-slate-600">{tipo}</span>
+        {m && <span className="block text-sm text-slate-600">{m.anatomici.join(', ')}</span>}
       </span>
     </li>
   )
@@ -60,16 +61,16 @@ export default function Esercizio() {
   }, [e, profilo])
 
   const indietro = loc.key !== 'default'
-    ? <button type="button" onClick={() => nav(-1)} className="min-h-[44px] pr-3 font-semibold text-orange-400">← Indietro</button>
-    : <Link to="/" className="inline-flex min-h-[44px] items-center pr-3 font-semibold text-orange-400">← Catalogo</Link>
+    ? <button type="button" onClick={() => nav(-1)} className="btn-secondario min-h-[44px] pl-3 pr-4 text-sm"><IconaIndietro size={18} />Indietro</button>
+    : <Link to="/esercizi" className="btn-secondario min-h-[44px] pl-3 pr-4 text-sm"><IconaIndietro size={18} />Esercizi</Link>
 
   if (!e) {
     return (
       <section>
         {indietro}
-        <h1 className="mt-2 text-2xl font-bold text-orange-400">Esercizio non trovato</h1>
-        <p className="mt-2 text-zinc-300">Questo esercizio non è presente nel catalogo. Forse il link è vecchio o incompleto.</p>
-        <Link to="/" className="mt-4 inline-flex min-h-[48px] items-center rounded-lg bg-orange-400 px-4 font-bold text-zinc-950">Vai al catalogo</Link>
+        <h1 className="titolo-pagina mt-5">Esercizio <b>non trovato</b></h1>
+        <p className="mt-3 testo-2">Questo esercizio non è presente nel catalogo. Forse il link è vecchio o incompleto.</p>
+        <Link to="/esercizi" className="btn-primario mt-5">Vai al catalogo</Link>
       </section>
     )
   }
@@ -80,8 +81,8 @@ export default function Esercizio() {
   return (
     <article className="pb-8">
       {indietro}
-      <h1 className="mt-1 text-2xl font-bold leading-tight text-zinc-50">{e.nome}</h1>
-      <p className="text-sm text-zinc-400" lang="en">{e.nomeEn}</p>
+      <h1 className="mt-4 text-[30px] font-light leading-[1.12] tracking-tight text-slate-900">{e.nome}</h1>
+      <p className="mt-1 text-sm text-slate-600" lang="en">{e.nomeEn}</p>
 
       <div className="mt-4"><AnimazioneEsercizio immagini={e.immagini} nome={e.nome} /></div>
 
@@ -95,7 +96,7 @@ export default function Esercizio() {
 
       <Card titolo="Muscoli coinvolti">
         <MappaCorpo primari={e.primari} secondari={e.secondari} />
-        <ul className="mt-3 divide-y divide-zinc-800">
+        <ul className="elenco mt-3">
           {e.primari.map((m) => <Muscolo key={'p' + m} id={m} tipo="primario" />)}
           {e.secondari.filter((m) => !e.primari.includes(m)).map((m) => <Muscolo key={'s' + m} id={m} tipo="secondario" />)}
         </ul>
@@ -105,8 +106,8 @@ export default function Esercizio() {
         <Card titolo="Come si esegue">
           <ol className="space-y-3">
             {e.istruzioni.map((t, i) => (
-              <li key={i} className="flex gap-3 text-zinc-200">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-sm font-bold text-orange-400">{i + 1}</span>
+              <li key={i} className="flex gap-3 text-slate-800">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-notte-800 text-sm font-medium text-white">{i + 1}</span>
                 <span className="leading-relaxed">{t}</span>
               </li>
             ))}
@@ -115,53 +116,53 @@ export default function Esercizio() {
       )}
 
       <Card titolo="Biomeccanica">
-        <p className="text-zinc-200">{pat.descrizione}</p>
+        <p className="text-slate-800">{pat.descrizione}</p>
         <dl className="mt-3 space-y-2 text-sm">
-          <div><dt className="font-semibold text-zinc-400">Articolazioni</dt><dd className="text-zinc-200">{pat.articolazioni.join(' · ')}</dd></div>
-          <div><dt className="font-semibold text-zinc-400">Piano di movimento</dt><dd className="text-zinc-200">{pat.piano}</dd></div>
+          <div><dt className="font-medium text-slate-600">Articolazioni</dt><dd className="text-slate-800">{pat.articolazioni.join(' · ')}</dd></div>
+          <div><dt className="font-medium text-slate-600">Piano di movimento</dt><dd className="text-slate-800">{pat.piano}</dd></div>
         </dl>
         {pat.errori.length > 0 && (
           <>
-            <h3 className="mt-4 font-semibold text-zinc-100">Errori comuni</h3>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-zinc-300">{pat.errori.map((t) => <li key={t}>{t}</li>)}</ul>
+            <h3 className="mt-5 font-medium text-slate-900">Errori comuni</h3>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-slate-700">{pat.errori.map((t) => <li key={t}>{t}</li>)}</ul>
           </>
         )}
         {pat.sicurezza.length > 0 && (
           <>
-            <h3 className="mt-4 font-semibold text-zinc-100">Sicurezza</h3>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-zinc-300">{pat.sicurezza.map((t) => <li key={t}>{t}</li>)}</ul>
+            <h3 className="mt-5 font-medium text-slate-900">Sicurezza</h3>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-slate-700">{pat.sicurezza.map((t) => <li key={t}>{t}</li>)}</ul>
           </>
         )}
-        <h3 className="mt-4 font-semibold text-zinc-100">Muscoli del distretto: {NOME_GRUPPO[e.gruppo].toLowerCase()}</h3>
-        <ul className="mt-1 divide-y divide-zinc-800 text-sm">
+        <h3 className="mt-5 font-medium text-slate-900">Muscoli del distretto: {NOME_GRUPPO[e.gruppo].toLowerCase()}</h3>
+        <ul className="elenco mt-1 text-sm">
           {gr.muscoli.map((m) => (
             <li key={m.nome} className="py-2">
-              <span className="font-semibold text-zinc-100">{m.nome}</span>
-              <span className="text-zinc-400"> — {m.articolazione}</span>
-              <span className="block text-zinc-300">{m.azione}</span>
+              <span className="font-medium text-slate-900">{m.nome}</span>
+              <span className="text-slate-600"> — {m.articolazione}</span>
+              <span className="block text-slate-700">{m.azione}</span>
             </li>
           ))}
         </ul>
-        {gr.note && <p className="mt-2 text-sm italic text-zinc-400">{gr.note}</p>}
+        {gr.note && <p className="mt-2 text-sm italic text-slate-600">{gr.note}</p>}
       </Card>
 
       <Card titolo="Alternative">
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-slate-600">
           {profilo ? 'Scelte in base al tuo profilo (attrezzatura, esperienza, infortuni).' : 'Nessun profilo salvato: alternative con tutta l’attrezzatura e livello avanzato.'}
         </p>
         {alt === null ? null : alt.length === 0 ? (
-          <p className="mt-2 text-zinc-300">Nessuna alternativa adatta trovata.</p>
+          <p className="mt-2 text-slate-700">Nessuna alternativa adatta trovata.</p>
         ) : (
-          <ul className="mt-2 divide-y divide-zinc-800">
+          <ul className="elenco mt-2">
             {alt.map((a) => (
               <li key={a.id}>
                 <Link to={`/esercizio/${encodeURIComponent(a.id)}`} className="flex min-h-[56px] items-center gap-3 py-2">
                   {a.immagini[0]
-                    ? <img crossOrigin="anonymous" src={imgUrl(a.immagini[0])} alt="" loading="lazy" className="h-12 w-16 shrink-0 rounded-md bg-white object-cover" />
-                    : <span className="h-12 w-16 shrink-0 rounded-md bg-zinc-800" aria-hidden="true" />}
+                    ? <span className="relative isolate h-12 w-16 shrink-0 overflow-hidden rounded-2xl bg-acciaio-500"><img crossOrigin="anonymous" src={imgUrl(a.immagini[0])} alt="" loading="lazy" className="foto-tonata h-full w-full object-cover" /><span className="velo-acciaio" /></span>
+                    : <span className="h-12 w-16 shrink-0 rounded-2xl bg-acciaio-300" aria-hidden="true" />}
                   <span>
-                    <span className="block font-semibold text-zinc-100">{a.nome}</span>
-                    <span className="block text-sm text-zinc-400">{NOME_ATTREZZO[a.attrezzo]} · {NOME_LIVELLO[a.livello]}</span>
+                    <span className="block font-medium text-slate-900">{a.nome}</span>
+                    <span className="block text-sm text-slate-600">{NOME_ATTREZZO[a.attrezzo]} · {NOME_LIVELLO[a.livello]}</span>
                   </span>
                 </Link>
               </li>
@@ -170,8 +171,8 @@ export default function Esercizio() {
         )}
       </Card>
 
-      <footer className="mt-6 text-xs leading-relaxed text-zinc-400">
-        Fonti: free-exercise-db (pubblico dominio); biomeccanica rielaborata da Prometheus – Anatomia generale e apparato locomotore. <Link to="/fonti" className="underline">Tutte le fonti</Link>
+      <footer className="mt-6 px-1 text-xs leading-relaxed text-slate-600">
+        Fonti: free-exercise-db (pubblico dominio); biomeccanica rielaborata da Prometheus – Anatomia generale e apparato locomotore. <Link to="/fonti" className="font-medium text-acciaio-700 underline">Tutte le fonti</Link>
       </footer>
     </article>
   )

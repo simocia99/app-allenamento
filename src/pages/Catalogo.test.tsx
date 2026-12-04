@@ -34,14 +34,14 @@ describe('Catalogo', () => {
   })
 
   it('legge i filtri dai parametri URL', () => {
-    render(<MemoryRouter initialEntries={['/?gruppo=polpacci']}><Catalogo /></MemoryRouter>)
+    render(<MemoryRouter initialEntries={['/esercizi?gruppo=polpacci']}><Catalogo /></MemoryRouter>)
     righe().forEach((el) => expect(perId.get(el.getAttribute('data-id')!)!.gruppo).toBe('polpacci'))
   })
 })
 
 describe('Catalogo – mappa', () => {
   it('toccare un muscolo filtra per primari e azzera il gruppo', () => {
-    render(<MemoryRouter initialEntries={['/?gruppo=petto']}><Catalogo /></MemoryRouter>)
+    render(<MemoryRouter initialEntries={['/esercizi?gruppo=petto']}><Catalogo /></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: /mappa muscolare/ }))
     fireEvent.click(document.querySelector('[data-vista="retro"] [data-regione="ischiocrurali"]')!)
     const r = righe()
@@ -50,7 +50,7 @@ describe('Catalogo – mappa', () => {
   })
 
   it('ignora ?regione e ?gruppo sconosciuti (nessun crash, lista completa)', () => {
-    render(<MemoryRouter initialEntries={['/?regione=inesistente&gruppo=boh']}><Catalogo /></MemoryRouter>)
+    render(<MemoryRouter initialEntries={['/esercizi?regione=inesistente&gruppo=boh']}><Catalogo /></MemoryRouter>)
     expect(righe().length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: 'Tutti' })).toHaveAttribute('aria-pressed', 'true')
   })
