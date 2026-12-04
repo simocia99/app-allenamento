@@ -52,9 +52,9 @@ Crei una volta sola un Comando Rapido su iPhone: alla fine di ogni allenamento r
 
 1. App **Comandi Rapidi** → scheda **Automazione** → **+** → **Allenamento Apple Watch** → scegli **Termina** e **Qualsiasi allenamento** → **Esegui immediatamente** (su iOS meno recenti: disattiva "Chiedi prima di eseguire") → **Nuovo comando rapido vuoto**. Chiama il comando "Dati allenamento".
 2. **Trova campioni di salute**: Tipo = Frequenza cardiaca, Data di inizio "è nelle ultime" 2 ore.
-3. **Calcola statistiche** sui campioni: **Media** → rinomina la variabile "FC media". Ripeti per **Massimo** ("FC max") e **Minimo** ("FC min"). Per il numero di campioni aggiungi l'azione **Conta** (Conta: Elementi) sui campioni di frequenza cardiaca e rinominala "Campioni". Se chiede cosa usare, scegli la proprietà "Valore". Aggiungi **Arrotonda numero** così medie e somme sono interi (un punto seguito da esattamente 3 cifre viene letto come separatore delle migliaia).
-4. **Trova campioni di salute**: Energia attiva, ultime 2 ore → **Calcola statistiche** **Somma** → "Kcal" (con **Arrotonda numero**).
-5. **Trova campioni di salute**: Peso, ordina per Data di inizio "Dal più recente", Limite 1 → "Peso".
+3. **Calcola statistiche** sui campioni: **Media** → rinomina la variabile "FC media". Ripeti per **Massimo** ("FC max") e **Minimo** ("FC min"). Per il numero di campioni aggiungi l'azione **Conta** (Conta: Elementi) sui campioni di frequenza cardiaca e rinominala "Campioni". Se chiede cosa usare, scegli la proprietà "Valore". Dopo ogni statistica aggiungi **Arrotonda numero** e dai il nome ("FC media", "FC max", "FC min") al risultato di Arrotonda numero: è quella variabile che va nell'azione Testo. Così medie e somme sono interi (un punto seguito da esattamente 3 cifre viene letto come separatore delle migliaia).
+4. **Trova campioni di salute**: Energia attiva, ultime 2 ore → **Calcola statistiche** **Somma** → **Arrotonda numero** → rinomina "Kcal" il risultato arrotondato.
+5. **Trova campioni di salute**: Peso, ordina per Data di inizio "Dal più recente", Limite 1 → "Peso". Il peso può risalire a settimane fa: per questo nel testo c'è anche la data del campione (`peso_data`, la "Data di inizio" del campione peso, formato ISO 8601).
 6. Azione **Testo** esattamente così (al posto delle parentesi quadre metti le variabili), una voce per riga:
    ```
    ALLENAMENTO-WATCH v1
@@ -65,6 +65,7 @@ Crei una volta sola un Comando Rapido su iPhone: alla fine di ogni allenamento r
    campioni=[Campioni]
    kcal=[Kcal]
    peso=[Peso]
+   peso_data=[Peso: Data di inizio, formato ISO 8601]
    ```
 7. **Copia negli appunti**.
 8. **Mostra notifica**: "Dati pronti: apri l'app e tocca Importa".

@@ -1,6 +1,6 @@
 import { db, type SedutaLog, type WatchSeduta } from './db'
 
-export interface DatiWatch { fcMedia: number | null; fcMax: number | null; fcMin: number | null; kcal: number | null; campioni: number | null; peso: number | null; fine: string | null }
+export interface DatiWatch { fcMedia: number | null; fcMax: number | null; fcMin: number | null; kcal: number | null; campioni: number | null; peso: number | null; pesoData: string | null; fine: string | null }
 export type EsitoParse = { ok: true; dati: DatiWatch } | { ok: false; errore: string }
 export type { WatchSeduta }
 export type EsitoImport = { ok: true; sedutaId: string; pesoAggiunto: boolean } | { ok: false; errore: string } | { ok: false; scegli: SedutaLog[] }
@@ -72,24 +72,26 @@ export function parseWatch(testo: string): EsitoParse {
   const kcal = inRange(k.length ? tondo1(k.reduce((a, b) => a + b, 0)) : null, 0, 5000)
   const peso = inRange(scalare('peso'), 25, 350)
 
+  const rawPd = voci('peso_data')[0]
+  const tpd = rawPd ? Date.parse(rawPd) : NaN
+  const pesoData = peso !== null && !Number.isNaN(tpd) ? new Date(tpd).toISOString() : null
+
   const rawFine = voci('fine')[0]
   const t = rawFine ? Date.parse(rawFine) : NaN
   const fine = Number.isNaN(t) ? null : new Date(t).toISOString()
 
   if ([fcMedia, fcMax, fcMin, kcal, peso].every(v => v === null)) return { ok: false, errore: ERR_VUOTO }
-  return { ok: true, dati: { fcMedia, fcMax, fcMin, kcal, campioni, peso, fine } }
+  return { ok: true, dati: { fcMedia, fcMax, fcMin, kcal, campioni, peso, pesoData, fine } }
 }
 
-/** Seduta completata più vicina a `fine`, al massimo 4 ore di distanza. */
+/** Seduta completata più vicina a `fine` (entro 4 ore), preferendo quelle senza watch. */
 export function trovaSeduta(sedute: SedutaLog[], fine: Date): SedutaLog | null {
-  let best: SedutaLog | null = null
-  let bestD = Infinity
-  for (const s of sedute) {
-    if (!s.completata) continue
-    const d = Math.abs(Date.parse(s.data) - fine.getTime())
-    if (d <= QUATTRO_ORE && d < bestD) { best = s; bestD = d }
-  }
-  return best
+  const vicine = sedute
+    .filter(s => s.completata)
+    .map(s => ({ s, d: Math.abs(Date.parse(s.data) - fine.getTime()) }))
+    .filter(x => x.d <= QUATTRO_ORE)
+    .sort((a, b) => a.d - b.d)
+  return (vicine.find(x => !x.s.watch) ?? vicine[0])?.s ?? null
 }
 
 function stessoGiornoLocale(a: Date, b: Date): boolean {
@@ -126,9 +128,19 @@ export async function importaWatch(testo: string, opz: { ora?: Date; sedutaId?: 
     let pesoAggiunto = false
     if (dati.peso !== null) {
       const kg = dati.peso
-      const esiste = (await db.pesate.toArray()).some(x => stessoGiornoLocale(new Date(x.data), fineData) && Math.abs(x.kg - kg) < 0.05)
+      const tutte = await db.pesate.toArray()
+      let data = fineIso
+      let esiste: boolean
+      if (dati.pesoData) {
+        data = dati.pesoData
+        const g = new Date(data)
+        esiste = tutte.some(x => stessoGiornoLocale(new Date(x.data), g) && Math.abs(x.kg - kg) < 0.05)
+      } else {
+        const ultima = [...tutte].sort((a, b) => Date.parse(a.data) - Date.parse(b.data)).pop()
+        esiste = !!ultima && Math.abs(ultima.kg - kg) < 0.05
+      }
       if (!esiste) {
-        await db.pesate.add({ id: crypto.randomUUID(), data: fineIso, kg })
+        await db.pesate.add({ id: crypto.randomUUID(), data, kg })
         pesoAggiunto = true
       }
     }
@@ -143,4 +155,5 @@ fc_max=171
 fc_min=88
 campioni=412
 kcal=356,7 kcal
-peso=80,2 kg`
+peso=80,2 kg
+peso_data=2026-11-30T08:00:00+01:00`

@@ -8,7 +8,8 @@ fc_max=[FC max]
 fc_min=[FC min]
 campioni=[Campioni]
 kcal=[Kcal]
-peso=[Peso]`
+peso=[Peso]
+peso_data=[Peso: Data di inizio, formato ISO 8601]`
 
 export default function GuidaWatch() {
   const [copia, setCopia] = useState('')
@@ -28,11 +29,11 @@ export default function GuidaWatch() {
       <ol className="mt-5 list-decimal space-y-4 pl-6 text-slate-800 marker:font-medium">
         <li>Apri l’app <b>Comandi Rapidi</b> → scheda <b>Automazione</b> → <b>+</b> → <b>Allenamento Apple Watch</b>. Scegli <b>Termina</b> e <b>Qualsiasi allenamento</b>, poi <b>Esegui immediatamente</b> (su iOS meno recenti: disattiva <b>Chiedi prima di eseguire</b>) e <b>Nuovo comando rapido vuoto</b>. Chiama il comando “Dati allenamento”.</li>
         <li>Aggiungi <b>Trova campioni di salute</b>: Tipo = <b>Frequenza cardiaca</b>, Data di inizio <b>è nelle ultime</b> 2 ore.</li>
-        <li>Aggiungi <b>Calcola statistiche</b> sui campioni: <b>Media</b> e rinomina la variabile “FC media”. Ripeti per <b>Massimo</b> (“FC max”) e <b>Minimo</b> (“FC min”). Per il numero di campioni aggiungi l’azione <b>Conta</b> (Conta: Elementi) sui campioni di frequenza cardiaca e rinominala “Campioni”. Se chiede cosa usare, scegli la proprietà <b>Valore</b>. Dopo ogni statistica aggiungi <b>Arrotonda numero</b> (o imposta il numero da arrotondare), così medie e somme sono numeri interi: l’app legge un punto seguito da esattamente 3 cifre come separatore delle migliaia.</li>
-        <li>Aggiungi <b>Trova campioni di salute</b>: <b>Energia attiva</b>, ultime 2 ore → <b>Calcola statistiche</b> <b>Somma</b> → rinomina “Kcal”. Anche qui usa <b>Arrotonda numero</b> prima dell’azione Testo.</li>
-        <li>Aggiungi <b>Trova campioni di salute</b>: <b>Peso</b>, ordina per Data di inizio <b>Dal più recente</b>, Limite 1 → rinomina “Peso”.</li>
+        <li>Aggiungi <b>Calcola statistiche</b> sui campioni: <b>Media</b> e rinomina la variabile “FC media”. Ripeti per <b>Massimo</b> (“FC max”) e <b>Minimo</b> (“FC min”). Per il numero di campioni aggiungi l’azione <b>Conta</b> (Conta: Elementi) sui campioni di frequenza cardiaca e rinominala “Campioni”. Se chiede cosa usare, scegli la proprietà <b>Valore</b>. Dopo ogni statistica aggiungi <b>Arrotonda numero</b> e dai il nome (“FC media”, “FC max”, “FC min”) al risultato di <b>Arrotonda numero</b>: è quella variabile rinominata che va nell’azione Testo. Così medie e somme sono numeri interi (l’app legge un punto seguito da esattamente 3 cifre come separatore delle migliaia).</li>
+        <li>Aggiungi <b>Trova campioni di salute</b>: <b>Energia attiva</b>, ultime 2 ore → <b>Calcola statistiche</b> <b>Somma</b> → <b>Arrotonda numero</b> → rinomina “Kcal” il risultato arrotondato.</li>
+        <li>Aggiungi <b>Trova campioni di salute</b>: <b>Peso</b>, ordina per Data di inizio <b>Dal più recente</b>, Limite 1 → rinomina “Peso” il valore. Il peso può risalire a settimane fa: per questo nel testo va anche la data del campione (“Data di inizio” del peso).</li>
         <li>
-          Aggiungi l’azione <b>Testo</b> esattamente così (al posto dei nomi tra parentesi quadre inserisci le variabili), una riga per voce:
+          Aggiungi l’azione <b>Testo</b> esattamente così (al posto dei nomi tra parentesi quadre inserisci le variabili; per peso_data usa la data di inizio del campione peso in formato ISO 8601), una riga per voce:
           <pre className="vetro mt-2 overflow-x-auto rounded-2xl p-3 text-sm leading-relaxed text-slate-900" tabIndex={0} aria-label="Modello del testo">{MODELLO}</pre>
           <button type="button" className="btn-secondario mt-2" onClick={() => void copiaModello()}>Copia modello</button>
           {copia && <p role="status" className="mt-2 text-sm text-slate-800">{copia}</p>}
