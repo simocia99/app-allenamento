@@ -2,6 +2,8 @@ import JSZip from 'jszip'
 import { db, type FotoProgresso } from './db'
 
 const TABELLE = ['profilo', 'piani', 'sedute', 'pesate', 'impostazioni'] as const
+/** Foto profilo (data URL in impostazioni): segue le foto, quindi resta fuori dal backup "senza foto". */
+export const CHIAVE_AVATAR = 'avatar'
 type Esito = { ok: true; conteggi: Record<string, number> } | { ok: false; errore: string }
 
 const str = (x: unknown) => typeof x === 'string'
@@ -30,12 +32,13 @@ export async function esportaBackup(conFoto: boolean): Promise<Blob> {
     conFoto ? db.foto.toArray() : Promise.resolve([] as FotoProgresso[]),
   ]))
   const zip = new JSZip()
+  const impostazioniEsportate = conFoto ? impostazioni : impostazioni.filter(i => i.chiave !== CHIAVE_AVATAR)
   const fotoMeta = foto.map(f => {
     const file = `foto/${f.id}.jpg`
     zip.file(file, f.blob)
     return { id: f.id, data: f.data, vista: f.vista, file }
   })
-  zip.file('dati.json', JSON.stringify({ versione: 1, esportatoIl: new Date().toISOString(), conFoto, profilo, piani, sedute, pesate, impostazioni, foto: fotoMeta }))
+  zip.file('dati.json', JSON.stringify({ versione: 1, esportatoIl: new Date().toISOString(), conFoto, profilo, piani, sedute, pesate, impostazioni: impostazioniEsportate, foto: fotoMeta }))
   return zip.generateAsync({ type: 'blob', mimeType: 'application/zip' })
 }
 
@@ -87,12 +90,16 @@ export async function importaBackup(file: Blob): Promise<Esito> {
   const sostituisciFoto = contieneFoto(dati)
   try {
     await db.transaction('rw', [db.profilo, db.piani, db.sedute, db.pesate, db.impostazioni, db.foto], async () => {
+      // backup senza foto: la foto profilo attuale resta (come le foto progressi), qualunque cosa contenga il file
+      const avatarAttuale = sostituisciFoto ? undefined : await db.impostazioni.get(CHIAVE_AVATAR)
       await Promise.all([db.profilo.clear(), db.piani.clear(), db.sedute.clear(), db.pesate.clear(), db.impostazioni.clear(), ...(sostituisciFoto ? [db.foto.clear()] : [])])
       await db.profilo.bulkPut(dati.profilo as never[])
       await db.piani.bulkPut(dati.piani as never[])
       await db.sedute.bulkPut(dati.sedute as never[])
       await db.pesate.bulkPut(dati.pesate as never[])
-      await db.impostazioni.bulkPut(dati.impostazioni as never[])
+      const imp = dati.impostazioni as { chiave: string }[]
+      await db.impostazioni.bulkPut((sostituisciFoto ? imp : imp.filter(i => i.chiave !== CHIAVE_AVATAR)) as never[])
+      if (avatarAttuale) await db.impostazioni.put(avatarAttuale)
       if (sostituisciFoto) await db.foto.bulkPut(blobs)
     })
   } catch { return { ok: false, errore: 'Importazione fallita: i dati attuali non sono stati modificati' } }
