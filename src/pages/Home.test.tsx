@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
 import '@testing-library/jest-dom/vitest'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Home from './Home'
 import { db, type ProfiloRecord, type SedutaLog } from '../lib/db'
+import { ESEMPIO_WATCH } from '../lib/watch'
 import type { Piano } from '../lib/generatore'
 
 const PROF: ProfiloRecord = { id: 'me', aggiornatoIl: '2026-01-01', nome: 'Anna', sesso: 'F', eta: 30, altezzaCm: 168, pesoKg: 60, obiettivo: 'ricomposizione', esperienza: 'intermedio', giorni: 2, durataMin: 60, dotazione: ['palestra'], infortuni: [], attivita: 'moderato' }
@@ -87,5 +88,20 @@ describe('Home – importazione Watch', () => {
     monta()
     await hero()
     expect(screen.queryByRole('button', { name: 'Importa dati dal Watch' })).toBeNull()
+  })
+  it('dopo l\'importazione la card resta con il risultato finché non si tocca Fatto', async () => {
+    await db.piani.put(PIANO)
+    await db.sedute.put({ ...fatta(0), data: oreFa(1) })
+    const testo = ESEMPIO_WATCH.replace(/fine=.*/, `fine=${new Date().toISOString()}`)
+    Object.defineProperty(navigator, 'clipboard', { value: { readText: vi.fn().mockResolvedValue(testo) }, configurable: true })
+    {
+      monta()
+      fireEvent.click(await screen.findByRole('button', { name: 'Importa dati dal Watch' }))
+      expect(await screen.findByText(/Battito medio 128 bpm/)).toBeInTheDocument()
+      await new Promise(r => setTimeout(r, 200))
+      expect(screen.getByText(/Battito medio 128 bpm/)).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Fatto' }))
+      expect(screen.queryByText(/Battito medio 128 bpm/)).toBeNull()
+    }
   })
 })

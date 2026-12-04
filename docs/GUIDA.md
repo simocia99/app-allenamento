@@ -50,9 +50,9 @@ iOS può cancellare i dati dei siti e delle app web che non usi per diverse sett
 
 Crei una volta sola un Comando Rapido su iPhone: alla fine di ogni allenamento raccoglie battito, calorie e peso e li copia negli appunti. Poi li importi nell'app. (Stessa guida in **Profilo → Impostazioni → Guida al Comando Rapido**.) I nomi delle azioni possono variare leggermente con la versione di iOS.
 
-1. App **Comandi Rapidi** → scheda **Automazione** → **+** → **Allenamento Apple Watch** → scegli **Termina** e **Qualsiasi allenamento** → **Esegui immediatamente** (su iOS meno recenti: disattiva "Chiedi prima di eseguire") → **Nuovo comando rapido vuoto**.
+1. App **Comandi Rapidi** → scheda **Automazione** → **+** → **Allenamento Apple Watch** → scegli **Termina** e **Qualsiasi allenamento** → **Esegui immediatamente** (su iOS meno recenti: disattiva "Chiedi prima di eseguire") → **Nuovo comando rapido vuoto**. Chiama il comando "Dati allenamento".
 2. **Trova campioni di salute**: Tipo = Frequenza cardiaca, Data di inizio "è nelle ultime" 2 ore.
-3. **Calcola statistiche** sui campioni: **Media** → rinomina la variabile "FC media". Ripeti per **Massimo** ("FC max"), **Minimo** ("FC min") e **Conteggio** ("Campioni"). Se chiede cosa usare, scegli la proprietà "Valore". Aggiungi **Arrotonda numero** così medie e somme sono interi (un punto seguito da esattamente 3 cifre viene letto come separatore delle migliaia).
+3. **Calcola statistiche** sui campioni: **Media** → rinomina la variabile "FC media". Ripeti per **Massimo** ("FC max") e **Minimo** ("FC min"). Per il numero di campioni aggiungi l'azione **Conta** (Conta: Elementi) sui campioni di frequenza cardiaca e rinominala "Campioni". Se chiede cosa usare, scegli la proprietà "Valore". Aggiungi **Arrotonda numero** così medie e somme sono interi (un punto seguito da esattamente 3 cifre viene letto come separatore delle migliaia).
 4. **Trova campioni di salute**: Energia attiva, ultime 2 ore → **Calcola statistiche** **Somma** → "Kcal" (con **Arrotonda numero**).
 5. **Trova campioni di salute**: Peso, ordina per Data di inizio "Dal più recente", Limite 1 → "Peso".
 6. Azione **Testo** esattamente così (al posto delle parentesi quadre metti le variabili), una voce per riga:

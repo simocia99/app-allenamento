@@ -5,7 +5,6 @@ import { importaWatch, parseWatch } from '../lib/watch'
 
 type Stato =
   | { t: 'riposo' }
-  | { t: 'manuale' }
   | { t: 'ok'; righe: string[] }
   | { t: 'errore'; testo: string }
   | { t: 'scegli'; testo: string; voci: { s: SedutaLog; nome?: string }[] }
@@ -13,13 +12,15 @@ type Stato =
 const fmtNum = (n: number) => n.toLocaleString('it-IT', { maximumFractionDigits: 1 })
 const quando = (iso: string) => new Date(iso).toLocaleString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
-export default function ImportaWatch({ variante = 'card', onImportato }: { variante?: 'card' | 'compatto'; onImportato?: () => void }) {
+export default function ImportaWatch({ variante = 'card', onAvvio, onImportato, onChiudi }: { variante?: 'card' | 'compatto'; onAvvio?: () => void; onImportato?: () => void; onChiudi?: () => void }) {
   const [stato, setStato] = useState<Stato>({ t: 'riposo' })
   const [testo, setTesto] = useState('')
+  const [manuale, setManuale] = useState(false)
   const [occupato, setOccupato] = useState(false)
 
   async function esegui(t: string, sedutaId?: string) {
     setOccupato(true)
+    onAvvio?.()
     try {
       const e = await importaWatch(t, { sedutaId })
       if ('scegli' in e) {
@@ -40,6 +41,7 @@ export default function ImportaWatch({ variante = 'card', onImportato }: { varia
       }
       setStato({ t: 'ok', righe })
       setTesto('')
+      setManuale(false)
       onImportato?.()
     } catch {
       setStato({ t: 'errore', testo: 'Importazione non riuscita: riprova.' })
@@ -53,7 +55,7 @@ export default function ImportaWatch({ variante = 'card', onImportato }: { varia
     try {
       if (typeof navigator.clipboard?.readText === 'function') t = await navigator.clipboard.readText()
     } catch { t = null }
-    if (t === null) { setStato({ t: 'manuale' }); return }
+    if (t === null) { setManuale(true); setStato({ t: 'riposo' }); return }
     await esegui(t)
   }
 
@@ -64,7 +66,7 @@ export default function ImportaWatch({ variante = 'card', onImportato }: { varia
       <p className="mt-1 text-sm text-slate-700">Dopo l’allenamento il Comando copia i dati: qui li importi con un tocco.</p>
       <button type="button" className="btn-primario mt-3 w-full" disabled={occupato} onClick={() => void dagliAppunti()}>Importa dati dal Watch</button>
 
-      {stato.t === 'manuale' && (
+      {manuale && stato.t !== 'ok' && (
         <div className="mt-3">
           <label htmlFor="watch-testo" className="campo-label">Incolla qui il testo del Comando</label>
           <textarea id="watch-testo" className="campo mt-1 min-h-[120px] py-3 text-base" value={testo} onChange={(e) => setTesto(e.target.value)} />
@@ -74,11 +76,13 @@ export default function ImportaWatch({ variante = 'card', onImportato }: { varia
       {stato.t === 'ok' && (
         <div role="status" className="mt-3 text-slate-900">
           {stato.righe.map((r) => <p key={r}>{r}</p>)}
+          {onChiudi && <button type="button" className="btn-secondario mt-3" onClick={onChiudi}>Fatto</button>}
         </div>
       )}
       {stato.t === 'errore' && <p role="alert" className="errore mt-3 text-sm font-medium">{stato.testo}</p>}
       {stato.t === 'scegli' && (
         <div className="mt-3">
+          {stato.voci.length === 0 ? <p className="text-sm text-slate-800">Nessuna seduta completata da collegare. Registra prima un allenamento.</p> : <>
           <p className="text-sm text-slate-800">Non trovo l’allenamento giusto: scegli a quale seduta collegare i dati.</p>
           <ul className="mt-2 space-y-2">
             {stato.voci.map(({ s, nome }) => (
@@ -88,7 +92,7 @@ export default function ImportaWatch({ variante = 'card', onImportato }: { varia
                 </button>
               </li>
             ))}
-          </ul>
+          </ul></>}
           <button type="button" className="btn-testo mt-2" onClick={() => setStato({ t: 'riposo' })}>Annulla</button>
         </div>
       )}
