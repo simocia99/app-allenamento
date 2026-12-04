@@ -86,7 +86,7 @@ export default function Scheda() {
           <span className="vetro-scuro inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-[13px] font-medium"><IconaCalendario size={16} />Settimana {pos.settimana} di {piano.settimane}</span>
           {pos.deload && <span className="inline-flex min-h-[34px] items-center rounded-full bg-white/90 px-3 text-[13px] font-medium text-notte-800">Settimana di scarico</span>}
         </p>
-        <Link to="/allenamento" className="mt-5 flex h-[56px] w-full items-center justify-center gap-2 rounded-full bg-white/95 text-base font-medium text-slate-900 shadow-galleggia">Vai all’allenamento <IconaAvanti size={18} /></Link>
+        <Link to="/allenamento" className="mt-5 flex h-[56px] w-full items-center justify-center gap-2 rounded-full bg-white/95 text-base font-medium text-slate-900 shadow-galleggia transition-colors hover:bg-white lg:inline-flex lg:w-auto lg:px-8">Vai all’allenamento <IconaAvanti size={18} /></Link>
       </div>
 
       {modificato && <p role="status" className="avviso mt-3">Hai modificato il profilo: nuovi infortuni e attrezzatura valgono per la scheda solo dopo “Rigenera scheda” (le sostituzioni li considerano già).</p>}
@@ -96,8 +96,10 @@ export default function Scheda() {
         </div>
       )}
 
+      {/* ≥1024px: una colonna per seduta */}
+      <div className="lg:mt-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 xl:grid-cols-3">
       {piano.sedute.map((s, i) => (
-        <article key={i} className={`card mt-4 ${i === pos.indiceSeduta ? 'ring-2 ring-acciaio-400/70' : ''}`}>
+        <article key={i} className={`card mt-4 lg:mt-0 ${i === pos.indiceSeduta ? 'ring-2 ring-acciaio-400/70' : ''}`}>
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-sm text-slate-600">Giorno {i + 1}{i === pos.indiceSeduta ? ' · il prossimo' : ''}</p>
@@ -136,7 +138,7 @@ export default function Scheda() {
                       {alt.map((a) => (
                         <li key={a.id}>
                           <button type="button" onClick={() => sostituisci(i, pr.esercizioId, a.id)}
-                            className="vetro-forte min-h-[48px] w-full rounded-2xl px-4 text-left text-slate-900 active:bg-white">{a.nome}</button>
+                            className="vetro-forte min-h-[48px] w-full rounded-2xl px-4 text-left text-slate-900 hover:bg-white active:bg-white">{a.nome}</button>
                         </li>
                       ))}
                       {alt.length === 0 && <li className="text-slate-600">Nessuna alternativa disponibile.</li>}
@@ -149,6 +151,7 @@ export default function Scheda() {
           {s.cardio && <p className="mt-2 rounded-2xl bg-acciaio-100/80 p-3 text-slate-800">Cardio: {s.cardio.tipo}, {s.cardio.minuti} min, {s.cardio.intensita}</p>}
         </article>
       ))}
+      </div>
 
       <details className="card mt-4 py-2">
         <summary className="min-h-[48px] cursor-pointer py-3 text-lg font-medium text-slate-900">Perché questa scheda</summary>
@@ -159,7 +162,7 @@ export default function Scheda() {
         </ul>
       </details>
 
-      <button type="button" onClick={() => setConfermaRigenera(true)} className={`${secondario} mt-6 w-full`}>Rigenera scheda</button>
+      <button type="button" onClick={() => setConfermaRigenera(true)} className={`${secondario} mt-6 w-full lg:w-auto lg:px-8`}>Rigenera scheda</button>
       {errore && <p role="alert" className="errore mt-3">{errore}</p>}
       {confermaRigenera && (
         <div role="alertdialog" aria-modal="true" aria-label="Conferma rigenerazione" className="dialogo-sfondo">
