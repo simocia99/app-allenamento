@@ -2,27 +2,25 @@
 
 Non serve saper programmare: segui i passi in ordine.
 
-## 1. Pubblicare l'app su GitHub
+## 1. Indirizzo dell'app
 
-1. Crea un account gratuito su https://github.com se non ce l'hai.
-2. Crea un nuovo repository (pulsante "New"), dandogli un nome, per esempio `allenamento`.
-   **Scegli "Public" (pubblico).** GitHub Pages sui repository privati richiede un piano a pagamento. Nessun dato personale è nel codice: i tuoi dati restano solo sul tuo telefono.
-3. Dal Terminale, nella cartella del progetto, esegui (sostituisci `TUO-NOME` con il tuo nome utente GitHub):
-
-   ```
-   git remote add origin https://github.com/TUO-NOME/allenamento.git
-   git branch -M main
-   git push -u origin main
-   ```
-4. Su GitHub apri il repository → **Settings** → **Pages** → alla voce **Source** scegli **GitHub Actions**.
-5. Vai nella scheda **Actions**: parte da solo il lavoro "Deploy su GitHub Pages". Quando diventa verde (1-3 minuti), l'indirizzo dell'app è `https://TUO-NOME.github.io/allenamento/`.
-   **Se il primo lavoro fallisce al passo "configure-pages"**: vai in **Settings → Pages → Source** e scegli **GitHub Actions**, poi torna in **Actions**, apri il lavoro fallito e tocca **Re-run jobs**.
+L'app è già pubblicata: **https://simocia99.github.io/app-allenamento/**
+Il codice è su https://github.com/simocia99/app-allenamento: ogni volta che si aggiorna il ramo `main`, GitHub ricontrolla i test e ripubblica l'app da solo (scheda **Actions**, 1-3 minuti).
 
 ## 2. Installare l'app sull'iPhone
 
 1. Apri l'indirizzo con **Safari** (deve essere Safari).
 2. Tocca **Condividi** (il quadrato con la freccia) → **Aggiungi alla schermata Home** → **Aggiungi**.
 3. Da ora apri l'app dall'icona sulla Home, come una normale app.
+
+## 2b. Installare l'app sul Mac (o su un PC)
+
+1. Apri l'indirizzo con **Google Chrome**.
+2. Clicca l'icona **Installa** a destra nella barra degli indirizzi (un monitor con una freccia) → **Installa**. In alternativa: menu ⋮ → **Trasmetti, salva e condividi** → **Installa pagina come app…** (il nome della voce cambia un po' tra versioni di Chrome).
+3. L'app si apre in una finestra sua e la trovi in **Applicazioni → App di Chrome** e nel Launchpad; puoi trascinarla nel Dock. Funziona anche offline e si aggiorna da sola.
+4. Su Android e su altri computer: stesso indirizzo, Chrome → Installa.
+
+**I dati non si sincronizzano tra i dispositivi**: ognuno ha i suoi. Per spostarli usa il backup (Progressi → Backup → esporta su un dispositivo, **Importa backup** sull'altro).
 
 ## 3. Primo utilizzo
 
