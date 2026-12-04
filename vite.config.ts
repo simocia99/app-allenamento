@@ -22,8 +22,8 @@ export default defineConfig({
         short_name: 'Allenamento',
         lang: 'it',
         display: 'standalone',
-        background_color: '#09090b',
-        theme_color: '#09090b',
+        background_color: '#dfe7f0',
+        theme_color: '#dfe7f0',
         start_url: './',
         scope: './',
         icons: [
