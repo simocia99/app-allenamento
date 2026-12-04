@@ -43,7 +43,8 @@ export default defineConfig({
             options: {
               cacheName: 'immagini-esercizi',
               expiration: { maxEntries: 2000 },
-              cacheableResponse: { statuses: [0, 200] },
+              // solo risposte CORS leggibili (no opache: occupano spazio gonfiato e possono essere errori)
+              cacheableResponse: { statuses: [200] },
             },
           },
         ],

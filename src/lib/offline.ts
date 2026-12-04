@@ -31,7 +31,7 @@ export async function scaricaImmagini(
   paths: string[],
   onProgress: (fatti: number, totale: number) => void,
   signal?: AbortSignal,
-): Promise<{ ok: number; errori: number }> {
+): Promise<{ ok: number; errori: number; spazioEsaurito: boolean }> {
   const lista = dedupe(paths)
   const totale = lista.length
   const cache = await caches.open(CACHE_IMMAGINI)
@@ -39,10 +39,11 @@ export async function scaricaImmagini(
   let ok = 0
   let errori = 0
   let prossimo = 0
+  let spazioEsaurito = false
   onProgress(0, totale)
 
   async function lavora() {
-    while (!signal?.aborted) {
+    while (!signal?.aborted && !spazioEsaurito) {
       const i = prossimo++
       if (i >= totale) return
       const url = imgUrl(lista[i])
@@ -56,8 +57,9 @@ export async function scaricaImmagini(
             ok++
           } else errori++
         }
-      } catch {
+      } catch (e) {
         if (signal?.aborted) return
+        if (isQuota(e)) { spazioEsaurito = true; return } // spazio finito: inutile proseguire
         errori++
       }
       fatti++
@@ -66,7 +68,11 @@ export async function scaricaImmagini(
   }
 
   await Promise.all(Array.from({ length: Math.min(CONCORRENZA, totale) }, lavora))
-  return { ok, errori }
+  return { ok, errori, spazioEsaurito }
+}
+
+function isQuota(e: unknown): boolean {
+  return e instanceof DOMException && (e.name === 'QuotaExceededError' || e.code === 22)
 }
 
 /** Chiede una sola volta al browser di non cancellare i dati dell'app. */

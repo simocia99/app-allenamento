@@ -35,11 +35,28 @@ export async function esportaBackup(conFoto: boolean): Promise<Blob> {
     zip.file(file, f.blob)
     return { id: f.id, data: f.data, vista: f.vista, file }
   })
-  zip.file('dati.json', JSON.stringify({ versione: 1, esportatoIl: new Date().toISOString(), profilo, piani, sedute, pesate, impostazioni, foto: fotoMeta }))
+  zip.file('dati.json', JSON.stringify({ versione: 1, esportatoIl: new Date().toISOString(), conFoto, profilo, piani, sedute, pesate, impostazioni, foto: fotoMeta }))
   return zip.generateAsync({ type: 'blob', mimeType: 'application/zip' })
 }
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
+
+/** true se il backup contiene le foto (e quindi sostituisce quelle attuali). Campo assente: true solo se ci sono foto. */
+function contieneFoto(dati: Record<string, unknown>): boolean {
+  if (typeof dati.conFoto === 'boolean') return dati.conFoto
+  return Array.isArray(dati.foto) && dati.foto.length > 0
+}
+
+/** Legge solo i metadati del backup (per il testo di conferma); null se il file non è leggibile. */
+export async function infoBackup(file: Blob): Promise<{ conFoto: boolean } | null> {
+  try {
+    const zip = await JSZip.loadAsync(file)
+    const entry = zip.file('dati.json')
+    if (!entry) return null
+    const dati: unknown = JSON.parse(await entry.async('string'))
+    return isObj(dati) ? { conFoto: contieneFoto(dati) } : null
+  } catch { return null }
+}
 
 export async function importaBackup(file: Blob): Promise<Esito> {
   let zip: JSZip
@@ -67,15 +84,16 @@ export async function importaBackup(file: Blob): Promise<Esito> {
     }
   } catch { return { ok: false, errore: 'File non valido' } }
 
+  const sostituisciFoto = contieneFoto(dati)
   try {
     await db.transaction('rw', [db.profilo, db.piani, db.sedute, db.pesate, db.impostazioni, db.foto], async () => {
-      await Promise.all([db.profilo.clear(), db.piani.clear(), db.sedute.clear(), db.pesate.clear(), db.impostazioni.clear(), db.foto.clear()])
+      await Promise.all([db.profilo.clear(), db.piani.clear(), db.sedute.clear(), db.pesate.clear(), db.impostazioni.clear(), ...(sostituisciFoto ? [db.foto.clear()] : [])])
       await db.profilo.bulkPut(dati.profilo as never[])
       await db.piani.bulkPut(dati.piani as never[])
       await db.sedute.bulkPut(dati.sedute as never[])
       await db.pesate.bulkPut(dati.pesate as never[])
       await db.impostazioni.bulkPut(dati.impostazioni as never[])
-      await db.foto.bulkPut(blobs)
+      if (sostituisciFoto) await db.foto.bulkPut(blobs)
     })
   } catch { return { ok: false, errore: 'Importazione fallita: i dati attuali non sono stati modificati' } }
   const conteggi: Record<string, number> = {}

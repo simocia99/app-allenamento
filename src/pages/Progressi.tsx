@@ -5,7 +5,8 @@ import { db, type FotoProgresso, type SedutaLog } from '../lib/db'
 import { perId } from '../data/esercizi'
 import { andamentoE1rm, eserciziRegistrati, GRUPPI, parseData, serieSettimanaliPerGruppo } from '../lib/statistiche'
 import { ridimensiona } from '../lib/foto'
-import { esportaBackup, importaBackup, nomeFileBackup } from '../lib/backup'
+import { esportaBackup, importaBackup, infoBackup, nomeFileBackup } from '../lib/backup'
+import { parseDecimale } from '../lib/numeri'
 
 const primario = 'min-h-[48px] rounded-lg bg-orange-400 px-4 text-base font-semibold text-zinc-950 disabled:opacity-50'
 const secondario = 'min-h-[48px] rounded-lg border border-zinc-600 bg-zinc-900 px-4 text-base font-medium text-zinc-100 disabled:opacity-50'
@@ -46,8 +47,8 @@ function Peso() {
   const [kg, setKg] = useState('')
   const [err, setErr] = useState('')
   async function aggiungi() {
-    const v = Number(kg.replace(',', '.'))
-    if (!(v >= 20 && v <= 400)) { setErr('Inserisci un peso valido (20–400 kg)'); return }
+    const v = parseDecimale(kg)
+    if (v === null || !(v >= 20 && v <= 400)) { setErr('Inserisci un peso valido (20–400 kg)'); return }
     setErr('')
     await db.pesate.add({ id: crypto.randomUUID(), data: new Date().toISOString(), kg: v })
     setKg('')
@@ -109,7 +110,7 @@ function Volume({ sedute }: { sedute: SedutaLog[] }) {
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-sm text-zinc-400">Riferimento indicativo: circa 10–20 serie a settimana per gruppo muscolare principale.</p>
+          <p className="mt-2 text-sm text-zinc-400">Riferimento indicativo: indicativamente 8–20 serie a settimana per i gruppi principali, in base a livello e obiettivo.</p>
         </>
       )}
     </section>
@@ -297,39 +298,69 @@ function Backup() {
   const ultimo = letto?.v
   const [msg, setMsg] = useState<{ ok: boolean; testo: string } | null>(null)
   const [occupato, setOccupato] = useState(false)
-  const [file, setFile] = useState<File | null>(null)
+  const [file, setFile] = useState<{ f: File; conFoto: boolean } | null>(null)
+  const [pronto, setPronto] = useState<{ file: File; conFoto: boolean } | null>(null)
 
   const giorni = ultimo ? Math.floor((Date.now() - new Date(ultimo).getTime()) / 86400000) : null
   const promemoria = letto !== undefined && (giorni === null || giorni > GIORNI_PROMEMORIA)
 
-  async function esporta(conFoto: boolean) {
-    setOccupato(true); setMsg(null)
+  /** Passo 1: crea lo zip e lo tiene pronto (così il passo 2 può chiamare share() subito, dentro il tap). */
+  async function prepara(conFoto: boolean) {
+    setOccupato(true); setMsg(null); setPronto(null)
     try {
       const blob = await esportaBackup(conFoto)
       const nome = nomeFileBackup(new Date())
-      const f = new File([blob], nome, { type: 'application/zip' })
-      let fatto = false
-      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [f] })) {
-        try { await navigator.share({ files: [f], title: nome }); fatto = true } catch (e) {
-          if (e instanceof DOMException && e.name === 'AbortError') { setOccupato(false); return }
-        }
-      }
-      if (!fatto) {
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url; a.download = nome
-        document.body.appendChild(a); a.click(); a.remove()
-        setTimeout(() => URL.revokeObjectURL(url), 10000)
-      }
-      await db.impostazioni.put({ chiave: 'ultimoBackup', valore: new Date().toISOString() })
-      setMsg({ ok: true, testo: `Backup esportato: ${nome}` })
+      setPronto({ file: new File([blob], nome, { type: 'application/zip' }), conFoto })
     } catch { setMsg({ ok: false, testo: 'Esportazione non riuscita' }) }
     finally { setOccupato(false) }
   }
 
+  async function registra(nome: string) {
+    await db.impostazioni.put({ chiave: 'ultimoBackup', valore: new Date().toISOString() })
+    setPronto(null)
+    setMsg({ ok: true, testo: `Backup salvato: ${nome}` })
+  }
+
+  function scarica(f: File) {
+    const url = URL.createObjectURL(f)
+    const a = document.createElement('a')
+    a.href = url; a.download = f.name
+    document.body.appendChild(a); a.click(); a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
+  }
+
+  /** Passo 2: nessun await prima di share(), altrimenti Safari perde il gesto dell'utente. */
+  function condividi() {
+    if (!pronto) return
+    const f = pronto.file
+    const standalone = typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches
+    setMsg(null)
+    if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: f.name }).then(
+        () => { void registra(f.name) },
+        (e: unknown) => {
+          if (e instanceof DOMException && e.name === 'AbortError') { setMsg({ ok: false, testo: 'Backup non salvato: condivisione annullata.' }); return }
+          if (!standalone) { scarica(f); void registra(f.name) }
+          else setMsg({ ok: false, testo: 'Condivisione non riuscita: riprova.' })
+        },
+      )
+      return
+    }
+    if (standalone) { setMsg({ ok: false, testo: 'Apri l’app in Safari per scaricare il backup' }); return }
+    scarica(f)
+    void registra(f.name)
+  }
+
+  async function scegli(f: File) {
+    setMsg(null)
+    const info = await infoBackup(f)
+    if (!info) { setMsg({ ok: false, testo: 'File non valido' }); return }
+    setFile({ f, conFoto: info.conFoto })
+  }
+
   async function importa() {
     if (!file) return
-    const f = file
+    const { f } = file
     setFile(null); setOccupato(true); setMsg(null)
     const r = await importaBackup(f)
     setOccupato(false)
@@ -344,16 +375,22 @@ function Backup() {
       <p className="mt-2 text-zinc-200">Ultimo backup: {ultimo ? fmt(ultimo) : 'mai'}</p>
       {promemoria && <p role="status" className="mt-2 rounded-lg border border-orange-400 bg-zinc-900 p-3 text-orange-300">{giorni === null ? 'Non hai ancora fatto nessun backup.' : `Ultimo backup di ${giorni} giorni fa.`} Esportane uno ora.</p>}
       <div className="mt-3 grid gap-2">
-        <button type="button" disabled={occupato} onClick={() => esporta(true)} className={primario}>Esporta backup completo</button>
-        <button type="button" disabled={occupato} onClick={() => esporta(false)} className={secondario}>Esporta backup senza foto</button>
+        <button type="button" disabled={occupato} onClick={() => void prepara(true)} className={primario}>Prepara backup completo</button>
+        <button type="button" disabled={occupato} onClick={() => void prepara(false)} className={secondario}>Prepara backup senza foto</button>
+        {pronto && (
+          <div className="rounded-xl border border-orange-400 bg-zinc-900 p-3">
+            <p className="text-zinc-100">Backup pronto ({pronto.conFoto ? 'con foto' : 'senza foto'}): {pronto.file.name}</p>
+            <button type="button" onClick={condividi} className={`${primario} mt-2 w-full`}>Condividi / Salva backup</button>
+          </div>
+        )}
         <label className={`${secondario} flex cursor-pointer items-center justify-center`}>
           Importa backup
           <input type="file" accept=".zip,application/zip" className="sr-only" disabled={occupato}
-            onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setFile(f) }} />
+            onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void scegli(f) }} />
         </label>
       </div>
       {msg && <p role={msg.ok ? 'status' : 'alert'} className={`mt-3 ${msg.ok ? 'text-green-300' : 'text-red-300'}`}>{msg.testo}</p>}
-      {file && <Conferma etichetta="Conferma importazione" testo="Sostituirà tutti i dati attuali con quelli del backup. Continuare?" azione="Importa" onNo={() => setFile(null)} onSi={importa} />}
+      {file && <Conferma etichetta="Conferma importazione" testo={`Sostituirà profilo, schede, allenamenti e pesate; le foto ${file.conFoto ? 'verranno sostituite' : 'resteranno quelle attuali'}. Continuare?`} azione="Importa" onNo={() => setFile(null)} onSi={importa} />}
     </section>
   )
 }

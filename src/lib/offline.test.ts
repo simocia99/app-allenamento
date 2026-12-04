@@ -36,10 +36,27 @@ describe('scaricaImmagini', () => {
     vi.stubGlobal('fetch', fetchMock)
     const prog: number[] = []
     const r = await scaricaImmagini(['a', 'b', 'b', 'bad'], (f) => prog.push(f))
-    expect(r).toEqual({ ok: 2, errori: 1 })
+    expect(r).toEqual({ ok: 2, errori: 1, spazioEsaurito: false })
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(store.has(imgUrl('b'))).toBe(true)
     expect(prog.at(-1)).toBe(3)
+  })
+
+  it('QuotaExceededError: interrompe tutto il download e segnala spazioEsaurito', async () => {
+    let put = 0
+    vi.stubGlobal('caches', {
+      open: async () => ({
+        match: async () => undefined,
+        put: async () => { put++; if (put >= 3) throw new DOMException('pieno', 'QuotaExceededError') },
+      }),
+    })
+    const fetchMock = vi.fn(async () => new Response('img'))
+    vi.stubGlobal('fetch', fetchMock)
+    const paths = Array.from({ length: 100 }, (_, i) => `q${i}`)
+    const r = await scaricaImmagini(paths, () => {})
+    expect(r.spazioEsaurito).toBe(true)
+    expect(r.ok).toBe(2)
+    expect(fetchMock.mock.calls.length).toBeLessThanOrEqual(2 + 6)
   })
 
   it('si ferma con abort', async () => {

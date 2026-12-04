@@ -14,10 +14,13 @@ export function riscaldamento(kgLavoro: number): { kg: number; rip: number }[] {
   return [[0.4, 8], [0.6, 5], [0.8, 3]].map(([f, rip]) => ({ kg: arrotonda25(kgLavoro * f), rip }))
 }
 
-/** Serie dell'ultima seduta completata (per data) che contiene l'esercizio. */
+/**
+ * Serie dell'ultima seduta completata (per data) che contiene l'esercizio.
+ * Le sedute di scarico (settimana 5) sono ignorate: la settimana dopo il deload riparte dai carichi della 4ª.
+ */
 export function ultimoStorico(log: SedutaLog[], esercizioId: string): SerieLog[] {
   const candidate = log
-    .filter((l) => l.completata && l.serie.some((s) => s.esercizioId === esercizioId))
+    .filter((l) => l.completata && l.settimana !== 5 && l.serie.some((s) => s.esercizioId === esercizioId))
     .sort((a, b) => a.data.localeCompare(b.data))
   const ultima = candidate[candidate.length - 1]
   return ultima ? ultima.serie.filter((s) => s.esercizioId === esercizioId) : []

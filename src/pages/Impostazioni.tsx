@@ -33,7 +33,7 @@ export default function Impostazioni() {
     const r = await scaricaImmagini(paths, (fatti, totale) => setProg({ fatti, totale }), c.signal)
     setProg(null)
     ac.current = null
-    setMsg(c.signal.aborted ? `Download annullato (${r.ok} immagini salvate).` : r.errori > 0 ? `Fatto: ${r.ok} salvate, ${r.errori} non scaricate (riprova più tardi).` : `Fatto: ${r.ok} immagini salvate per l’uso offline.`)
+    setMsg(r.spazioEsaurito ? 'Spazio di archiviazione esaurito: libera spazio o scarica solo la tua scheda' : c.signal.aborted ? `Download annullato (${r.ok} immagini salvate).` : r.errori > 0 ? `Fatto: ${r.ok} salvate, ${r.errori} non scaricate (riprova più tardi).` : `Fatto: ${r.ok} immagini salvate per l’uso offline.`)
     void aggiornaStima()
   }
 
@@ -72,7 +72,7 @@ export default function Impostazioni() {
         <Link to="/fonti" className="inline-flex min-h-[44px] items-center text-orange-400 underline">Fonti</Link>
         <Link to="/progressi" className="inline-flex min-h-[44px] items-center text-orange-400 underline">Backup (in Progressi)</Link>
       </div>
-      <p className="mt-4 text-xs text-zinc-500">Versione {__APP_VERSION__}</p>
+      <p className="mt-4 text-xs text-zinc-400">Versione {__APP_VERSION__}</p>
     </section>
   )
 }
