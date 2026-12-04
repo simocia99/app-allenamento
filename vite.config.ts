@@ -18,6 +18,8 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['icon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {
+        // id stabile: Chrome (desktop) riconosce sempre la stessa app installata anche se cambia start_url
+        id: './',
         name: 'Allenamento',
         short_name: 'Allenamento',
         lang: 'it',
