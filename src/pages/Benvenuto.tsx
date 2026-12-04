@@ -33,7 +33,7 @@ export default function Benvenuto() {
           Diventa la versione più <span className="font-semibold">forte</span> di te.
         </h1>
         <p className="mt-4 max-w-[30ch] text-[15px] leading-relaxed text-white/90">
-          Schede su misura, biomeccanica e progressi — tutto sul tuo telefono.
+          Schede su misura, biomeccanica e progressi — sul telefono e sul Mac.
         </p>
         <button type="button" onClick={mostra}
           className="vetro-scuro mt-7 inline-flex min-h-[48px] items-center gap-2 self-start rounded-full px-5 text-[15px] font-medium transition-colors hover:bg-white/25 lg:hidden">
