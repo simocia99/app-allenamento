@@ -1,5 +1,7 @@
 import type { SedutaLog } from './db'
-import type { SedutaTpl } from './generatore'
+import type { Piano, SedutaTpl } from './generatore'
+import { posizione } from './progressione'
+import { seduteCompletate } from './sessione'
 
 /** Saluto in base all'ora locale: 5–12 Buongiorno, 13–17 Buon pomeriggio, altrimenti Buonasera. */
 export function saluto(ora: number): string {
@@ -51,4 +53,17 @@ export function minutiStimati(s: SedutaTpl): number {
 export function iniziali(nome?: string): string {
   const parti = (nome ?? '').trim().split(/\s+/).filter(Boolean)
   return parti.slice(0, 2).map((p) => p[0]!.toLocaleUpperCase('it')).join('')
+}
+
+/**
+ * Seduta da proporre in Home, con la stessa regola di Allenamento: una seduta aperta del piano attivo
+ * ha la precedenza (indice e settimana suoi), altrimenti la posizione nel mesociclo dalle sedute completate.
+ * `seduta` è undefined se il piano non ha sedute (dati vecchi o corrotti).
+ */
+export function prossimaSeduta(piano: Piano, sedute: SedutaLog[]): { indice: number; settimana: number; inCorso: boolean; seduta?: SedutaTpl } {
+  const pos = posizione(piano, seduteCompletate(sedute, piano.id))
+  const aperta = sedute.filter((s) => s.pianoId === piano.id && !s.completata).sort((a, b) => b.data.localeCompare(a.data))[0]
+  const indice = aperta && aperta.indiceSeduta < piano.sedute.length ? aperta.indiceSeduta : pos.indiceSeduta
+  const settimana = aperta?.settimana ?? pos.settimana
+  return { indice, settimana, inCorso: !!aperta, seduta: piano.sedute[indice] }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chiaveLocale, giorniConSeduta, iniziali, minutiStimati, saluto, settimanaCorrente } from './home'
+import { chiaveLocale, giorniConSeduta, iniziali, minutiStimati, prossimaSeduta, saluto, settimanaCorrente } from './home'
 import type { SedutaLog } from './db'
 
 describe('saluto', () => {
@@ -57,5 +57,38 @@ describe('minutiStimati e iniziali', () => {
     expect(iniziali('  Anna ')).toBe('A')
     expect(iniziali('')).toBe('')
     expect(iniziali(undefined)).toBe('')
+  })
+})
+
+describe('prossimaSeduta', () => {
+  const pr = { esercizioId: 'Pushups', serie: 3, ripMin: 8, ripMax: 10, rir: 2, recuperoSec: 90 }
+  const piano = {
+    id: 'p1', creatoIl: '2026-01-01', profilo: {} as never, split: 'AB', settimane: 5 as const, spiegazioni: [], avvisi: [], attivo: true,
+    sedute: [{ nome: 'A', focus: [], esercizi: [pr] }, { nome: 'B', focus: [], esercizi: [pr] }],
+  }
+  const log = (id: string, completata: boolean, extra: Partial<SedutaLog> = {}): SedutaLog =>
+    ({ id, pianoId: 'p1', data: `2026-02-${id.padStart(2, '0')}T10:00:00Z`, settimana: 1, indiceSeduta: 0, serie: [], completata, ...extra })
+  const fatte = (n: number) => Array.from({ length: n }, (_, i) => log(String(i + 1), true))
+
+  it('senza sedute: prima seduta, settimana 1', () => {
+    expect(prossimaSeduta(piano, [])).toMatchObject({ indice: 0, settimana: 1, inCorso: false, seduta: { nome: 'A' } })
+  })
+  it('il contatore delle settimane avanza con le sedute completate (solo del piano attivo)', () => {
+    expect(prossimaSeduta(piano, fatte(3))).toMatchObject({ indice: 1, settimana: 2, seduta: { nome: 'B' } })
+    expect(prossimaSeduta(piano, [...fatte(2), log('9', true, { pianoId: 'altro' })])).toMatchObject({ indice: 0, settimana: 2 })
+  })
+  it('settimana 5 = scarico (dopo 8 sedute di un piano da 2 giorni)', () => {
+    expect(prossimaSeduta(piano, fatte(8)).settimana).toBe(5)
+    expect(prossimaSeduta(piano, fatte(10)).settimana).toBe(1)
+  })
+  it('una seduta aperta ha la precedenza su posizione()', () => {
+    const r = prossimaSeduta(piano, [...fatte(3), log('20', false, { indiceSeduta: 0, settimana: 1 })])
+    expect(r).toMatchObject({ inCorso: true, indice: 0, settimana: 1, seduta: { nome: 'A' } })
+  })
+  it('seduta aperta con indice fuori range: indice da posizione()', () => {
+    expect(prossimaSeduta(piano, [log('20', false, { indiceSeduta: 7, settimana: 3 })])).toMatchObject({ inCorso: true, indice: 0, settimana: 3 })
+  })
+  it('piano senza sedute: seduta undefined (nessun crash)', () => {
+    expect(prossimaSeduta({ ...piano, sedute: [] }, []).seduta).toBeUndefined()
   })
 })

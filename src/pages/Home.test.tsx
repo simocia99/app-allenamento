@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+import 'fake-indexeddb/auto'
+import '@testing-library/jest-dom/vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import Home from './Home'
+import { db, type ProfiloRecord, type SedutaLog } from '../lib/db'
+import type { Piano } from '../lib/generatore'
+
+const PROF: ProfiloRecord = { id: 'me', aggiornatoIl: '2026-01-01', nome: 'Anna', sesso: 'F', eta: 30, altezzaCm: 168, pesoKg: 60, obiettivo: 'ricomposizione', esperienza: 'intermedio', giorni: 2, durataMin: 60, dotazione: ['palestra'], infortuni: [], attivita: 'moderato' }
+const pr = { esercizioId: 'Pushups', serie: 3, ripMin: 8, ripMax: 10, rir: 2, recuperoSec: 90 }
+const PIANO: Piano = {
+  id: 'p1', creatoIl: '2026-01-01', profilo: PROF, split: 'AB', settimane: 5, spiegazioni: [], avvisi: [], attivo: true,
+  sedute: [{ nome: 'Spinta', focus: [], esercizi: [pr] }, { nome: 'Gambe', focus: [], esercizi: [pr] }],
+}
+const fatta = (i: number): SedutaLog => ({ id: `s${i}`, pianoId: 'p1', data: `2026-01-${String(i + 1).padStart(2, '0')}T10:00:00Z`, settimana: 1, indiceSeduta: i % 2, serie: [], completata: true })
+const monta = () => render(<MemoryRouter><Home profilo={PROF} /></MemoryRouter>)
+const hero = async () => (await screen.findByRole('region', { name: /allenamento/i }))
+
+beforeEach(async () => { for (const t of db.tables) await t.clear() })
+afterEach(cleanup)
+
+describe('Home – Prossimo allenamento', () => {
+  it('senza sedute completate: prima seduta, settimana 1 di 5', async () => {
+    await db.piani.put(PIANO)
+    monta()
+    const h = await hero()
+    expect(h).toHaveTextContent('Prossimo allenamento')
+    expect(h).toHaveTextContent('Spinta')
+    expect(h).toHaveTextContent('Settimana 1 di 5')
+    expect(screen.getByRole('button', { name: 'Scorri per iniziare: Spinta' })).toBeInTheDocument()
+  })
+  it('il contatore delle settimane viene dalle sedute completate', async () => {
+    await db.piani.put(PIANO)
+    await db.sedute.bulkPut([0, 1, 2].map(fatta))
+    monta()
+    const h = await hero()
+    expect(h).toHaveTextContent('Gambe')
+    expect(h).toHaveTextContent('Settimana 2 di 5')
+    expect(h).toHaveTextContent('Giorno 2 di 2')
+  })
+  it('settimana 5: etichetta "Scarico"', async () => {
+    await db.piani.put(PIANO)
+    await db.sedute.bulkPut(Array.from({ length: 8 }, (_, i) => fatta(i)))
+    monta()
+    const h = await hero()
+    expect(h).toHaveTextContent('Scarico')
+    expect(h).not.toHaveTextContent(/Settimana \d di 5/)
+  })
+  it('una seduta in corso ha la precedenza su posizione()', async () => {
+    await db.piani.put(PIANO)
+    await db.sedute.bulkPut([...[0, 1, 2].map(fatta), { id: 'aperta', pianoId: 'p1', data: '2026-01-10T10:00:00Z', settimana: 1, indiceSeduta: 0, serie: [], completata: false }])
+    monta()
+    const h = await hero()
+    expect(h).toHaveTextContent('Allenamento in corso')
+    expect(h).toHaveTextContent('Spinta')
+    expect(h).toHaveTextContent('Settimana 1 di 5')
+    expect(screen.getByRole('button', { name: 'Scorri per riprendere: Spinta' })).toBeInTheDocument()
+  })
+  it('piano senza sedute: niente crash, mostra "Genera la tua scheda"', async () => {
+    await db.piani.put({ ...PIANO, sedute: [] })
+    monta()
+    expect(await screen.findByRole('link', { name: /Genera la tua scheda/ })).toHaveAttribute('href', '/scheda')
+  })
+})
