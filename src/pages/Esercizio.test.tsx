@@ -21,4 +21,13 @@ describe('Esercizio', () => {
     monta('nonesiste')
     expect(screen.getByRole('link', { name: 'Vai al catalogo' })).toHaveAttribute('href', '/esercizi')
   })
+  it('esercizio di calisthenics senza foto: manichino con i muscoli, errori e sicurezza', () => {
+    monta('cali_tuck_front_lever')
+    expect(screen.getByRole('img', { name: /figura con i muscoli che lavorano/ })).toBeInTheDocument()
+    expect(screen.queryByText('Immagine non disponibile')).toBeNull()
+    expect(screen.getByText('Muscoli principali')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Errori e sicurezza' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Errori da evitare' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Per allenarti in sicurezza' })).toBeInTheDocument()
+  })
 })

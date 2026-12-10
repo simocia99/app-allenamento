@@ -88,6 +88,12 @@ describe('AnimazioneEsercizio', () => {
     expect(imgs[0]).toHaveAttribute('loading', 'lazy')
   })
 
+  it('senza foto ma con una posa disegna il manichino', () => {
+    const { getByRole, queryByText } = render(<AnimazioneEsercizio immagini={[]} posa="l_sit" nome="L-sit" />)
+    expect(getByRole('img', { name: /L-sit: figura/ })).toBeInTheDocument()
+    expect(queryByText('Immagine non disponibile')).toBeNull()
+  })
+
   it('imgUrl punta a free-exercise-db su jsDelivr', () => {
     expect(imgUrl('X/0.jpg')).toBe('https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/X/0.jpg')
   })
