@@ -67,6 +67,7 @@ describe('pose del manichino', () => {
       dentro(f.piedeD, LIMITI.piede, 'piede')
       dentro(f.scapole, LIMITI.scapole, 'scapole')
       dentro(f.scorcioBraccia, LIMITI.scorcioBraccia, 'scorcioBraccia')
+      dentro(f.scorcioGambe, LIMITI.scorcioGambe, 'scorcioGambe')
     }
   })
 
@@ -143,4 +144,89 @@ describe('pose del manichino', () => {
     const inizio = posiziona(mu, mu.fotogrammi[0])
     expect(inizio.S.spalla.y).toBeGreaterThan(0) // appeso sotto
   })
+
+  describe('correzioni della revisione biomeccanica', () => {
+    const fr = (id: string, i = 0) => posiziona(POSE[id], POSE[id].fotogrammi[i])
+
+    it.each(['tuck_planche', 'advanced_tuck_planche', 'straddle_planche', 'full_planche'])('%s: gambe staccate da terra', (id) => {
+      expect(bassoGambe(fr(id))).toBeLessThanOrEqual(-2)
+    })
+
+    it('advanced tuck planche: cosce verso il basso, tibie orizzontali all’indietro, piedi non sopra il bacino', () => {
+      const s = fr('advanced_tuck_planche')
+      expect(Math.abs(s.S.ginocchio.x - s.bacino.x)).toBeLessThan(10)
+      expect(Math.abs(s.S.caviglia.y - s.S.ginocchio.y)).toBeLessThan(8)
+      expect(s.S.caviglia.x).toBeLessThan(s.S.ginocchio.x)
+      expect(s.S.caviglia.y).toBeGreaterThan(s.bacino.y)
+    })
+
+    it('hollow body: spalle e piedi sollevati sopra il bacino (barchetta)', () => {
+      const s = fr('hollow_body')
+      expect(s.collo.y).toBeLessThan(s.bacino.y - 3)
+      expect(s.S.caviglia.y).toBeLessThan(s.bacino.y - 5)
+    })
+
+    it('compressione: nel secondo fotogramma i talloni si staccano, mani e glutei restano a terra', () => {
+      const a = fr('compressione', 0), b = fr('compressione', 1)
+      expect(b.S.caviglia.y).toBeLessThan(a.S.caviglia.y - 4)
+      for (const s of [a, b]) {
+        expect(s.S.polso.y).toBeGreaterThan(-4.5)
+        expect(s.S.polso.y).toBeLessThanOrEqual(0)
+      }
+    })
+
+    it('skin the cat: posizione finale appesa dietro le braccia, piedi verso terra', () => {
+      const f = POSE.skin_the_cat.fotogrammi[1]
+      const t = ((f.tronco % 360) + 360) % 360
+      expect(t).toBeGreaterThanOrEqual(120)
+      expect(t).toBeLessThanOrEqual(160)
+      const s = fr('skin_the_cat', 1)
+      expect(s.S.caviglia.y).toBeGreaterThan(s.S.spalla.y)
+    })
+
+    it('HSPU negativa: in basso la testa arriva davanti alle mani, vicino a terra', () => {
+      const s = fr('hspu_negativo', 1)
+      expect(s.testa.x).toBeLessThanOrEqual(s.S.polso.x - 8)
+      expect(s.testa.y + L.testa).toBeGreaterThan(-4)
+    })
+
+    it('tuck flag: cosce di scorcio raccolte verso il petto, non appese verso terra', () => {
+      const s = fr('tuck_flag')
+      expect(dist(s.bacino, s.S.ginocchio)).toBeLessThan(0.6 * L.coscia)
+      expect(Math.abs(s.S.ginocchio.y - s.bacino.y)).toBeLessThan(10)
+    })
+
+    it('bandiere: vista frontale (niente profilo del viso)', () => {
+      for (const id of ['bandiera_supporto', 'tuck_flag', 'straddle_flag', 'bandiera']) expect(POSE[id].frontale, id).toBe(true)
+    })
+
+    it.each(['straddle_planche', 'straddle_front_lever', 'straddle_back_lever'])('%s: gambe visibilmente separate', (id) => {
+      const s = fr(id)
+      expect(Math.abs(s.D.caviglia.y - s.S.caviglia.y)).toBeGreaterThanOrEqual(6)
+    })
+
+    it('arto che caratterizza l’esercizio disegnato dal lato vicino', () => {
+      for (const id of ['pistol', 'pistol_negativo', 'pistol_assistito', 'archer_push_up', 'archer_pull_up']) expect(POSE[id].latoVicino, id).toBe('D')
+      const ol = POSE.one_leg_front_lever.fotogrammi[0]
+      expect(ol.ginocchioS).toBeGreaterThan(90)
+      expect(ol.ginocchioD).toBe(0)
+      expect(POSE.kick_up.fotogrammi[0].ancaS).toBeLessThan(0)
+    })
+
+    it('archer push-up: la mano del braccio teso appoggia a terra, lontana dall’altra', () => {
+      const s = fr('archer_push_up', 1)
+      expect(Math.abs(s.D.polso.x - s.S.polso.x)).toBeGreaterThanOrEqual(10)
+      expect(Math.abs(s.D.polso.y - s.S.polso.y)).toBeLessThan(1.5)
+    })
+
+    it('miniature: inquadrano solo il fotogramma rappresentativo (figura più grande)', () => {
+      for (const id of ['muscle_up', 'trazioni_esplosive', 'archer_pull_up']) {
+        const p = POSE[id]
+        const tutta = inquadra(p, { margine: 3, massimo: 4 })
+        const una = inquadra(p, { margine: 3, massimo: 4, t: p.rappresentativo ?? 0 })
+        expect(una.scala, id).toBeGreaterThan(tutta.scala * 1.3)
+      }
+    })
+  })
 })
+

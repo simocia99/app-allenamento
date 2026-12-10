@@ -43,6 +43,10 @@ export interface Fotogramma {
   mani?: 'presa' | 'terra' | 'libere'
   /** Divaricata delle gambe sul piano orizzontale (gradi): in vista laterale le gambe appaiono di scorcio. */
   divaricata?: number
+  /** Gambe di scorcio verso chi guarda (es. ginocchia al petto nella tuck flag, vista frontale): fattore 0,3–1. */
+  scorcioGambe?: number
+  /** Arciere: la mano del braccio teso appoggia più avanti (unità lungo x) rispetto a quella vicina. */
+  manoDScarto?: number
   /** Gomiti aperti di lato: in vista laterale le braccia appaiono accorciate (fattore 0,5–1). */
   scorcioBraccia?: number
   /** Braccio lontano teso di lato verso il punto d'appoggio della mano vicina (arciere): disegnato di scorcio. */
@@ -65,6 +69,12 @@ export interface Posa {
   equilibrio?: number[]
   /** Ascissa del palo quando l'ancora non è la mano (es. pistol con appoggio). */
   paloX?: number
+  /** Posa nel piano frontale (bandiera): niente profilo del viso. */
+  frontale?: boolean
+  /** Lato disegnato davanti: 'D' quando l'arto che caratterizza l'esercizio è il destro (gamba libera, braccio teso). */
+  latoVicino?: 'S' | 'D'
+  /** Fotogramma che rappresenta l'esercizio nelle miniature ferme. */
+  rappresentativo?: number
 }
 
 /** Lunghezze dei segmenti (unità del viewBox, figura alta ~140). */
@@ -144,9 +154,9 @@ function lato(f: Fotogramma, s: 'S' | 'D', bacino: Punto, spalla: Punto, T: numb
   } else {
     aMano = aA; mano = add(polso, dir(aA), L.mano); presa = mano
   }
-  const k = Math.cos(rad(f.divaricata ?? 0))
-  // divaricata: la gamba lontana appena staccata, perché in vista laterale si vedano due gambe
-  const aCoscia = T + 180 + an + (s === 'D' && f.divaricata ? 6 : 0)
+  const k = Math.cos(rad(f.divaricata ?? 0)) * (f.scorcioGambe ?? 1)
+  // divaricata: accenno di 3/4, la gamba lontana sfalsata perché in vista laterale si vedano le gambe aperte
+  const aCoscia = T + 180 + an + (s === 'D' && f.divaricata ? 12 : 0)
   const aGamba = aCoscia - gi
   const aPiede = aGamba + 90 - pi
   const ginocchio = add(bacino, dir(aCoscia), L.coscia * k)
@@ -175,7 +185,8 @@ export function scheletro(f: Fotogramma, mani: Scheletro['mani'] = f.mani ?? 'li
   const aTesta = T - f.collo
   const testa = add(collo, dir(aTesta), L.collo + L.testa * 0.6)
   const S = lato(f, 'S', bacino, spalla, T, mani)
-  const D = lato(f, 'D', bacino, spalla, T, mani, mani === 'terra' ? S.polso : S.presa)
+  const rif = mani === 'terra' ? S.polso : S.presa
+  const D = lato(f, 'D', bacino, spalla, T, mani, { x: rif.x + (f.manoDScarto ?? 0), y: rif.y })
   return { bacino, collo, testa, aTronco: T, aTesta, S, D, mani }
 }
 
@@ -251,6 +262,7 @@ export function interpola(a: Fotogramma, b: Fotogramma, t: number): Fotogramma {
     piedeS: n(a.piedeS, b.piedeS, 15), piedeD: n(a.piedeD, b.piedeD, 15),
     scapole: n(a.scapole, b.scapole, 0), divaricata: n(a.divaricata, b.divaricata, 0),
     scorcioBraccia: n(a.scorcioBraccia, b.scorcioBraccia, 1),
+    scorcioGambe: n(a.scorcioGambe, b.scorcioGambe, 1),
     bacino: a.bacino && b.bacino ? lerp(a.bacino, b.bacino, t) : a.bacino,
   }
 }
@@ -322,7 +334,7 @@ export function bisezione(fn: (x: number) => number, lo: number, hi: number, ite
 
 /** Limiti articolari (gradi) usati dai test di plausibilità. */
 export const LIMITI = {
-  scorcioBraccia: [0.5, 1], collo: [-45, 60], spalla: [-150, 190], gomito: [-150, 155], anca: [-45, 160], ginocchio: [0, 160], piede: [-30, 80], scapole: [-1, 1],
+  scorcioBraccia: [0.5, 1], scorcioGambe: [0.3, 1], collo: [-45, 60], spalla: [-150, 190], gomito: [-150, 155], anca: [-45, 160], ginocchio: [0, 160], piede: [-30, 80], scapole: [-1, 1],
 } as const
 
 // ---------------------------------------------------------------------------
@@ -350,8 +362,8 @@ export function muroX(p: Posa): number | undefined {
 }
 
 /** Trasformazione mondo → viewBox: scala uniforme (≤ 1) e centratura. */
-export function inquadra(p: Posa, opz: { margine?: number; massimo?: number } = {}): Inquadratura {
-  const cerchi = campioni(p).flatMap((t) => ingombri(posiziona(p, fotogrammaA(p, t))))
+export function inquadra(p: Posa, opz: { margine?: number; massimo?: number; t?: number } = {}): Inquadratura {
+  const cerchi = (opz.t === undefined ? campioni(p) : [opz.t]).flatMap((t) => ingombri(posiziona(p, fotogrammaA(p, t))))
   const b = riquadro(cerchi)
   const mx = muroX(p)
   if (mx !== undefined) { b.x0 = Math.min(b.x0, mx - 6); b.x1 = Math.max(b.x1, mx + 6) }
