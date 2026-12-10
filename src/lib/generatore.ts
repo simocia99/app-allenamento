@@ -405,7 +405,7 @@ function motivoPasso(skill: Skill, passo: number, p: Profilo): string | undefine
   return undefined
 }
 
-const NOTA_QUALITA = 'Qualità prima di tutto: fermati quando la forma cede (nelle tenute il RIR conta poco).'
+const NOTA_QUALITA = 'Qualità prima di tutto: fermati quando la forma cede.'
 const RISC_SKILL = 'Prima: 5–10 minuti di riscaldamento generale, con polsi e spalle.'
 
 /** Prescrizione del passo corrente: 3–4 serie all'obiettivo del passo, recuperi lunghi (lavoro di qualità neuromuscolare). */
@@ -414,7 +414,7 @@ export function prescrizionePasso(skill: Skill, passo: number, breve = false): P
   const iso = ps.obiettivo.tipo === 'secondi'
   return {
     esercizioId: ps.esercizioId, serie: breve ? 3 : 4, ripMin: ps.obiettivo.min, ripMax: ps.obiettivo.max, rir: 2, recuperoSec: 150,
-    nota: `Skill ${skill.nome}${iso ? ' – tenuta, i valori sono secondi' : ''}. ${NOTA_QUALITA} Proposta del passo successivo con 3 serie da ${ps.obiettivo.max}${iso ? ' s' : ' ripetizioni'}.`,
+    nota: `${iso ? 'Tenuta: i valori sono secondi. ' : ''}${NOTA_QUALITA} Con 3 serie da ${ps.obiettivo.max}${iso ? ' s' : ' ripetizioni'} ti propongo il passo successivo.`,
     skill: skill.id, ruolo: 'skill',
   }
 }
@@ -625,7 +625,8 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
     return out
   }
   // il blocco skill conta nella durata: il volume generico si dimensiona sul tempo che resta
-  const budget = modello.map((_, si) => durataMin - minutiPrescrizioni(costruisciBlocchi(si, new Set(), false)))
+  // (il potenziamento non si sottrae: sostituisce parte del volume generico del suo gruppo, vedi sotto)
+  const budget = modello.map((_, si) => durataMin - minutiPrescrizioni(costruisciBlocchi(si, new Set(), false).filter((pr) => pr.ruolo !== 'potenziamento')))
   const target = new Map<Gruppo, number>()
   for (const g of [...MAGGIORI, ...MINORI]) {
     if ((poolGruppo.get(g) ?? []).length === 0) {
@@ -733,6 +734,11 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
     const voci: Voce[] = []
     const presi = new Set<string>()
     const blocchi = costruisciBlocchi(si, presi, true) // aggiunge a `presi` gli esercizi del blocco: niente doppioni nella parte generica
+    // il potenziamento è lavoro vero per il suo gruppo: prende il posto di altrettante serie generiche nella seduta
+    for (const pr of blocchi) {
+      const g = pr.ruolo === 'potenziamento' ? perId.get(pr.esercizioId)?.gruppo : undefined
+      if (g && alloc[si].has(g)) alloc[si].set(g, Math.max(0, (alloc[si].get(g) ?? 0) - pr.serie))
+    }
     const firme = new Set<string>()
     const prendi = (e: Esercizio) => { presi.add(e.id); if (isComposto(e)) firme.add(chiave(e)) }
     for (const g of m.focus) {
@@ -830,34 +836,39 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
     // --- blocco skill in testa, potenziamento all'inizio della parte principale; poi si rientra nella durata ---
     let generico = esercizi.map((pr, i) => ({ pr, e: elenco[i].e, gruppo: elenco[i].gruppo }))
     const testa = blocchi.filter((pr) => pr.ruolo !== 'potenziamento')
-    let potenziamento = blocchi.filter((pr) => pr.ruolo === 'potenziamento')
+    const potenziamento = blocchi.filter((pr) => pr.ruolo === 'potenziamento')
     if (testa.length) testa[0] = { ...testa[0], nota: testa[0].nota ? `${RISC_SKILL} ${testa[0].nota}` : RISC_SKILL }
     if (blocchi.length) {
       const cardio = p.obiettivo === 'dimagrimento' ? 20 : 0
       const totale = () => minutiPrescrizioni([...testa, ...potenziamento, ...generico.map((x) => x.pr)]) + cardio
-      const accessorio = (e: Esercizio) => ['isolamento', 'core', 'mobilita'].includes(tipoEsercizio(e))
+      // accessori = isolamenti dei gruppi minori, core e mobilità (gli esercizi per gambe e gruppi maggiori restano)
+      const accessorio = (x: { e: Esercizio; gruppo: Gruppo | 'mobilita' }) =>
+        x.gruppo === 'mobilita' || ['core', 'mobilita'].includes(tipoEsercizio(x.e)) || (tipoEsercizio(x.e) === 'isolamento' && !MAGGIORI.includes(x.gruppo as Gruppo))
       for (let guard = 0; guard < 100 && totale() > durataMin; guard++) {
         // 1) accessori generici (dall'ultimo), tenendo almeno 2 esercizi generici
-        const idx = generico.map((x) => accessorio(x.e)).lastIndexOf(true)
+        const idx = generico.map(accessorio).lastIndexOf(true)
         if (idx >= 0 && generico.length > 2) { generico = generico.filter((_, k) => k !== idx); continue }
-        // 2) una serie in meno agli esercizi generici più voluminosi (fino a 3)  3) potenziamento della skill  4) idem fino a 2
-        const togliSerie = (min: number) => {
-          const grande = [...generico].filter((x) => x.pr.serie > min).sort((a, b) => b.pr.serie - a.pr.serie)[0]
-          if (grande) generico = generico.map((x) => (x === grande ? { ...x, pr: { ...x.pr, serie: x.pr.serie - 1 } } : x))
-          return !!grande
-        }
-        if (togliSerie(3)) continue
-        if (potenziamento.length) { potenziamento = []; continue }
-        if (togliSerie(2)) continue
-        // 5) propedeutica (se c'è il passo)  6) passo a 3 serie
+        // 2) una serie in meno agli esercizi generici più voluminosi (min 2); il potenziamento resta: sostituisce volume generico
+        const grande = [...generico].filter((x) => x.pr.serie > 2).sort((a, b) => b.pr.serie - a.pr.serie)[0]
+        if (grande) { generico = generico.map((x) => (x === grande ? { ...x, pr: { ...x.pr, serie: x.pr.serie - 1 } } : x)); continue }
+        // 3) potenziamento a 2 serie, poi via  4) propedeutica (se c'è il passo)  5) passo a 3 serie
+        const iPot = potenziamento.findIndex((pr) => pr.serie > 2)
+        if (iPot >= 0) { potenziamento[iPot] = { ...potenziamento[iPot], serie: 2 }; continue }
+        if (potenziamento.length) { potenziamento.pop(); continue }
         const iProp = testa.findIndex((pr) => pr.ruolo === 'propedeutica')
         if (iProp >= 0 && testa.some((pr) => pr.ruolo === 'skill')) { testa.splice(iProp, 1); continue }
         const iPasso = testa.findIndex((pr) => pr.ruolo === 'skill' && pr.serie > 3)
         if (iPasso >= 0) { testa[iPasso] = { ...testa[iPasso], serie: 3 }; continue }
+        // 6) ultima risorsa: l'ultimo esercizio generico, tenendone almeno 2
+        if (generico.length > 2) { generico = generico.slice(0, -1); continue }
         break
       }
     }
     for (const x of generico) volumeSlot.set(x.gruppo, (volumeSlot.get(x.gruppo) ?? 0) + x.pr.serie)
+    for (const pr of potenziamento) {
+      const g = perId.get(pr.esercizioId)?.gruppo
+      if (g) volumeSlot.set(g, (volumeSlot.get(g) ?? 0) + pr.serie)
+    }
 
     const sed: SedutaTpl = { nome: m.nome, focus: [...m.focus], esercizi: [...testa, ...potenziamento, ...generico.map((x) => x.pr)] }
     if (p.obiettivo === 'dimagrimento') {
@@ -871,7 +882,7 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
   // --- controlli finali: volume e durata ---
   for (const g of MAGGIORI) {
     const v = volumeSlot.get(g) ?? 0
-    if (target.has(g) && v < vMin) avviso(`Volume per ${g} sotto il minimo consigliato (${v} serie a settimana su ${vMin}): pochi esercizi disponibili con la tua attrezzatura.`)
+    if (target.has(g) && v < vMin) avviso(`Volume per ${g} sotto il minimo consigliato (${v} serie a settimana su ${vMin}): ${attive.length ? 'il blocco skill occupa parte di ogni seduta. Se vuoi più volume, allunga le sedute o aggiungi un giorno.' : 'pochi esercizi disponibili con la tua attrezzatura.'}`)
   }
   const durate = sedute.map((sd) => Math.round(sd.esercizi.reduce((a, pr) => a + (pr.serie * (pr.recuperoSec + 40)) / 60, 0) + (sd.cardio?.minuti ?? 0)))
   const maxDurata = Math.max(0, ...durate)

@@ -81,8 +81,11 @@ describe('blocco skill', () => {
         expect(passo.recuperoSec).toBeGreaterThanOrEqual(120)
         expect(passo.recuperoSec).toBeLessThanOrEqual(180)
         expect(passo.nota).toMatch(/qualità prima di tutto: fermati quando la forma cede/i)
-        expect(prop.ruolo).toBe('propedeutica')
-        expect(SKILL.front_lever.propedeutiche).toContain(prop.esercizioId)
+        // con sedute corte la propedeutica è l'ultima cosa che si taglia prima del passo (dopo accessori, serie generiche e potenziamento)
+        if (durataMin >= 60 || prop.ruolo) {
+          expect(prop.ruolo).toBe('propedeutica')
+          expect(SKILL.front_lever.propedeutiche).toContain(prop.esercizioId)
+        }
         const pot = s.esercizi.filter((pr) => pr.ruolo === 'potenziamento')
         expect(pot.length).toBeLessThanOrEqual(1)
         for (const x of pot) expect(SKILL.front_lever.potenziamento).toContain(x.esercizioId)
@@ -93,6 +96,15 @@ describe('blocco skill', () => {
       }
       // con 60+ minuti c'è spazio anche per il potenziamento
       if (durataMin >= 60) expect(conBlocco.some((s) => s.esercizi.some((x) => x.ruolo === 'potenziamento'))).toBe(true)
+    }
+  })
+
+  it('il potenziamento conta come volume del suo gruppo e le gambe non vengono tagliate come accessori', () => {
+    for (const giorni of [3, 4] as const) {
+      const piano = generaPiano(conSkill({ giorni }, ['front_lever']), ESERCIZI, undefined, { front_lever: 0 })
+      const serie = (g: string) => tutte(piano).filter((pr) => pr.ruolo !== 'skill' && pr.ruolo !== 'propedeutica' && es(pr.esercizioId).gruppo === g).reduce((a, pr) => a + pr.serie, 0)
+      expect(piano.avvisi.some((a) => a.startsWith('Volume per dorso')), piano.avvisi.join('\n')).toBe(false)
+      for (const g of ['dorso', 'quadricipiti', 'femorali', 'glutei']) expect(serie(g), `${g} ${giorni}gg`).toBeGreaterThanOrEqual(6)
     }
   })
 
