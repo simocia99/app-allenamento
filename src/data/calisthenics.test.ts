@@ -4,7 +4,7 @@ import { ESERCIZI, perId } from './esercizi'
 import { MUSCOLI } from './muscoli'
 import { DESCRIZIONE_POSE, ESERCIZI_CALI, FONTI_CALI, INTEGRAZIONI, POSE_RICHIESTE, RIMAPPA_ATTREZZO, SKILL } from './calisthenics'
 import { inSecondi } from '../lib/prescrizione'
-import { idoneoPrincipale } from '../lib/generatore'
+import { generaPiano, idoneoPrincipale } from '../lib/generatore'
 import type { Profilo } from '../types'
 
 const SKILL_ID: SkillId[] = ['planche', 'front_lever', 'back_lever', 'verticale', 'l_sit', 'muscle_up', 'bandiera', 'pistol_squat']
@@ -52,6 +52,8 @@ describe('SKILL', () => {
     expect(SKILL.back_lever.zone).toEqual(expect.arrayContaining(['gomito', 'spalla']))
     expect(SKILL.muscle_up.zone).toEqual(expect.arrayContaining(['gomito', 'spalla']))
     expect(SKILL.pistol_squat.zone).toContain('ginocchio')
+    expect(SKILL.bandiera.zone).toContain('schiena_bassa')
+    for (const id of ['cali_bandiera_supporto', 'cali_tuck_flag', 'cali_straddle_flag', 'cali_bandiera']) expect(perId.get(id)!.zone).toContain('schiena_bassa')
   })
 
   it.each(SKILL_ID)('%s: ogni id referenziato esiste nel catalogo unito', (id) => {
@@ -160,6 +162,25 @@ describe('dotazione', () => {
       expect(NUOVI_ATTREZZI, e.id).not.toContain(e.attrezzo)
       expect(e.istruzioni.join(' '), e.id).not.toMatch(/sbarra per (le )?trazioni|appenditi a una sbarra/i)
     }
+  })
+  it('solo palestra: mai anelli o paralleline, sì sbarra e parallele', () => {
+    const p = { ...BASE, dotazione: ['palestra'] } as Profilo
+    const idonei = ESERCIZI.filter((x) => idoneoPrincipale(x, p))
+    for (const e of idonei) expect(['anelli', 'paralleline'], e.id).not.toContain(e.attrezzo)
+    expect(idonei.some((e) => e.attrezzo === 'sbarra')).toBe(true)
+    expect(idonei.some((e) => e.attrezzo === 'parallele')).toBe(true)
+    for (const obiettivo of ['massa', 'forza', 'dimagrimento'] as const) {
+      const piano = generaPiano({ ...p, obiettivo }, ESERCIZI)
+      for (const s of piano.sedute) for (const pr of s.esercizi) expect(['anelli', 'paralleline'], pr.esercizioId).not.toContain(perId.get(pr.esercizioId)!.attrezzo)
+    }
+  })
+  it('pseudo planche push-up solo nel blocco skill', () => {
+    expect(perId.get('cali_pseudo_planche_push_up')!.categoria).toBe('skill')
+    expect(SKILL.planche.propedeutiche).toContain('cali_pseudo_planche_push_up')
+  })
+  it('French press alla sbarra richiede la sbarra', () => {
+    expect(RIMAPPA_ATTREZZO.Body_Tricep_Press).toBe('sbarra')
+    expect(perId.get('Body_Tricep_Press')!.attrezzo).toBe('sbarra')
   })
   it('le skill e le propedeutiche tecniche non entrano nella scheda generica', () => {
     const p = { ...BASE, dotazione: ['palestra', 'corpo_libero', 'sbarra', 'anelli', 'parallele', 'paralleline'] } as Profilo
