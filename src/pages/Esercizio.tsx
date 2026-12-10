@@ -7,6 +7,7 @@ import { BIO_GRUPPI, BIO_PATTERN } from '../data/biomeccanica.it'
 import { NOME_ATTREZZO, NOME_CATEGORIA, NOME_GRUPPO, NOME_LIVELLO } from '../data/etichette'
 import MappaCorpo from '../components/MappaCorpo'
 import AnimazioneEsercizio from '../components/AnimazioneEsercizio'
+import { MiniaturaManichino } from '../components/Manichino'
 import { alternative } from '../lib/generatore'
 import { db } from '../lib/db'
 import { imgUrl } from '../lib/immagini'
@@ -89,7 +90,7 @@ export default function Esercizio() {
       </div>
 
       <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
-      <div className="mt-4"><AnimazioneEsercizio immagini={e.immagini} nome={e.nome} /></div>
+      <div className="mt-4"><AnimazioneEsercizio immagini={e.immagini} nome={e.nome} posa={e.posa} muscoli={{ primari: e.primari, secondari: e.secondari }} /></div>
 
       <ul className="mt-4 flex flex-wrap gap-2" aria-label="Caratteristiche">
         <Chip>{NOME_GRUPPO[e.gruppo]}</Chip>
@@ -120,6 +121,23 @@ export default function Esercizio() {
               </li>
             ))}
           </ol>
+        </Card>
+      )}
+
+      {((e.errori?.length ?? 0) > 0 || (e.sicurezza?.length ?? 0) > 0) && (
+        <Card titolo="Errori e sicurezza">
+          {(e.errori?.length ?? 0) > 0 && (
+            <>
+              <h3 className="font-medium text-slate-900">Errori da evitare</h3>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-700">{e.errori!.map((t) => <li key={t}>{t}</li>)}</ul>
+            </>
+          )}
+          {(e.sicurezza?.length ?? 0) > 0 && (
+            <>
+              <h3 className={`${(e.errori?.length ?? 0) > 0 ? 'mt-5 ' : ''}font-medium text-slate-900`}>Per allenarti in sicurezza</h3>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-700">{e.sicurezza!.map((t) => <li key={t}>{t}</li>)}</ul>
+            </>
+          )}
         </Card>
       )}
 
@@ -167,6 +185,7 @@ export default function Esercizio() {
                 <Link to={`/esercizio/${encodeURIComponent(a.id)}`} className="-mx-2 flex min-h-[56px] items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-white/60">
                   {a.immagini[0]
                     ? <span className="relative isolate h-12 w-16 shrink-0 overflow-hidden rounded-2xl bg-acciaio-500"><img crossOrigin="anonymous" src={imgUrl(a.immagini[0])} alt="" loading="lazy" className="foto-tonata h-full w-full object-cover" /><span className="velo-acciaio" /></span>
+                    : a.posa ? <MiniaturaManichino posa={a.posa} primari={a.primari} className="h-12 w-16" />
                     : <span className="h-12 w-16 shrink-0 rounded-2xl bg-acciaio-300" aria-hidden="true" />}
                   <span>
                     <span className="block font-medium text-slate-900">{a.nome}</span>

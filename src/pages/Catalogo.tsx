@@ -7,6 +7,7 @@ import MappaCorpo, { NOME_REGIONE } from '../components/MappaCorpo'
 import { imgUrl } from '../lib/immagini'
 import type { Esercizio } from '../types'
 import { IconaAvanti, IconaCerca } from '../components/Icone'
+import { MiniaturaManichino } from '../components/Manichino'
 
 const PAGINA = 60
 
@@ -25,6 +26,7 @@ const select = 'campo mt-1 min-h-[44px] rounded-full px-3 text-sm'
 
 function Miniatura({ e }: { e: Esercizio }) {
   const [ko, setKo] = useState(false)
+  if (!e.immagini[0] && e.posa) return <MiniaturaManichino posa={e.posa} primari={e.primari} className="h-[60px] w-[76px]" />
   if (!e.immagini[0] || ko) return <div className="h-[60px] w-[76px] shrink-0 rounded-2xl bg-gradient-to-br from-acciaio-300 to-acciaio-500" aria-hidden="true" />
   return (
     <span className="relative isolate h-[60px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-acciaio-500" aria-hidden="true">

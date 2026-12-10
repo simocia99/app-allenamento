@@ -187,7 +187,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
 
       {!sulCardio && pr && prSett && (
         <div className="mt-4">
-          <div className="mt-1"><AnimazioneEsercizio immagini={esercizio?.immagini ?? []} nome={esercizio?.nome} /></div>
+          <div className="mt-1"><AnimazioneEsercizio immagini={esercizio?.immagini ?? []} nome={esercizio?.nome} posa={esercizio?.posa} muscoli={esercizio ? { primari: esercizio.primari, secondari: esercizio.secondari } : undefined} /></div>
           <h2 className="mt-4 text-[22px] font-normal leading-tight tracking-tight text-slate-900"><Link to={`/esercizio/${pr.esercizioId}`} className="underline decoration-slate-400 underline-offset-4">{esercizio?.nome ?? pr.esercizioId}</Link></h2>
           <p className="mt-1 text-lg text-slate-700">{formatPrescrizione(prSett, sec)}</p>
           {prSett.nota && <p className="text-sm text-slate-600">{prSett.nota}</p>}

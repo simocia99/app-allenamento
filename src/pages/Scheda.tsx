@@ -10,6 +10,7 @@ import { seduteCompletate, sostituisciEsercizio } from '../lib/sessione'
 import { formatPrescrizione, inSecondi } from '../lib/prescrizione'
 import { minutiStimati } from '../lib/home'
 import { imgUrl } from '../lib/immagini'
+import { MiniaturaManichino } from '../components/Manichino'
 import { IconaAvanti, IconaCalendario, IconaOrologio } from '../components/Icone'
 
 const primario = 'btn-primario'
@@ -121,6 +122,7 @@ export default function Scheda() {
                   <div className="flex gap-3">
                     {e?.immagini[0]
                       ? <span aria-hidden="true" className="relative isolate h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-acciaio-500"><img crossOrigin="anonymous" src={imgUrl(e.immagini[0])} alt="" loading="lazy" className="foto-tonata h-full w-full object-cover" /><span className="velo-acciaio" /></span>
+                      : e?.posa ? <MiniaturaManichino posa={e.posa} primari={e.primari} className="h-14 w-14" />
                       : <span aria-hidden="true" className="h-14 w-14 shrink-0 rounded-2xl bg-acciaio-300" />}
                     <div className="min-w-0">
                       <Link to={`/esercizio/${pr.esercizioId}`} className="text-[17px] font-medium leading-snug text-slate-900 underline decoration-slate-400 underline-offset-4">{e?.nome ?? pr.esercizioId}</Link>
