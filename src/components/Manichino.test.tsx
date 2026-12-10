@@ -2,7 +2,7 @@
 import '@testing-library/jest-dom/vitest'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import Manichino, { tempoPosa } from './Manichino'
+import Manichino, { COLORE, contrasto, tempoPosa } from './Manichino'
 
 function movimentoRidotto(ridotto: boolean) {
   vi.stubGlobal('matchMedia', (q: string) => ({
@@ -50,7 +50,7 @@ describe('Manichino', () => {
     const fill = (m: string) => container.querySelector(`[data-muscolo="${m}"]`)?.getAttribute('fill')
     expect(fill('chest')).toBe('#dc2626')
     expect(fill('shoulders')).toBe('#dc2626')
-    expect(fill('triceps')).toBe('#f59e0b')
+    expect(fill('triceps')).toBe(COLORE.secondario)
     expect(fill('quadriceps')).not.toBe('#dc2626')
     expect(screen.getByText('Muscoli principali')).toBeInTheDocument()
     expect(screen.getByText('Muscoli secondari')).toBeInTheDocument()
@@ -70,11 +70,13 @@ describe('Manichino', () => {
     expect(svg.getAttribute('data-t')).toBe('0.00')
     act(() => { vi.advanceTimersByTime(1600) })
     expect(Number(svg.getAttribute('data-t'))).toBeGreaterThan(0.9)
-    fireEvent.click(screen.getByRole('button', { name: 'Metti in pausa l’animazione' }))
+    const btn = screen.getByRole('button', { name: 'Pausa animazione' })
+    expect(btn).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(btn)
     const fermo = svg.getAttribute('data-t')
     act(() => { vi.advanceTimersByTime(800) })
     expect(svg.getAttribute('data-t')).toBe(fermo)
-    expect(screen.getByRole('button', { name: 'Riproduci l’animazione' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Pausa animazione' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('rispetta prefers-reduced-motion: nessuna animazione né pulsante', () => {
@@ -98,4 +100,43 @@ describe('Manichino', () => {
     render(<Manichino posa="pike_push_up" titolo="Pike" fotogramma={1} />)
     expect(screen.getByRole('img', { name: 'Pike' }).getAttribute('data-t')).toBe('1.00')
   })
+
+  it('contrasto: principali e bordo dei secondari ≥ 3:1 sulla figura; i secondari hanno un contorno', () => {
+    expect(contrasto(COLORE.primario, COLORE.pelle)).toBeGreaterThanOrEqual(3)
+    expect(contrasto(COLORE.secondarioBordo, COLORE.pelle)).toBeGreaterThanOrEqual(3)
+    movimentoRidotto(false)
+    const { container } = render(<Manichino posa="full_planche" titolo="P" muscoli={{ primari: ['shoulders'], secondari: ['triceps'] }} />)
+    expect(container.querySelector('[data-muscolo="triceps"]')?.getAttribute('stroke')).toBe(COLORE.secondarioBordo)
+  })
+
+  it('i muscoli del busto evidenziati restano visibili sopra il braccio vicino', () => {
+    movimentoRidotto(false)
+    const { container } = render(<Manichino posa="l_sit" titolo="L" muscoli={{ primari: ['abdominals'], secondari: [] }} />)
+    expect(container.querySelector('[data-sopra="abdominals"]')).not.toBeNull()
+    expect(container.querySelector('[data-sopra="chest"]')).toBeNull()
+  })
+
+  it('id del gradiente unici per ogni figura', () => {
+    movimentoRidotto(false)
+    const { container } = render(<><Manichino posa="l_sit" titolo="a" /><Manichino posa="l_sit" titolo="b" /></>)
+    const ids = [...container.querySelectorAll('linearGradient')].map((g) => g.id)
+    expect(new Set(ids).size).toBe(2)
+  })
+
+  it('lato lontano al 70% e vista frontale senza naso nelle bandiere', () => {
+    movimentoRidotto(false)
+    const { container } = render(<Manichino posa="bandiera" titolo="F" />)
+    expect(container.querySelector('[data-lato="lontano"]')?.getAttribute('opacity')).toBe('0.7')
+    expect(container.querySelector('[data-parte="naso"]')).toBeNull()
+    cleanup()
+    const r = render(<Manichino posa="l_sit" titolo="L" />)
+    expect(r.container.querySelector('[data-parte="naso"]')).not.toBeNull()
+  })
+
+  it('la legenda sta sotto la figura, non sopra', () => {
+    movimentoRidotto(false)
+    render(<Manichino posa="l_sit" titolo="L" muscoli={{ primari: ['abdominals'], secondari: [] }} />)
+    expect(screen.getByRole('list', { name: 'Legenda' }).className).not.toMatch(/absolute/)
+  })
 })
+

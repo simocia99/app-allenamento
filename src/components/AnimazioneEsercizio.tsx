@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { imgUrl } from '../lib/immagini'
 import { IconaPausa, IconaPlay } from './Icone'
-import Manichino, { type MuscoliManichino } from './Manichino'
+import Manichino, { LegendaMuscoli, type MuscoliManichino } from './Manichino'
 import { POSE } from '../data/pose'
 
 function preferisceMenoMovimento(): boolean {
@@ -33,9 +33,12 @@ function FiguraEsercizio({ posa, nome, muscoli }: { posa: string; nome: string; 
   const box = 'relative aspect-[3/2] w-full overflow-hidden rounded-[28px] bg-gradient-to-b from-white/95 to-acciaio-200/80 shadow-vetro'
   if (ridotto && n > 1) {
     return (
-      <div className="grid grid-cols-2 gap-2">
-        <div className={box}><Manichino posa={posa} fotogramma={0} titolo={`${nome}: posizione iniziale`} muscoli={muscoli} legenda={false} className="h-full w-full" /></div>
-        <div className={box}><Manichino posa={posa} fotogramma={n - 1} titolo={`${nome}: posizione finale`} muscoli={muscoli} legenda={false} className="h-full w-full" /></div>
+      <div>
+        <div className="grid grid-cols-2 gap-2">
+          <div className={box}><Manichino posa={posa} fotogramma={0} titolo={`${nome}: posizione iniziale`} muscoli={muscoli} legenda={false} className="h-full w-full" /></div>
+          <div className={box}><Manichino posa={posa} fotogramma={n - 1} titolo={`${nome}: posizione finale`} muscoli={muscoli} legenda={false} className="h-full w-full" /></div>
+        </div>
+        {muscoli && <LegendaMuscoli className="mt-2 px-1" />}
       </div>
     )
   }
@@ -96,9 +99,9 @@ function Foto({ immagini, nome }: { immagini: string[]; nome: string }) {
       ))}
       <div className="velo-acciaio bg-[#4f6b88]/20" aria-hidden="true" />
       <button type="button" onClick={() => setInPlay((v) => !v)} aria-pressed={!inPlay}
-        aria-label={inPlay ? 'Metti in pausa l’animazione' : 'Riproduci l’animazione'}
+        aria-label="Pausa animazione"
         className="vetro-forte absolute bottom-3 right-3 flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium text-slate-900">
-        {inPlay ? <><IconaPausa size={16} />Pausa</> : <><IconaPlay size={16} />Riproduci</>}
+        {inPlay ? <IconaPausa size={16} /> : <IconaPlay size={16} />}Pausa
       </button>
     </div>
   )
