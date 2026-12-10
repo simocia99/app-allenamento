@@ -95,7 +95,8 @@ function nuovoId(seed: number): string {
 const RANGO: Record<Livello, number> = { principiante: 0, intermedio: 1, avanzato: 2 }
 
 const ATTREZZI_DOTAZIONE: Record<Dotazione, Attrezzo[] | 'tutti'> = {
-  palestra: 'tutti',
+  // la palestra tipica ha sbarra e parallele, non sempre anelli e paralleline (vanno indicati a parte)
+  palestra: ['bilanciere', 'manubri', 'cavi', 'macchine', 'kettlebell', 'elastici', 'corpo_libero', 'palla_medica', 'fitball', 'foam_roller', 'bilanciere_ez', 'altro', 'sbarra', 'parallele'],
   manubri: ['manubri', 'corpo_libero'],
   corpo_libero: ['corpo_libero'],
   elastici: ['elastici'],

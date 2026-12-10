@@ -147,7 +147,7 @@ const planche: Esercizio[] = [
   }),
   es({
     id: 'cali_pseudo_planche_push_up', nome: 'Piegamenti in pseudo planche', nomeEn: 'Pseudo planche push-up',
-    gruppo: 'petto', pattern: 'spinta_orizzontale', livello: 'intermedio', attrezzo: 'corpo_libero', attrezziAlternativi: ['paralleline'], categoria: 'strength',
+    gruppo: 'petto', pattern: 'spinta_orizzontale', livello: 'intermedio', attrezzo: 'corpo_libero', attrezziAlternativi: ['paralleline'],
     primari: ['chest', 'shoulders'], secondari: ['triceps', 'abdominals', 'forearms'], zone: ZONE_PLANCHE,
     istruzioni: [
       'Plank con le mani all’altezza delle anche, dita verso l’esterno o all’indietro, spalle portate avanti oltre i polsi.',
@@ -723,7 +723,7 @@ const muscleUp: Esercizio[] = [
 // ---------------------------------------------------------------------------
 const FLAG_PRIMARI = ['lats', 'shoulders', 'abdominals']
 const FLAG_SECONDARI = ['triceps', 'forearms', 'glutes', 'abductors', 'traps']
-const ZONE_FLAG: Zona[] = ['spalla', 'gomito', 'polso']
+const ZONE_FLAG: Zona[] = ['spalla', 'gomito', 'polso', 'schiena_bassa']
 const FLAG_PRESA = 'Afferra il palo con le mani più larghe delle spalle: la mano in alto tira (presa prona), quella in basso spinge (presa supina o neutra) con il braccio teso.'
 
 const bandiera: Esercizio[] = [
@@ -828,6 +828,7 @@ export const RIMAPPA_ATTREZZO: Record<string, Attrezzo> = {
   Gironda_Sternum_Chins: 'sbarra',
   Hanging_Leg_Raise: 'sbarra',
   Hanging_Pike: 'sbarra',
+  Body_Tricep_Press: 'sbarra',
   Gorilla_Chin_Crunch: 'sbarra',
   Wind_Sprints: 'sbarra',
   'V-Bar_Pullup': 'sbarra',
@@ -918,7 +919,7 @@ export const SKILL: Record<SkillId, Skill> = {
   bandiera: {
     id: 'bandiera', nome: 'Bandiera', nomeEn: 'Human flag',
     descrizione: 'Corpo orizzontale di fianco a un palo verticale: un braccio tira e l’altro spinge. Serve un palo fisso e robusto o una spalliera (nella dotazione conta come “sbarra”).',
-    attrezzi: [['sbarra']], zone: ['spalla', 'gomito', 'polso'], livelloMinimo: 'intermedio',
+    attrezzi: [['sbarra']], zone: ZONE_FLAG, livelloMinimo: 'intermedio',
     passi: [sec('cali_bandiera_supporto', 10, 20), sec('cali_tuck_flag', 5, 10), sec('cali_straddle_flag', 5, 10), sec('cali_bandiera', 5, 10)],
     propedeutiche: ['Side_Bridge', 'cali_active_hang', 'cali_pike_hold'],
     potenziamento: ['Pullups', 'cali_pike_push_up', 'Side_Jackknife'],
