@@ -43,10 +43,14 @@ export interface Fotogramma {
   mani?: 'presa' | 'terra' | 'libere'
   /** Divaricata delle gambe sul piano orizzontale (gradi): in vista laterale le gambe appaiono di scorcio. */
   divaricata?: number
+  /** Solo l'omero di scorcio (gomiti aperti di lato, es. tripode nella HSPU): fattore 0,3–1. */
+  scorcioOmero?: number
   /** Gambe di scorcio verso chi guarda (es. ginocchia al petto nella tuck flag, vista frontale): fattore 0,3–1. */
   scorcioGambe?: number
   /** Arciere: la mano del braccio teso appoggia più avanti (unità lungo x) rispetto a quella vicina. */
   manoDScarto?: number
+  /** Come manoDScarto, in verticale (negativo = più in alto): con la sbarra, la presa lontana lungo la sbarra vista di 3/4. */
+  manoDScartoY?: number
   /** Gomiti aperti di lato: in vista laterale le braccia appaiono accorciate (fattore 0,5–1). */
   scorcioBraccia?: number
   /** Braccio lontano teso di lato verso il punto d'appoggio della mano vicina (arciere): disegnato di scorcio. */
@@ -131,7 +135,7 @@ function lato(f: Fotogramma, s: 'S' | 'D', bacino: Punto, spalla: Punto, T: numb
   const aBraccio = T + 180 + sp
   const aAvamb = aBraccio + go
   const kb = f.scorcioBraccia ?? 1
-  let gomito = add(spalla, dir(aBraccio), L.braccio * kb)
+  let gomito = add(spalla, dir(aBraccio), L.braccio * kb * (f.scorcioOmero ?? 1))
   let polso = add(gomito, dir(aAvamb), L.avambraccio * kb)
   let aA = aAvamb
   if (s === 'D' && f.braccioDTeso && bersaglio) {
@@ -186,7 +190,7 @@ export function scheletro(f: Fotogramma, mani: Scheletro['mani'] = f.mani ?? 'li
   const testa = add(collo, dir(aTesta), L.collo + L.testa * 0.6)
   const S = lato(f, 'S', bacino, spalla, T, mani)
   const rif = mani === 'terra' ? S.polso : S.presa
-  const D = lato(f, 'D', bacino, spalla, T, mani, { x: rif.x + (f.manoDScarto ?? 0), y: rif.y })
+  const D = lato(f, 'D', bacino, spalla, T, mani, { x: rif.x + (f.manoDScarto ?? 0), y: rif.y + (f.manoDScartoY ?? 0) })
   return { bacino, collo, testa, aTronco: T, aTesta, S, D, mani }
 }
 
@@ -262,7 +266,8 @@ export function interpola(a: Fotogramma, b: Fotogramma, t: number): Fotogramma {
     piedeS: n(a.piedeS, b.piedeS, 15), piedeD: n(a.piedeD, b.piedeD, 15),
     scapole: n(a.scapole, b.scapole, 0), divaricata: n(a.divaricata, b.divaricata, 0),
     scorcioBraccia: n(a.scorcioBraccia, b.scorcioBraccia, 1),
-    scorcioGambe: n(a.scorcioGambe, b.scorcioGambe, 1),
+    scorcioGambe: n(a.scorcioGambe, b.scorcioGambe, 1), scorcioOmero: n(a.scorcioOmero, b.scorcioOmero, 1),
+    manoDScarto: n(a.manoDScarto, b.manoDScarto, 0), manoDScartoY: n(a.manoDScartoY, b.manoDScartoY, 0),
     bacino: a.bacino && b.bacino ? lerp(a.bacino, b.bacino, t) : a.bacino,
   }
 }
@@ -334,7 +339,7 @@ export function bisezione(fn: (x: number) => number, lo: number, hi: number, ite
 
 /** Limiti articolari (gradi) usati dai test di plausibilità. */
 export const LIMITI = {
-  scorcioBraccia: [0.5, 1], scorcioGambe: [0.3, 1], collo: [-45, 60], spalla: [-150, 190], gomito: [-150, 155], anca: [-45, 160], ginocchio: [0, 160], piede: [-30, 80], scapole: [-1, 1],
+  scorcioBraccia: [0.5, 1], scorcioGambe: [0.3, 1], scorcioOmero: [0.3, 1], collo: [-45, 60], spalla: [-180, 190], gomito: [-150, 155], anca: [-45, 160], ginocchio: [0, 160], piede: [-30, 80], scapole: [-1, 1],
 } as const
 
 // ---------------------------------------------------------------------------

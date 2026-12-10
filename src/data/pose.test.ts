@@ -68,6 +68,7 @@ describe('pose del manichino', () => {
       dentro(f.scapole, LIMITI.scapole, 'scapole')
       dentro(f.scorcioBraccia, LIMITI.scorcioBraccia, 'scorcioBraccia')
       dentro(f.scorcioGambe, LIMITI.scorcioGambe, 'scorcioGambe')
+      dentro(f.scorcioOmero, LIMITI.scorcioOmero, 'scorcioOmero')
     }
   })
 
@@ -111,7 +112,9 @@ describe('pose del manichino', () => {
       } else if (p.attrezzo === 'palo') {
         expect(Math.abs(s.D.presa.x - s.S.presa.x)).toBeLessThan(1)
       } else {
-        expect(dist(s.D.presa, s.S.presa)).toBeLessThan(1.5)
+        // presa larga dell'arciere: la mano lontana sta sul tratto di sbarra visto di 3/4
+        const presaD = { x: s.S.presa.x + (f.manoDScarto ?? 0), y: s.S.presa.y + (f.manoDScartoY ?? 0) }
+        expect(dist(s.D.presa, presaD)).toBeLessThan(1.5)
       }
     }
   })
@@ -186,7 +189,10 @@ describe('pose del manichino', () => {
 
     it('HSPU negativa: in basso la testa arriva davanti alle mani, vicino a terra', () => {
       const s = fr('hspu_negativo', 1)
-      expect(s.testa.x).toBeLessThanOrEqual(s.S.polso.x - 8)
+      expect(s.testa.x).toBeLessThanOrEqual(s.S.polso.x - 16)
+      // tripode: avambracci quasi verticali, gomito sopra il polso (non appoggiati a terra)
+      expect(Math.abs(s.S.gomito.x - s.S.polso.x)).toBeLessThan(9)
+      expect(s.S.polso.y - s.S.gomito.y).toBeGreaterThan(15)
       expect(s.testa.y + L.testa).toBeGreaterThan(-4)
     })
 
@@ -215,8 +221,16 @@ describe('pose del manichino', () => {
 
     it('archer push-up: la mano del braccio teso appoggia a terra, lontana dall’altra', () => {
       const s = fr('archer_push_up', 1)
-      expect(Math.abs(s.D.polso.x - s.S.polso.x)).toBeGreaterThanOrEqual(10)
+      expect(Math.abs(s.D.polso.x - s.S.polso.x)).toBeGreaterThanOrEqual(25)
       expect(Math.abs(s.D.polso.y - s.S.polso.y)).toBeLessThan(1.5)
+      expect(dist(s.D.spalla, s.D.polso)).toBeGreaterThanOrEqual(0.75 * (L.braccio + L.avambraccio))
+    })
+
+    it('archer pull-up: il braccio teso impugna la sbarra lontano dall’altra mano ed è ben visibile', () => {
+      const s = fr('archer_pull_up', 1)
+      expect(dist(s.D.presa, s.S.presa)).toBeGreaterThanOrEqual(25)
+      expect(dist(s.D.spalla, s.D.polso)).toBeGreaterThanOrEqual(0.6 * (L.braccio + L.avambraccio))
+      expect(s.testa.y).toBeLessThan(s.S.presa.y)
     })
 
     it('miniature: inquadrano solo il fotogramma rappresentativo (figura più grande)', () => {

@@ -173,7 +173,7 @@ const GREZZE: Record<string, Grezza> = {
     latoVicino: 'D',
     f: [
       { mani: 'terra', tronco: 100, spalle: 80, piedi: 0, vincoli: ['gambe'] },
-      { mani: 'terra', tronco: 95, spallaS: -5, gomitoS: 95, spallaD: 80, braccioDTeso: true, manoDScarto: 15, piedi: 0, vincoli: ['gambe'] },
+      { mani: 'terra', tronco: 95, spallaS: -5, gomitoS: 95, spallaD: 80, braccioDTeso: true, manoDScarto: 52, piedi: 0, vincoli: ['gambe'] },
     ],
   },
   ring_push_up: {
@@ -197,7 +197,7 @@ const GREZZE: Record<string, Grezza> = {
     attrezzo: 'sbarra', latoVicino: 'D', rappresentativo: 1,
     f: [
       { ...appeso, scapole: -1, vincoli: ['equilibrio'] },
-      { tronco: 190, spallaS: -25, gomitoS: 140, spallaD: 150, braccioDTeso: true, scapole: -1, anche: 10, piedi: 40, vincoli: ['equilibrio'] },
+      { tronco: 190, spallaS: -25, gomitoS: 140, spallaD: 150, braccioDTeso: true, manoDScarto: -36, manoDScartoY: 6, scapole: -1, anche: 10, piedi: 40, vincoli: ['equilibrio'] },
     ],
   },
   l_hang: { attrezzo: 'sbarra', f: [{ tronco: 190, spalle: 170, anche: 82, piedi: PUNTE, scapole: -1, vincoli: ['equilibrio'] }] },
@@ -254,8 +254,10 @@ const GREZZE: Record<string, Grezza> = {
   hspu_negativo: {
     attrezzo: 'muro', muro: 'destra',
     f: [
-      { mani: 'terra', tronco: 358, spalle: 180, piedi: 30 },
-      { mani: 'terra', tronco: 350, spalle: 172, gomiti: 76, scorcioBraccia: 0.7, piedi: 30, vincoli: ['muro'] },
+      // spalle −180 = braccia sopra la testa come 180, ma l'animazione scende dal lato del muro (gomiti indietro)
+      { mani: 'terra', tronco: 358, spalle: -180, piedi: 30 },
+      // tripode: omero di scorcio (gomiti aperti di lato e indietro), avambracci verticali, testa davanti alle mani
+      { mani: 'terra', tronco: 350, spalle: -90, gomiti: -80, scorcioOmero: 0.7, piedi: 30, vincoli: ['muro'] },
     ],
   },
   // ---- L-sit (alle paralleline) ----
