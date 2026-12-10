@@ -274,6 +274,13 @@ function Attrezzo({ p, s0, muroX, scala, davanti, gradiente }: { p: Posa; s0: Sc
     if (p.attrezzo === 'paralleline') {
       out.push(<path key="piedini" d={`M-12,0 L-7,${-h} M12,0 L7,${-h}`} stroke={COLORE.attrezzoTenue} strokeWidth={sw(2.4)} fill="none" strokeLinecap="round" />)
     }
+    // presa larga (arciere): la sbarra vista di 3/4, un tratto che si allontana fino alla mano lontana
+    const larga = p.fotogrammi.find((f) => f.manoDScartoY !== undefined)
+    if (larga && (p.attrezzo === 'sbarra' || p.attrezzo === 'sbarra_bassa')) {
+      const y = p.attrezzo === 'sbarra_bassa' ? -h : 0
+      const dx = (larga.manoDScarto ?? 0) * 1.3, dy = (larga.manoDScartoY ?? 0) * 1.3
+      out.push(<line key="sbarra-3-4" data-parte="sbarra-3-4" x1={-dx * 0.25} y1={y - dy * 0.25} x2={dx} y2={y + dy} stroke={COLORE.attrezzo} strokeWidth={4.2} strokeLinecap="round" />)
+    }
     if (p.attrezzo === 'palo') {
       out.push(<rect key="palo" x={(p.paloX ?? 0) - 2.6} y={-2000} width={5.2} height={2000} fill="#64748b" />)
     }
