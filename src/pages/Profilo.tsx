@@ -9,7 +9,7 @@ import Avatar from '../components/Avatar'
 import { IconaFoto, IconaIngranaggio } from '../components/Icone'
 import TestSkill from '../components/TestSkill'
 import { SKILL } from '../data/calisthenics'
-import { MAX_SKILL, type LivelliSkill, leggiLivelliSkill, passoCorrente, salvaLivelloSkill, skillDisponibili } from '../lib/skill'
+import { MAX_SKILL, haAttrezziCali, type LivelliSkill, leggiLivelliSkill, passoCorrente, salvaLivelloSkill, skillDisponibili } from '../lib/skill'
 import type { Attivita, Dotazione, Livello, Obiettivo, Profilo as ProfiloT, SkillId, Zona } from '../types'
 
 const OBIETTIVI: [Obiettivo, string][] = [['massa', 'Aumentare massa'], ['dimagrimento', 'Dimagrire'], ['ricomposizione', 'Ricomposizione'], ['forza', 'Forza']]
@@ -80,6 +80,7 @@ export default function Profilo() {
   const [msg, setMsg] = useState('')
   const livelli = useLiveQuery(leggiLivelliSkill, [], {} as LivelliSkill)
   const [test, setTest] = useState<{ id: SkillId; nuova: boolean } | null>(null)
+  const [erroreTest, setErroreTest] = useState('')
 
   useEffect(() => {
     if (salvato) {
@@ -90,7 +91,7 @@ export default function Profilo() {
   const set = <K extends keyof Bozza>(k: K, v: Bozza[K]) => { setBozza(b => ({ ...b, [k]: v })); setMsg('') }
   const errori = validaProfilo(aProfilo(bozza))
   const disponibili = skillDisponibili(aProfilo(bozza) as ProfiloT)
-  const senzaSbarra = bozza.dotazione.includes('corpo_libero') && !['sbarra', 'anelli', 'palestra'].some(d => bozza.dotazione.includes(d as Dotazione))
+  const senzaSbarra = bozza.dotazione.includes('corpo_libero') && !haAttrezziCali(bozza.dotazione)
 
   function scegliSkill(id: SkillId) {
     if (bozza.skill.includes(id)) { set('skill', bozza.skill.filter(x => x !== id)); return } // il livello salvato resta
@@ -100,7 +101,12 @@ export default function Profilo() {
   function chiudiTest() {
     // test annullato su una skill appena scelta e mai testata: la si toglie
     if (test?.nuova && livelli[test.id] === undefined) set('skill', bozza.skill.filter(x => x !== test.id))
-    setTest(null)
+    setTest(null); setErroreTest('')
+  }
+  async function salvaTest(passo: number) {
+    if (!test) return
+    try { await salvaLivelloSkill(test.id, passo); setTest(null); setErroreTest('') }
+    catch { setErroreTest('Non sono riuscito a salvare il livello, riprova') }
   }
 
   async function onSalva(e: React.FormEvent) {
@@ -216,8 +222,7 @@ export default function Profilo() {
         <button type="submit" disabled={tentato && errori.length > 0} className="btn-primario h-[56px] w-full text-[17px]">Salva profilo</button>
       </form>
       {test && (
-        <TestSkill skill={SKILL[test.id]} onChiudi={chiudiTest}
-          onScegli={(passo) => { void salvaLivelloSkill(test.id, passo); setTest(null) }} />
+        <TestSkill skill={SKILL[test.id]} onChiudi={chiudiTest} errore={erroreTest} onScegli={(passo) => void salvaTest(passo)} />
       )}
     </section>
   )

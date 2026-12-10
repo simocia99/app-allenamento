@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { skillDisponibili, leggiLivelliSkill, salvaLivelloSkill, validaLivelliSkill, passoCorrente } from './skill'
+import { skillDisponibili, leggiLivelliSkill, salvaLivelloSkill, strutturaLivelliValida, pulisciLivelli, passoCorrente, haAttrezziCali } from './skill'
+import { SKILL } from '../data/calisthenics'
 import { validaProfilo } from './calcoli'
 import { db } from './db'
 import type { Profilo } from '../types'
@@ -44,15 +45,24 @@ describe('livelli skill', () => {
     await expect(salvaLivelloSkill('planche', -2)).rejects.toThrow()
     await expect(salvaLivelloSkill('planche', 1.5)).rejects.toThrow()
   })
-  it('validaLivelliSkill', () => {
-    expect(validaLivelliSkill({ planche: 0, verticale: -1 })).toBe(true)
-    expect(validaLivelliSkill('x')).toBe(false)
-    expect(validaLivelliSkill(null)).toBe(false)
-    expect(validaLivelliSkill([1])).toBe(false)
-    expect(validaLivelliSkill({ planche: 1.5 })).toBe(false)
-    expect(validaLivelliSkill({ planche: -2 })).toBe(false)
-    expect(validaLivelliSkill({ planche: '1' })).toBe(false)
-    expect(validaLivelliSkill({ inventata: 1 })).toBe(false)
+  it('strutturaLivelliValida: solo la forma', () => {
+    expect(strutturaLivelliValida({ planche: 0, verticale: -1, inventata: 9 })).toBe(true)
+    for (const v of ['x', null, [1], { planche: 1.5 }, { planche: -2 }, { planche: '1' }]) expect(strutturaLivelliValida(v)).toBe(false)
+  })
+  it('pulisciLivelli: scarta gli id ignoti e porta al massimo i passi fuori scala', () => {
+    const ultimo = SKILL.planche.passi.length - 1
+    expect(pulisciLivelli({ planche: 99, inventata: 1, verticale: 0 })).toEqual({ planche: ultimo, verticale: 0 })
+  })
+  it('leggiLivelliSkill: una voce cattiva non cancella le altre', async () => {
+    const ultimo = SKILL.planche.passi.length - 1
+    await db.impostazioni.put({ chiave: 'livelliSkill', valore: { planche: 99, inventata: 1, verticale: 'x', l_sit: 1 } })
+    expect(await leggiLivelliSkill()).toEqual({ planche: ultimo, l_sit: 1 })
+  })
+  it('haAttrezziCali', () => {
+    expect(haAttrezziCali(['corpo_libero'])).toBe(false)
+    expect(haAttrezziCali(['corpo_libero', 'anelli'])).toBe(true)
+    expect(haAttrezziCali(['palestra'])).toBe(true)
+    expect(haAttrezziCali(undefined)).toBe(false)
   })
   it('passoCorrente: nome del passo o propedeutiche', () => {
     expect(passoCorrente('planche', undefined)).toBeUndefined()

@@ -2,7 +2,7 @@ import { SKILL, type Skill } from '../data/calisthenics'
 import { perId } from '../data/esercizi'
 import { attrezzoConsentito } from './generatore'
 import { db } from './db'
-import type { Attrezzo, Profilo, SkillId, Zona } from '../types'
+import type { Attrezzo, Dotazione, Profilo, SkillId, Zona } from '../types'
 
 /** Indice del passo corrente per skill; -1 = si parte dalle propedeutiche. Una skill assente non è stata ancora testata. */
 export type LivelliSkill = Partial<Record<SkillId, number>>
@@ -44,16 +44,31 @@ export function passoCorrente(id: SkillId, livello: number | undefined): string 
 const passoValido = (id: SkillId, n: unknown): n is number =>
   typeof n === 'number' && Number.isInteger(n) && n >= -1 && n < SKILL[id].passi.length
 
-/** Oggetto { SkillId: indice intero ≥ -1 }; id sconosciuti o valori malformati lo rendono non valido. */
-export function validaLivelliSkill(v: unknown): v is LivelliSkill {
-  if (typeof v !== 'object' || v === null || Array.isArray(v)) return false
-  return Object.entries(v).every(([k, n]) => ID_SKILL.includes(k as SkillId) && passoValido(k as SkillId, n))
+const intero = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= -1
+
+/** Forma valida: oggetto con soli interi ≥ -1 (gli id e i limiti si correggono in `pulisciLivelli`). */
+export function strutturaLivelliValida(v: unknown): v is Record<string, number> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v) && Object.values(v).every(intero)
+}
+
+/** Scarta le voci con id sconosciuto o valore malformato; un passo oltre la scala diventa l'ultimo passo valido. */
+export function pulisciLivelli(v: unknown): LivelliSkill {
+  const out: LivelliSkill = {}
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return out
+  for (const [k, n] of Object.entries(v)) {
+    if (!ID_SKILL.includes(k as SkillId) || !intero(n)) continue
+    out[k as SkillId] = Math.min(n, SKILL[k as SkillId].passi.length - 1)
+  }
+  return out
 }
 
 export async function leggiLivelliSkill(): Promise<LivelliSkill> {
-  const v = (await db.impostazioni.get(CHIAVE_LIVELLI_SKILL))?.valore
-  return validaLivelliSkill(v) ? v : {}
+  return pulisciLivelli((await db.impostazioni.get(CHIAVE_LIVELLI_SKILL))?.valore)
 }
+
+const ATTREZZI_CALI: Dotazione[] = ['sbarra', 'parallele', 'paralleline', 'anelli', 'palestra']
+/** true se la dotazione include almeno un attrezzo da calisthenics (la palestra ha sbarra e parallele). */
+export const haAttrezziCali = (dotazione: Dotazione[] | undefined): boolean => (dotazione ?? []).some((d) => ATTREZZI_CALI.includes(d))
 
 export async function salvaLivelloSkill(id: SkillId, passo: number): Promise<void> {
   if (!ID_SKILL.includes(id) || !passoValido(id, passo)) throw new Error('Passo non valido')
