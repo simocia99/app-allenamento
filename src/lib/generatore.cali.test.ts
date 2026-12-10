@@ -103,7 +103,8 @@ describe('blocco skill', () => {
     for (const giorni of [3, 4] as const) {
       const piano = generaPiano(conSkill({ giorni }, ['front_lever']), ESERCIZI, undefined, { front_lever: 0 })
       const serie = (g: string) => tutte(piano).filter((pr) => pr.ruolo !== 'skill' && pr.ruolo !== 'propedeutica' && es(pr.esercizioId).gruppo === g).reduce((a, pr) => a + pr.serie, 0)
-      expect(piano.avvisi.some((a) => a.startsWith('Volume per dorso')), piano.avvisi.join('\n')).toBe(false)
+      expect(piano.avvisi.some((a) => /dorso \(/.test(a)), piano.avvisi.join('\n')).toBe(false)
+      expect(piano.avvisi.filter((a) => a.startsWith('Volume')).length).toBeLessThanOrEqual(1)
       for (const g of ['dorso', 'quadricipiti', 'femorali', 'glutei']) expect(serie(g), `${g} ${giorni}gg`).toBeGreaterThanOrEqual(6)
     }
   })
