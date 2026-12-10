@@ -105,3 +105,16 @@ describe('prossimoCarico', () => {
     expect(r.motivo).toMatch(/variante/)
   })
 })
+
+describe('prescrizioneSettimana – passo della skill', () => {
+  const passo: Prescrizione = { esercizioId: 'cali_tuck_front_lever', serie: 4, ripMin: 10, ripMax: 15, rir: 2, recuperoSec: 150, skill: 'front_lever', ruolo: 'skill' }
+  it('settimana 4: qualità costante (RIR invariato)', () => {
+    expect(prescrizioneSettimana(passo, 4)).toEqual(passo)
+  })
+  it('settimana 5: metà delle serie, nota di scarico senza avanzamento', () => {
+    const s = prescrizioneSettimana(passo, 5)
+    expect(s.serie).toBe(2)
+    expect(s.nota).toMatch(/niente proposta di avanzamento/)
+    expect(s.skill).toBe('front_lever')
+  })
+})

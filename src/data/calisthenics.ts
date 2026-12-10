@@ -859,6 +859,13 @@ export const INTEGRAZIONI: Record<string, Partial<Esercizio>> = {
   Muscle_Up: { zone: ['spalla', 'gomito', 'polso'] },
   Kipping_Muscle_Up: { zone: ['spalla', 'gomito', 'polso'] },
   'Single-Leg_High_Box_Squat': { calisthenics: true, sicurezza: ['Abbassa il box poco per volta: è il primo passo verso il pistol squat.'] },
+  // i piegamenti sono la spinta di base del calisthenics: contano per la prevalenza nel generatore
+  Pushups: { calisthenics: true },
+  'Push-Up_Wide': { calisthenics: true },
+  'Push-Ups_With_Feet_Elevated': { calisthenics: true },
+  'Incline_Push-Up': { calisthenics: true },
+  'Push-Ups_-_Close_Triceps_Position': { calisthenics: true },
+  'Single-Arm_Push-Up': { calisthenics: true },
 }
 
 // ---------------------------------------------------------------------------
