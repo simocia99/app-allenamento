@@ -880,9 +880,12 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
   })
 
   // --- controlli finali: volume e durata ---
-  for (const g of MAGGIORI) {
-    const v = volumeSlot.get(g) ?? 0
-    if (target.has(g) && v < vMin) avviso(`Volume per ${g} sotto il minimo consigliato (${v} serie a settimana su ${vMin}): ${attive.length ? 'il blocco skill occupa parte di ogni seduta. Se vuoi più volume, allunga le sedute o aggiungi un giorno.' : 'pochi esercizi disponibili con la tua attrezzatura.'}`)
+  const sotto = MAGGIORI.filter((g) => target.has(g) && (volumeSlot.get(g) ?? 0) < vMin)
+  if (attive.length && sotto.length) {
+    // con un blocco skill il motivo è il tempo, non l'attrezzatura: un solo avviso riassuntivo
+    avviso(`Volume sotto il minimo consigliato (${vMin} serie a settimana) per ${sotto.map((g) => `${g} (${volumeSlot.get(g) ?? 0})`).join(', ')}: il blocco skill occupa parte di ogni seduta. Se vuoi più volume, allunga le sedute o aggiungi un giorno.`)
+  } else {
+    for (const g of sotto) avviso(`Volume per ${g} sotto il minimo consigliato (${volumeSlot.get(g) ?? 0} serie a settimana su ${vMin}): pochi esercizi disponibili con la tua attrezzatura.`)
   }
   const durate = sedute.map((sd) => Math.round(sd.esercizi.reduce((a, pr) => a + (pr.serie * (pr.recuperoSec + 40)) / 60, 0) + (sd.cardio?.minuti ?? 0)))
   const maxDurata = Math.max(0, ...durate)
