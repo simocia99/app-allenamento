@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { POSE } from '../data/pose'
 import { MUSCOLI } from '../data/muscoli'
 import {
@@ -29,10 +29,38 @@ interface Props {
   stretta?: boolean
 }
 
-// Palette: corpo acciaio chiaro, muscoli principali rossi e secondari ambra come in MappaCorpo.
-const COLORE = {
-  pelle: '#e9eff6', contorno: '#5f7b98', muscolo: '#d5dfea', primario: '#dc2626', secondario: '#f59e0b',
+// Palette: corpo acciaio chiaro, muscoli principali rossi e secondari ambra (come MappaCorpo, ambra più scura
+// e con contorno per avere almeno 3:1 sul colore della figura).
+export const COLORE = {
+  pelle: '#e9eff6', contorno: '#5f7b98', muscolo: '#d5dfea',
+  primario: '#dc2626', primarioBordo: '#991b1b', secondario: '#d97706', secondarioBordo: '#92400e',
   attrezzo: '#334155', attrezzoTenue: '#94a3b8', pavimento: '#94a3b8',
+}
+
+/** Rapporto di contrasto WCAG tra due colori #rrggbb. */
+export function contrasto(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+  }
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m)
+  return (x + 0.05) / (y + 0.05)
+}
+
+/** Contorno dei muscoli evidenziati (nessuno per quelli a riposo). */
+function bordo(fill: string): string | undefined {
+  return fill === COLORE.primario ? COLORE.primarioBordo : fill === COLORE.secondario ? COLORE.secondarioBordo : undefined
+}
+
+/** Ellisse muscolare con l'eventuale contorno. */
+function Ellisse({ m, c, rx, ry, ang, fill, sopra }: { m: string; c: Punto; rx: number; ry: number; ang: number; fill: string; sopra?: boolean }) {
+  const b = bordo(fill)
+  return (
+    <ellipse {...(sopra ? { 'data-sopra': m } : { 'data-muscolo': m })} cx={f1(c.x)} cy={f1(c.y)} rx={rx} ry={ry}
+      transform={`rotate(${f1(ang)} ${f1(c.x)} ${f1(c.y)})`} fill={fill}
+      stroke={b} strokeWidth={b ? 0.6 : undefined} opacity={sopra ? 0.75 : undefined} />
+  )
 }
 
 function preferisceMenoMovimento(): boolean {
@@ -144,7 +172,7 @@ function Fasci({ da, a, fronteSegno, fasci, colore }: { da: Punto; a: Punto; fro
     <>
       {fasci.map((f) => {
         const c = add(add(da, u, f.u), fr, f.v)
-        return <ellipse key={f.m} data-muscolo={f.m} cx={f1(c.x)} cy={f1(c.y)} rx={f.rx} ry={f.ry} transform={`rotate(${f1(ang)} ${f1(c.x)} ${f1(c.y)})`} fill={colore(f.m)} />
+        return <Ellisse key={f.m} m={f.m} c={c} rx={f.rx} ry={f.ry} ang={ang} fill={colore(f.m)} />
       })}
     </>
   )
@@ -180,7 +208,20 @@ function Gamba({ l, colore }: { l: Lato; colore: (m: Regione) => string }) {
   )
 }
 
-function Corpo({ s, colore }: { s: Scheletro; colore: (m: Regione) => string }) {
+/** Muscoli del busto evidenziati, ridisegnati sopra il braccio vicino perché non spariscano sotto di esso. */
+function MuscoliSopra({ s, colore }: { s: Scheletro; colore: (m: Regione) => string }) {
+  const { u, fronte } = sistema(s)
+  const ang = (Math.atan2(u.y, u.x) * 180) / Math.PI
+  return (
+    <g pointerEvents="none">
+      {TRONCO.filter((f) => colore(f.m) !== COLORE.muscolo).map((f) => (
+        <Ellisse key={f.m} m={f.m} c={add(add(s.bacino, u, f.u), fronte, f.v)} rx={f.rx} ry={f.ry} ang={ang} fill={colore(f.m)} sopra />
+      ))}
+    </g>
+  )
+}
+
+function Corpo({ s, colore, frontale }: { s: Scheletro; colore: (m: Regione) => string; frontale?: boolean }) {
   const { u, fronte } = sistema(s)
   const ang = (Math.atan2(u.y, u.x) * 180) / Math.PI
   const ft = { x: Math.sin(((s.aTesta - 90) * Math.PI) / 180), y: Math.cos(((s.aTesta - 90) * Math.PI) / 180) }
@@ -190,25 +231,25 @@ function Corpo({ s, colore }: { s: Scheletro; colore: (m: Regione) => string }) 
     <g>
       <path d={capsula(collo0, add(s.testa, unit(s.collo, s.testa), -4), R.collo + 0.4, R.collo)} fill={COLORE.pelle} stroke={COLORE.contorno} strokeWidth={1} />
       <Fasci da={collo0} a={s.testa} fronteSegno={1} fasci={[{ m: 'neck', u: 4.5, v: 0, rx: 3.6, ry: 1.9 }]} colore={colore} />
-      <circle cx={f1(naso.x)} cy={f1(naso.y)} r={2} fill={COLORE.pelle} stroke={COLORE.contorno} strokeWidth={1} />
+      {!frontale && <circle data-parte="naso" cx={f1(naso.x)} cy={f1(naso.y)} r={2} fill={COLORE.pelle} stroke={COLORE.contorno} strokeWidth={1} />}
       <circle cx={f1(s.testa.x)} cy={f1(s.testa.y)} r={R.testa} fill={COLORE.pelle} stroke={COLORE.contorno} strokeWidth={1} />
       <path d={sagomaTronco(s)} fill={COLORE.pelle} stroke={COLORE.contorno} strokeWidth={1} />
       {TRONCO.map((f) => {
         const c = add(add(s.bacino, u, f.u), fronte, f.v)
-        return <ellipse key={f.m} data-muscolo={f.m} cx={f1(c.x)} cy={f1(c.y)} rx={f.rx} ry={f.ry} transform={`rotate(${f1(ang)} ${f1(c.x)} ${f1(c.y)})`} fill={colore(f.m)} />
+        return <Ellisse key={f.m} m={f.m} c={c} rx={f.rx} ry={f.ry} ang={ang} fill={colore(f.m)} />
       })}
     </g>
   )
 }
 
 /** Attrezzo dietro al corpo (montanti, cinghie, muro, rialzo) e davanti (sbarra, anelli). */
-function Attrezzo({ p, s0, muroX, scala, davanti }: { p: Posa; s0: Scheletro; muroX?: number; scala: number; davanti: boolean }) {
+function Attrezzo({ p, s0, muroX, scala, davanti, gradiente }: { p: Posa; s0: Scheletro; muroX?: number; scala: number; davanti: boolean; gradiente: string }) {
   const h = p.altezza ?? 0
   const sw = (v: number) => v / scala
   const out: ReactNode[] = []
   if (!davanti) {
     if (p.pavimento) {
-      out.push(<rect key="suolo" x={-2000} y={0} width={4000} height={400} fill="url(#manichino-suolo)" />)
+      out.push(<rect key="suolo" x={-2000} y={0} width={4000} height={400} fill={`url(#${gradiente})`} />)
       out.push(<line key="linea" x1={-2000} y1={0} x2={2000} y2={0} stroke={COLORE.pavimento} strokeWidth={sw(1.4)} />)
     }
     if (muroX !== undefined) {
@@ -268,7 +309,10 @@ export default function Manichino({ posa, muscoli, animato = false, className = 
     return () => window.clearInterval(id)
   }, [anima, inPlay])
 
-  const q = useMemo(() => (p ? inquadra(p, stretta ? { margine: 3, massimo: 4 } : {}) : null), [p, stretta])
+  const gradiente = `manichino-suolo-${useId().replace(/:/g, '')}`
+  // fotogramma fermo: le miniature mostrano (e inquadrano) solo il fotogramma rappresentativo
+  const fisso = fotogramma ?? (stretta ? p?.rappresentativo ?? 0 : 0)
+  const q = useMemo(() => (p ? inquadra(p, stretta ? { margine: 3, massimo: 4, t: Math.min(n - 1, fisso) } : {}) : null), [p, stretta, n, fisso])
   const s0 = useMemo(() => (p ? posiziona(p, p.fotogrammi[0]) : null), [p])
 
   if (!p || !q || !s0) {
@@ -279,7 +323,7 @@ export default function Manichino({ posa, muscoli, animato = false, className = 
     )
   }
 
-  const t = anima ? tempoPosa(ms, n) : Math.min(n - 1, fotogramma ?? 0)
+  const t = anima ? tempoPosa(ms, n) : Math.min(n - 1, fisso)
   const s = posiziona(p, fotogrammaA(p, t))
 
   const prim = new Set((muscoli?.primari ?? []).flatMap(espandi))
@@ -291,47 +335,61 @@ export default function Manichino({ posa, muscoli, animato = false, className = 
   const ox0 = ombra.length ? Math.min(...ombra.map((c) => c.p.x - c.r)) : 0
   const ox1 = ombra.length ? Math.max(...ombra.map((c) => c.p.x + c.r)) : 0
 
+  const [lontano, vicino] = p.latoVicino === 'D' ? [s.S, s.D] : [s.D, s.S]
+  const grip = p.attrezzo === 'sbarra' || p.attrezzo === 'sbarra_bassa'
+  // posizione corrente esposta solo ai test (niente attributi di servizio nel DOM di produzione)
+  const datiTest = import.meta.env.MODE === 'test' ? { 'data-t': t.toFixed(2) } : {}
+
   return (
-    <div className={`relative ${className}`}>
-      <svg viewBox={`0 0 ${VIEWBOX.w} ${VIEWBOX.h}`} role="img" aria-label={titolo} data-t={t.toFixed(2)}
-        className="block h-full w-full" preserveAspectRatio="xMidYMid meet" strokeLinejoin="round">
+    <div className={`relative flex flex-col ${className}`}>
+      <svg viewBox={`0 0 ${VIEWBOX.w} ${VIEWBOX.h}`} role="img" aria-label={titolo} {...datiTest}
+        className="block min-h-0 w-full flex-1" preserveAspectRatio="xMidYMid meet" strokeLinejoin="round">
         <defs>
-          <linearGradient id="manichino-suolo" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={gradiente} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#cbd5e1" stopOpacity="0.55" />
             <stop offset="0.25" stopColor="#cbd5e1" stopOpacity="0" />
           </linearGradient>
         </defs>
         <g transform={`translate(${f1(q.dx)} ${f1(q.dy)}) scale(${q.scala.toFixed(3)})`}>
-          <Attrezzo p={p} s0={s0} muroX={q.muroX} scala={q.scala} davanti={false} />
+          <Attrezzo p={p} s0={s0} muroX={q.muroX} scala={q.scala} davanti={false} gradiente={gradiente} />
           {ombra.length > 0 && <ellipse cx={(ox0 + ox1) / 2} cy={0.5} rx={(ox1 - ox0) / 2 + 4} ry={2.2} fill="#64748b" opacity={0.18} />}
-          <g opacity={0.5} data-lato="lontano">
-            <Braccio l={s.D} mani={s.mani} colore={colore} />
-            <Gamba l={s.D} colore={colore} />
+          <g opacity={0.7} data-lato="lontano">
+            <Braccio l={lontano} mani={s.mani} colore={colore} />
+            <Gamba l={lontano} colore={colore} />
           </g>
-          <Corpo s={s} colore={colore} />
-          <Gamba l={s.S} colore={colore} />
-          <Attrezzo p={p} s0={s0} muroX={q.muroX} scala={q.scala} davanti />
-          <Braccio l={s.S} mani={s.mani} colore={colore} />
-          {/* la sezione della sbarra resta visibile dentro il pugno */}
-          {(p.attrezzo === 'sbarra' || p.attrezzo === 'sbarra_bassa') && (
-            <circle cx={0} cy={p.attrezzo === 'sbarra_bassa' ? -(p.altezza ?? 0) : 0} r={1.9} fill={COLORE.attrezzo} />
+          <Corpo s={s} colore={colore} frontale={p.frontale} />
+          <Gamba l={vicino} colore={colore} />
+          <Attrezzo p={p} s0={s0} muroX={q.muroX} scala={q.scala} davanti gradiente={gradiente} />
+          <Braccio l={vicino} mani={s.mani} colore={colore} />
+          <MuscoliSopra s={s} colore={colore} />
+          {/* punto di presa disegnato per ultimo, con contorno: la sbarra resta visibile anche davanti al petto */}
+          {grip && (
+            <circle cx={0} cy={p.attrezzo === 'sbarra_bassa' ? -(p.altezza ?? 0) : 0} r={3} fill={COLORE.attrezzo} stroke="#ffffff" strokeWidth={1.1} />
           )}
         </g>
       </svg>
-      {anima && (
-        <button type="button" onClick={() => setInPlay((v) => !v)} aria-pressed={!inPlay}
-          aria-label={inPlay ? 'Metti in pausa l’animazione' : 'Riproduci l’animazione'}
-          className="vetro-forte absolute bottom-3 right-3 flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium text-slate-900">
-          {inPlay ? <><IconaPausa size={16} />Pausa</> : <><IconaPlay size={16} />Riproduci</>}
-        </button>
-      )}
-      {mostraLegenda && (
-        <ul className="absolute left-3 top-3 flex flex-col gap-1 text-xs text-slate-700" aria-label="Legenda">
-          <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: COLORE.primario }} aria-hidden="true" />Muscoli principali</li>
-          <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: COLORE.secondario }} aria-hidden="true" />Muscoli secondari</li>
-        </ul>
+      {(anima || mostraLegenda) && (
+        <div className="flex min-h-[52px] shrink-0 items-center justify-between gap-3 px-3 pb-2">
+          {mostraLegenda ? <LegendaMuscoli /> : <span />}
+          {anima && (
+            <button type="button" onClick={() => setInPlay((v) => !v)} aria-pressed={!inPlay} aria-label="Pausa animazione"
+              className="vetro-forte flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium text-slate-900">
+              {inPlay ? <IconaPausa size={16} /> : <IconaPlay size={16} />}Pausa
+            </button>
+          )}
+        </div>
       )}
     </div>
+  )
+}
+
+/** Legenda dei colori dei muscoli (una sola per figura o per coppia di fotogrammi). */
+export function LegendaMuscoli({ className = '' }: { className?: string }) {
+  return (
+    <ul className={`flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700 ${className}`} aria-label="Legenda">
+      <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border" style={{ background: COLORE.primario, borderColor: COLORE.primarioBordo }} aria-hidden="true" />Muscoli principali</li>
+      <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border" style={{ background: COLORE.secondario, borderColor: COLORE.secondarioBordo }} aria-hidden="true" />Muscoli secondari</li>
+    </ul>
   )
 }
 
