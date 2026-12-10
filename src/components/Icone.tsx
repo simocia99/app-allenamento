@@ -27,5 +27,6 @@ export const IconaIngranaggio = (p: P) => <Base {...p}><path d="M4 7h9M17 7h3M4 
 export const IconaPlay = (p: P) => <Base {...p}><path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none" /></Base>
 export const IconaPausa = (p: P) => <Base {...p}><path d="M8 5.5v13M16 5.5v13" strokeWidth={2.6} /></Base>
 export const IconaSpunta = (p: P) => <Base {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></Base>
+export const IconaChiudi = (p: P) => <Base {...p}><path d="M6 6l12 12M18 6 6 18" /></Base>
 export const IconaFoto = (p: P) => <Base {...p}><rect x="3.5" y="6" width="17" height="13" rx="3" /><circle cx="12" cy="12.5" r="3.2" /><path d="M8.5 6 10 3.8h4L15.5 6" /></Base>
 export const IconaFuoco = (p: P) => <Base {...p}><path d="M12 21c3.6 0 6-2.4 6-5.8 0-3.7-3-5.5-3.6-9.2-2.2 1.3-3.4 3.4-3.2 5.6-1.2-.6-2-1.8-2.2-3.1C7.3 10.2 6 12.4 6 15.2 6 18.6 8.4 21 12 21z" /></Base>
