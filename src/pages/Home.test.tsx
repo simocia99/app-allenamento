@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto'
 import '@testing-library/jest-dom/vitest'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Home from './Home'
 import { db, type ProfiloRecord, type SedutaLog } from '../lib/db'
@@ -103,5 +103,34 @@ describe('Home – importazione Watch', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Fatto' }))
       expect(screen.queryByText(/Battito medio 128 bpm/)).toBeNull()
     }
+  })
+})
+
+describe('Home – novità calisthenics', () => {
+  const SOLO_CORPO = { ...PROF, dotazione: ['corpo_libero' as const] }
+  const montaCon = (p: ProfiloRecord) => render(<MemoryRouter><Home profilo={p} /></MemoryRouter>)
+  it('profilo con solo corpo libero: card che rimanda al profilo, chiudibile e ricordata', async () => {
+    montaCon(SOLO_CORPO)
+    expect(await screen.findByText('Novità: calisthenics')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Scegli l’attrezzatura' })).toHaveAttribute('href', '/profilo')
+    fireEvent.click(screen.getByRole('button', { name: 'Chiudi l’avviso' }))
+    await waitFor(() => expect(screen.queryByText('Novità: calisthenics')).not.toBeInTheDocument())
+    expect((await db.impostazioni.get('avvisoCaliVisto'))?.valore).toBe(true)
+  })
+  it('non compare se l’avviso è già stato visto o c’è un attrezzo', async () => {
+    await db.impostazioni.put({ chiave: 'avvisoCaliVisto', valore: true })
+    montaCon(SOLO_CORPO)
+    await screen.findByText(/Non hai ancora una/)
+    expect(screen.queryByText('Novità: calisthenics')).not.toBeInTheDocument()
+    cleanup()
+    await db.impostazioni.clear()
+    montaCon({ ...SOLO_CORPO, dotazione: ['corpo_libero', 'sbarra'] })
+    await screen.findByText(/Non hai ancora una/)
+    expect(screen.queryByText('Novità: calisthenics')).not.toBeInTheDocument()
+  })
+  it('non compare con la palestra', async () => {
+    monta()
+    await screen.findByText(/Non hai ancora una/)
+    expect(screen.queryByText('Novità: calisthenics')).not.toBeInTheDocument()
   })
 })
