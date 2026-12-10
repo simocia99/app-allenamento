@@ -1,5 +1,6 @@
 import JSZip from 'jszip'
 import { db, type FotoProgresso } from './db'
+import { CHIAVE_LIVELLI_SKILL, validaLivelliSkill } from './skill'
 
 const TABELLE = ['profilo', 'piani', 'sedute', 'pesate', 'impostazioni'] as const
 /** Foto profilo (data URL in impostazioni): segue le foto, quindi resta fuori dal backup "senza foto". */
@@ -20,7 +21,7 @@ const VALIDATORI: Record<(typeof TABELLE)[number] | 'foto', (r: Record<string, u
       && s.esercizi.every(e => isObj(e) && str(e.esercizioId) && num(e.serie) && num(e.ripMin) && num(e.ripMax) && num(e.rir) && num(e.recuperoSec))),
   pesate: r => str(r.id) && str(r.data) && num(r.kg),
   foto: r => str(r.id) && str(r.data) && ['fronte', 'lato', 'retro'].includes(r.vista as string),
-  impostazioni: r => str(r.chiave),
+  impostazioni: r => str(r.chiave) && (r.chiave !== CHIAVE_LIVELLI_SKILL || validaLivelliSkill(r.valore)),
 }
 
 export function nomeFileBackup(d: Date): string {

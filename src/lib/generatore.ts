@@ -111,7 +111,7 @@ function dotazioneEffettiva(p: Profilo): Dotazione[] {
   return p.dotazione && p.dotazione.length > 0 ? p.dotazione : ['corpo_libero']
 }
 
-function attrezzoConsentito(a: Attrezzo, p: Profilo): boolean {
+export function attrezzoConsentito(a: Attrezzo, p: Profilo): boolean {
   return dotazioneEffettiva(p).some((d) => {
     const lista = ATTREZZI_DOTAZIONE[d]
     return lista === 'tutti' || (lista?.includes(a) ?? false)
