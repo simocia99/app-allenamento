@@ -1,6 +1,6 @@
 import JSZip from 'jszip'
 import { db, type FotoProgresso } from './db'
-import { CHIAVE_LIVELLI_SKILL, validaLivelliSkill } from './skill'
+import { CHIAVE_LIVELLI_SKILL, pulisciLivelli, strutturaLivelliValida } from './skill'
 
 const TABELLE = ['profilo', 'piani', 'sedute', 'pesate', 'impostazioni'] as const
 /** Foto profilo (data URL in impostazioni): segue le foto, quindi resta fuori dal backup "senza foto". */
@@ -21,7 +21,7 @@ const VALIDATORI: Record<(typeof TABELLE)[number] | 'foto', (r: Record<string, u
       && s.esercizi.every(e => isObj(e) && str(e.esercizioId) && num(e.serie) && num(e.ripMin) && num(e.ripMax) && num(e.rir) && num(e.recuperoSec))),
   pesate: r => str(r.id) && str(r.data) && num(r.kg),
   foto: r => str(r.id) && str(r.data) && ['fronte', 'lato', 'retro'].includes(r.vista as string),
-  impostazioni: r => str(r.chiave) && (r.chiave !== CHIAVE_LIVELLI_SKILL || validaLivelliSkill(r.valore)),
+  impostazioni: r => str(r.chiave) && (r.chiave !== CHIAVE_LIVELLI_SKILL || strutturaLivelliValida(r.valore)),
 }
 
 export function nomeFileBackup(d: Date): string {
@@ -100,7 +100,7 @@ export async function importaBackup(file: Blob): Promise<Esito> {
       await db.piani.bulkPut(dati.piani as never[])
       await db.sedute.bulkPut(dati.sedute as never[])
       await db.pesate.bulkPut(dati.pesate as never[])
-      const imp = dati.impostazioni as { chiave: string }[]
+      const imp = (dati.impostazioni as { chiave: string; valore?: unknown }[]).map(i => i.chiave === CHIAVE_LIVELLI_SKILL ? { ...i, valore: pulisciLivelli(i.valore) } : i)
       await db.impostazioni.bulkPut((sostituisciFoto ? imp : imp.filter(i => i.chiave !== CHIAVE_AVATAR)) as never[])
       if (avatarAttuale) await db.impostazioni.put(avatarAttuale)
       if (sostituisciFoto) await db.foto.bulkPut(blobs)

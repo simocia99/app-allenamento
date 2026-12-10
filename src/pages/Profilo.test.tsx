@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
 import '@testing-library/jest-dom/vitest'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import Profilo from './Profilo'
@@ -77,7 +77,7 @@ describe('Profilo – calisthenics', () => {
     await apri()
     fireEvent.click(screen.getByRole('checkbox', { name: /Verticale/ }))
     const dlg = await screen.findByRole('dialog', { name: /Test iniziale: Verticale/ })
-    expect(dlg).toHaveTextContent('Qual è l’ultimo passo che tieni per almeno 5 secondi?')
+    expect(dlg).toHaveTextContent('Qual è l’ultimo passo che riesci a fare?')
     fireEvent.click(screen.getByRole('button', { name: /2\. .*muro/i }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     await waitFor(async () => expect((await db.impostazioni.get('livelliSkill'))?.valore).toEqual({ verticale: 1 }))
@@ -123,5 +123,17 @@ describe('Profilo – calisthenics', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Rifai il test: Verticale/ }))
     fireEvent.click(await screen.findByRole('button', { name: /Nessuno ancora/ }))
     await waitFor(async () => expect((await db.impostazioni.get('livelliSkill'))?.valore).toEqual({ verticale: -1 }))
+  })
+
+  it('errore nel salvataggio del livello: messaggio e dialogo aperto', async () => {
+    await apri()
+    const spia = vi.spyOn(db.impostazioni, 'put').mockRejectedValueOnce(new Error('x'))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Verticale/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Nessuno ancora/ }))
+    expect(await screen.findByText('Non sono riuscito a salvare il livello, riprova')).toBeInTheDocument()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    spia.mockRestore()
+    fireEvent.click(screen.getByRole('button', { name: /Nessuno ancora/ }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 })

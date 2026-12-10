@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type ProfiloRecord, type SedutaLog } from '../lib/db'
 import { leggiPianoAttivo } from '../lib/piano'
+import { haAttrezziCali } from '../lib/skill'
 import { chiaveLocale, giorniConSeduta, minutiStimati, prossimaSeduta, saluto, settimanaCorrente } from '../lib/home'
 import { ESERCIZI, perId } from '../data/esercizi'
 import { NOME_GRUPPO } from '../data/etichette'
@@ -93,13 +94,10 @@ function StrisciaSettimana({ sedute, adesso }: { sedute: SedutaLog[]; adesso: Da
   )
 }
 
-const ATTREZZI_CALI = ['sbarra', 'parallele', 'paralleline', 'anelli', 'palestra']
-
 /** Avviso una tantum per chi ha solo "Corpo libero": trazioni e dip ora richiedono sbarra o parallele nel profilo. */
 function AvvisoCali({ profilo }: { profilo: ProfiloRecord }) {
   const visto = useLiveQuery(async () => (await db.impostazioni.get('avvisoCaliVisto'))?.valore === true, [], true)
-  const d = profilo.dotazione ?? []
-  if (visto || !d.includes('corpo_libero') || d.some((x) => ATTREZZI_CALI.includes(x))) return null
+  if (visto || !(profilo.dotazione ?? []).includes('corpo_libero') || haAttrezziCali(profilo.dotazione)) return null
   return (
     <section aria-labelledby="h-cali" className="card mt-5 flex items-start gap-3 p-4">
       <div className="min-w-0 flex-1">
