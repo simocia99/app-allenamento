@@ -8,16 +8,17 @@
  * - 'busto': il busto si inclina sull'anca (gambe ferme) finché il baricentro è sopra il piede d'appoggio;
  * - 'paloD': il braccio lontano ruota finché la mano tocca il palo (bandiera);
  * - 'paloSD': entrambe le braccia ruotano finché le mani tornano sul palo del primo fotogramma;
- * - 'muro': le braccia ruotano finché i piedi restano sul muro del primo fotogramma.
+ * - 'muro': il corpo ruota attorno alle spalle finché i piedi restano sul muro del primo fotogramma;
+ * - 'maniATerra': (seduti, ancora 'basso') le braccia ruotano finché i palmi toccano terra.
  */
 import {
-  ALTEZZA, appoggio, baricentro, bassoGambe, bisezione, posiziona, scheletro,
+  ALTEZZA, R, appoggio, baricentro, bassoGambe, bisezione, posiziona, scheletro,
   type AttrezzoPosa, type Fotogramma, type Posa,
 } from '../lib/cinematica'
 
 export type { Fotogramma, Posa, AttrezzoPosa } from '../lib/cinematica'
 
-type Vincolo = 'gambe' | 'equilibrio' | 'busto' | 'paloD' | 'paloSD' | 'muro'
+type Vincolo = 'gambe' | 'equilibrio' | 'busto' | 'paloD' | 'paloSD' | 'muro' | 'maniATerra'
 
 interface Parziale extends Partial<Fotogramma> {
   spalle?: number; gomiti?: number; anche?: number; ginocchia?: number; piedi?: number
@@ -30,6 +31,9 @@ interface Grezza {
   pavimento?: boolean
   altezza?: number
   muro?: Posa['muro']
+  frontale?: boolean
+  latoVicino?: Posa['latoVicino']
+  rappresentativo?: number
   f: Parziale[]
 }
 
@@ -63,6 +67,9 @@ function prepara(g: Grezza): Posa {
     pavimento: g.pavimento ?? !SENZA_PAVIMENTO.includes(attrezzo),
     altezza: g.altezza ?? ALTEZZA[attrezzo],
     muro: g.muro,
+    frontale: g.frontale,
+    latoVicino: g.latoVicino,
+    rappresentativo: g.rappresentativo,
     fotogrammi: [],
     equilibrio: [],
   }
@@ -95,8 +102,18 @@ function prepara(g: Grezza): Posa {
         if (d !== null) f = ruota(d)
       } else if (v === 'muro' && piediX !== null) {
         // i piedi restano appoggiati al muro del primo fotogramma
+        // il corpo ruota attorno alle spalle (braccia ferme) finché i piedi tornano sul muro
         const x = piediX
-        const d = bisezione((d) => estremoPiedi(posiziona(posa, shiftBraccia(f, d)), posa.muro!) - x, -60, 60)
+        const ruota = (d: number): Fotogramma => ({ ...f, tronco: f.tronco + d, spallaS: f.spallaS - d, spallaD: f.spallaD - d })
+        const d = bisezione((d) => estremoPiedi(posiziona(posa, ruota(d)), posa.muro!) - x, -40, 40)
+        if (d !== null) f = ruota(d)
+      } else if (v === 'maniATerra') {
+        // ancora 'basso' (seduti): le braccia ruotano finché i palmi arrivano al livello dei glutei
+        const err = (d: number) => {
+          const s = scheletro(shiftBraccia(f, d))
+          return s.S.polso.y + R.avambraccio[1] + 0.6 - bassoGambe(s)
+        }
+        const d = bisezione(err, -60, 60)
         if (d !== null) f = shiftBraccia(f, d)
       } else if (v === 'paloSD' && paloX !== null) {
         const x = paloX
@@ -119,7 +136,7 @@ function prepara(g: Grezza): Posa {
 // ---------------------------------------------------------------------------
 const PUNTE = 60
 const appeso = { spalle: 180, piedi: 40 }
-const tuckFL = { tronco: 270, spalle: 60, anche: 148, ginocchia: 150, piedi: PUNTE }
+const tuckFL = { tronco: 270, spalle: 60, anche: 140, ginocchia: 150, piedi: PUNTE }
 const tuckBL = { tronco: 90, spalle: -70, anche: 148, ginocchia: 150, piedi: PUNTE }
 const appoggioSbarra = { tronco: 172, spalle: -12, scapole: -1, anche: 12, piedi: 40 }
 const transizioneMU = { tronco: 140, spalle: -75, gomiti: 145, anche: 25, ginocchia: 10, piedi: 40 }
@@ -127,19 +144,19 @@ const transizioneMU = { tronco: 140, spalle: -75, gomiti: 145, anche: 25, ginocc
 const GREZZE: Record<string, Grezza> = {
   // ---- planche ----
   planche_lean: { f: [{ mani: 'terra', tronco: 100, spalle: 62, piedi: 0, vincoli: ['gambe'] }] },
-  tuck_planche: { f: [{ mani: 'terra', tronco: 95, spalle: 85, anche: 140, ginocchia: 150, piedi: PUNTE, collo: 10, vincoli: ['equilibrio'] }] },
-  advanced_tuck_planche: { f: [{ mani: 'terra', tronco: 80, spalle: 75, anche: 72, ginocchia: 125, piedi: PUNTE, vincoli: ['equilibrio'] }] },
+  tuck_planche: { f: [{ mani: 'terra', tronco: 88, spalle: 85, anche: 140, ginocchia: 150, piedi: PUNTE, collo: 10, vincoli: ['equilibrio'] }] },
+  advanced_tuck_planche: { f: [{ mani: 'terra', tronco: 84, spalle: 75, anche: 95, ginocchia: 95, piedi: PUNTE, vincoli: ['equilibrio'] }] },
   straddle_planche: { f: [{ mani: 'terra', tronco: 90, spalle: 65, divaricata: 50, piedi: PUNTE, vincoli: ['equilibrio'] }] },
   full_planche: { f: [{ mani: 'terra', tronco: 90, spalle: 60, piedi: PUNTE, vincoli: ['equilibrio'] }] },
   pseudo_planche_push_up: {
     f: [
-      { mani: 'terra', tronco: 100, spalle: 55, piedi: 0, vincoli: ['gambe'] },
+      { mani: 'terra', tronco: 100, spalle: 48, piedi: 0, vincoli: ['gambe'] },
       { mani: 'terra', tronco: 95, spalle: -12, gomiti: 80, piedi: 0, vincoli: ['gambe'] },
     ],
   },
   condizionamento_polsi: {
     f: [
-      { mani: 'terra', tronco: 95, spalle: 95, anche: 90, ginocchia: 90, piedi: PUNTE, vincoli: ['gambe'] },
+      { mani: 'terra', tronco: 95, spalle: 110, anche: 90, ginocchia: 90, piedi: PUNTE, vincoli: ['gambe'] },
       { mani: 'terra', tronco: 95, spalle: 60, anche: 90, ginocchia: 90, piedi: PUNTE, vincoli: ['gambe'] },
     ],
   },
@@ -150,12 +167,13 @@ const GREZZE: Record<string, Grezza> = {
       { mani: 'terra', tronco: 20, spalle: 90, gomiti: 118, anche: 95, piedi: 20, vincoli: ['gambe'] },
     ],
   },
-  hollow_body: { f: [{ tronco: 280, collo: 25, spalle: 165, anche: 12, piedi: PUNTE }] },
+  hollow_body: { f: [{ tronco: 258, collo: 30, spalle: 160, anche: 30, piedi: PUNTE }] },
   arch_hold: { f: [{ tronco: 106, collo: -10, spalle: 175, anche: -25, piedi: PUNTE }] },
   archer_push_up: {
+    latoVicino: 'D',
     f: [
       { mani: 'terra', tronco: 100, spalle: 80, piedi: 0, vincoli: ['gambe'] },
-      { mani: 'terra', tronco: 95, spallaS: -5, gomitoS: 95, spallaD: 80, braccioDTeso: true, piedi: 0, vincoli: ['gambe'] },
+      { mani: 'terra', tronco: 95, spallaS: -5, gomitoS: 95, spallaD: 80, braccioDTeso: true, manoDScarto: 15, piedi: 0, vincoli: ['gambe'] },
     ],
   },
   ring_push_up: {
@@ -176,10 +194,10 @@ const GREZZE: Record<string, Grezza> = {
     ],
   },
   archer_pull_up: {
-    attrezzo: 'sbarra',
+    attrezzo: 'sbarra', latoVicino: 'D', rappresentativo: 1,
     f: [
       { ...appeso, scapole: -1, vincoli: ['equilibrio'] },
-      { tronco: 190, spallaS: -15, gomitoS: 140, spallaD: 150, braccioDTeso: true, scapole: -1, anche: 10, piedi: 40, vincoli: ['equilibrio'] },
+      { tronco: 190, spallaS: -25, gomitoS: 140, spallaD: 150, braccioDTeso: true, scapole: -1, anche: 10, piedi: 40, vincoli: ['equilibrio'] },
     ],
   },
   l_hang: { attrezzo: 'sbarra', f: [{ tronco: 190, spalle: 170, anche: 82, piedi: PUNTE, scapole: -1, vincoli: ['equilibrio'] }] },
@@ -193,7 +211,7 @@ const GREZZE: Record<string, Grezza> = {
   // ---- front lever ----
   tuck_front_lever: { attrezzo: 'sbarra', f: [{ ...tuckFL, vincoli: ['equilibrio'] }] },
   advanced_tuck_front_lever: { attrezzo: 'sbarra', f: [{ tronco: 270, spalle: 50, anche: 90, ginocchia: 95, piedi: PUNTE, vincoli: ['equilibrio'] }] },
-  one_leg_front_lever: { attrezzo: 'sbarra', f: [{ tronco: 270, spalle: 45, ancaS: 0, ginocchioS: 0, ancaD: 125, ginocchioD: 135, piedi: PUNTE, vincoli: ['equilibrio'] }] },
+  one_leg_front_lever: { attrezzo: 'sbarra', f: [{ tronco: 270, spalle: 45, ancaS: 125, ginocchioS: 135, ancaD: 0, ginocchioD: 0, piedi: PUNTE, vincoli: ['equilibrio'] }] },
   straddle_front_lever: { attrezzo: 'sbarra', f: [{ tronco: 270, spalle: 42, divaricata: 50, piedi: PUNTE, vincoli: ['equilibrio'] }] },
   full_front_lever: { attrezzo: 'sbarra', f: [{ tronco: 270, spalle: 38, piedi: PUNTE, vincoli: ['equilibrio'] }] },
   front_lever_raise: {
@@ -215,7 +233,7 @@ const GREZZE: Record<string, Grezza> = {
     attrezzo: 'anelli',
     f: [
       { tronco: 190, spalle: 170, anche: 130, ginocchia: 140, piedi: PUNTE, vincoli: ['equilibrio'] },
-      { tronco: 470, spalle: -110, anche: 120, ginocchia: 120, piedi: PUNTE, vincoli: ['equilibrio'] },
+      { tronco: 500, spalle: -130, anche: 120, ginocchia: 120, piedi: PUNTE, vincoli: ['equilibrio'] },
     ],
   },
   german_hang: { attrezzo: 'anelli', f: [{ tronco: 140, spalle: -135, anche: 25, ginocchia: 10, piedi: PUNTE, vincoli: ['equilibrio'] }] },
@@ -228,7 +246,7 @@ const GREZZE: Record<string, Grezza> = {
   verticale_muro: { attrezzo: 'muro', muro: 'sinistra', f: [{ mani: 'terra', tronco: 4, spalle: 178, piedi: PUNTE }] },
   kick_up: {
     f: [
-      { mani: 'terra', tronco: 40, spalle: 150, ancaS: 130, ginocchioS: 100, ancaD: -40, ginocchioD: 0, piedeS: 0, piedeD: PUNTE, vincoli: ['gambe'] },
+      { mani: 'terra', tronco: 40, spalle: 150, ancaS: -40, ginocchioS: 0, ancaD: 130, ginocchioD: 100, piedeS: PUNTE, piedeD: 0, vincoli: ['gambe'] },
       { mani: 'terra', tronco: 0, spalle: 180, piedi: PUNTE, vincoli: ['equilibrio'] },
     ],
   },
@@ -237,24 +255,25 @@ const GREZZE: Record<string, Grezza> = {
     attrezzo: 'muro', muro: 'destra',
     f: [
       { mani: 'terra', tronco: 358, spalle: 180, piedi: 30 },
-      { mani: 'terra', tronco: 358, spalle: 145, gomiti: 78, scorcioBraccia: 0.7, piedi: 30, vincoli: ['muro'] },
+      { mani: 'terra', tronco: 350, spalle: 172, gomiti: 76, scorcioBraccia: 0.7, piedi: 30, vincoli: ['muro'] },
     ],
   },
   // ---- L-sit (alle paralleline) ----
-  tuck_sit: { attrezzo: 'paralleline', f: [{ spalle: 5, scapole: -1, anche: 130, ginocchia: 140, piedi: PUNTE, vincoli: ['equilibrio'] }] },
-  one_leg_l_sit: { attrezzo: 'paralleline', f: [{ tronco: 185, spalle: 5, scapole: -1, ancaS: 90, ginocchioS: 0, ancaD: 130, ginocchioD: 135, piedi: PUNTE, vincoli: ['equilibrio'] }] },
-  l_sit: { attrezzo: 'paralleline', f: [{ tronco: 185, spalle: 5, scapole: -1, anche: 87, piedi: PUNTE, vincoli: ['equilibrio'] }] },
+  tuck_sit: { attrezzo: 'paralleline', f: [{ tronco: 176, spalle: 5, scapole: -1, anche: 130, ginocchia: 140, piedi: PUNTE, vincoli: ['equilibrio'] }] },
+  one_leg_l_sit: { attrezzo: 'paralleline', f: [{ tronco: 178, spalle: 5, scapole: -1, ancaS: 90, ginocchioS: 0, ancaD: 130, ginocchioD: 135, piedi: PUNTE, vincoli: ['equilibrio'] }] },
+  l_sit: { attrezzo: 'paralleline', f: [{ tronco: 178, spalle: 5, scapole: -1, anche: 92, piedi: PUNTE, vincoli: ['equilibrio'] }] },
   l_sit_alto: { attrezzo: 'paralleline', f: [{ tronco: 195, spalle: 5, scapole: -1, anche: 115, piedi: PUNTE, vincoli: ['equilibrio'] }] },
   v_sit: { attrezzo: 'paralleline', f: [{ tronco: 215, spalle: 25, scapole: -1, anche: 140, piedi: PUNTE, vincoli: ['equilibrio'] }] },
   compressione: {
+    ancora: 'basso',
     f: [
-      { mani: 'terra', tronco: 165, spalle: 40, anche: 105, piedi: 30, vincoli: ['gambe'] },
-      { mani: 'terra', tronco: 165, spalle: 40, anche: 118, piedi: 30, vincoli: ['gambe'] },
+      { mani: 'terra', tronco: 165, spalle: 40, anche: 105, piedi: 30, vincoli: ['maniATerra'] },
+      { mani: 'terra', tronco: 165, spalle: 40, anche: 115, piedi: 30, vincoli: ['maniATerra'] },
     ],
   },
   // ---- muscle-up ----
   trazioni_esplosive: {
-    attrezzo: 'sbarra',
+    attrezzo: 'sbarra', rappresentativo: 1,
     f: [
       { ...appeso, scapole: -1, vincoli: ['equilibrio'] },
       { tronco: 200, spalle: -40, gomiti: 145, scapole: -1, anche: 15, piedi: 40, vincoli: ['equilibrio'] },
@@ -271,7 +290,7 @@ const GREZZE: Record<string, Grezza> = {
     attrezzo: 'sbarra',
     f: [
       { ...appoggioSbarra, anche: 20, ginocchia: 40, vincoli: ['equilibrio'] },
-      { tronco: 140, spalle: -55, gomiti: 105, scapole: 0, anche: 40, ginocchia: 60, piedi: 40, vincoli: ['equilibrio'] },
+      { tronco: 140, spalle: -65, gomiti: 105, scapole: 0, anche: 40, ginocchia: 60, piedi: 40, vincoli: ['equilibrio'] },
     ],
   },
   muscle_up_negativo: {
@@ -282,7 +301,7 @@ const GREZZE: Record<string, Grezza> = {
     ],
   },
   muscle_up: {
-    attrezzo: 'sbarra',
+    attrezzo: 'sbarra', rappresentativo: 2,
     f: [
       { ...appeso, scapole: -1, vincoli: ['equilibrio'] },
       { tronco: 200, spalle: -40, gomiti: 145, scapole: -1, anche: 20, piedi: 40, vincoli: ['equilibrio'] },
@@ -291,27 +310,27 @@ const GREZZE: Record<string, Grezza> = {
     ],
   },
   // ---- bandiera (palo verticale) ----
-  bandiera_supporto: { attrezzo: 'palo', altezza: 172, f: [{ tronco: 180, spallaS: 150, spallaD: 40, anche: 10, piedi: 40, vincoli: ['paloD'] }] },
-  tuck_flag: { attrezzo: 'palo', f: [{ tronco: 95, spallaS: -120, spallaD: 130, anche: 120, ginocchia: 130, piedi: PUNTE, vincoli: ['paloD'] }] },
-  straddle_flag: { attrezzo: 'palo', f: [{ tronco: 90, spallaS: -120, spallaD: 130, ancaS: -22, ancaD: 22, piedi: PUNTE, vincoli: ['paloD'] }] },
-  bandiera: { attrezzo: 'palo', f: [{ tronco: 90, spallaS: -120, spallaD: 130, piedi: PUNTE, vincoli: ['paloD'] }] },
+  bandiera_supporto: { attrezzo: 'palo', altezza: 172, frontale: true, f: [{ tronco: 180, spallaS: 150, spallaD: 40, anche: 10, piedi: 40, vincoli: ['paloD'] }] },
+  tuck_flag: { attrezzo: 'palo', frontale: true, f: [{ tronco: 92, spallaS: -120, spallaD: 130, anche: 10, ginocchia: 140, scorcioGambe: 0.45, piedi: PUNTE, vincoli: ['paloD'] }] },
+  straddle_flag: { attrezzo: 'palo', frontale: true, f: [{ tronco: 90, spallaS: -120, spallaD: 130, ancaS: -30, ancaD: 30, piedi: PUNTE, vincoli: ['paloD'] }] },
+  bandiera: { attrezzo: 'palo', frontale: true, f: [{ tronco: 90, spallaS: -120, spallaD: 130, piedi: PUNTE, vincoli: ['paloD'] }] },
   // ---- pistol squat ----
   pistol_assistito: {
-    attrezzo: 'palo', ancora: 'piede',
+    attrezzo: 'palo', ancora: 'piede', latoVicino: 'D', rappresentativo: 1,
     f: [
       { tronco: 180, spalle: 75, gomiti: 10, ancaS: 0, ginocchioS: 0, ancaD: 30, ginocchioD: 0, piedeD: 20 },
       { tronco: 150, spalle: 75, gomiti: 10, ancaS: 140, ginocchioS: 145, ancaD: 120, ginocchioD: 0, piedeD: 20, vincoli: ['paloSD'] },
     ],
   },
   pistol_negativo: {
-    ancora: 'piede',
+    ancora: 'piede', latoVicino: 'D', rappresentativo: 1,
     f: [
       { tronco: 180, spalle: 90, ancaS: 0, ginocchioS: 0, ancaD: 35, ginocchioD: 0, piedeD: 20, vincoli: ['busto'] },
       { tronco: 150, spalle: 90, ancaS: 85, ginocchioS: 95, ancaD: 95, ginocchioD: 0, piedeD: 20, vincoli: ['busto'] },
     ],
   },
   pistol: {
-    ancora: 'piede',
+    ancora: 'piede', latoVicino: 'D', rappresentativo: 1,
     f: [
       { tronco: 180, spalle: 90, ancaS: 0, ginocchioS: 0, ancaD: 35, ginocchioD: 0, piedeD: 20, vincoli: ['busto'] },
       { tronco: 150, spalle: 90, ancaS: 140, ginocchioS: 150, ancaD: 125, ginocchioD: 0, piedeD: 20, vincoli: ['busto'] },
