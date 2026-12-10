@@ -11,6 +11,7 @@ export const NOME_GRUPPO = Object.fromEntries(GRUPPI) as Record<Gruppo, string>
 export const ATTREZZI: [Attrezzo, string][] = [
   ['bilanciere', 'Bilanciere'], ['bilanciere_ez', 'Bilanciere EZ'], ['manubri', 'Manubri'], ['kettlebell', 'Kettlebell'],
   ['cavi', 'Cavi'], ['macchine', 'Macchine'], ['elastici', 'Elastici'], ['corpo_libero', 'Corpo libero'],
+  ['sbarra', 'Sbarra'], ['parallele', 'Parallele'], ['paralleline', 'Paralleline'], ['anelli', 'Anelli'],
   ['palla_medica', 'Palla medica'], ['fitball', 'Fitball'], ['foam_roller', 'Foam roller'], ['altro', 'Altro'],
 ]
 export const NOME_ATTREZZO = Object.fromEntries(ATTREZZI) as Record<Attrezzo, string>
@@ -21,5 +22,6 @@ export const NOME_LIVELLO = Object.fromEntries(LIVELLI) as Record<Livello, strin
 export const CATEGORIE: [string, string][] = [
   ['strength', 'Forza / ipertrofia'], ['powerlifting', 'Powerlifting'], ['olympic weightlifting', 'Sollevamento olimpico'],
   ['strongman', 'Strongman'], ['plyometrics', 'Pliometria'], ['cardio', 'Cardio'], ['stretching', 'Allungamento'],
+  ['skill', 'Skill e propedeutiche'],
 ]
 export const NOME_CATEGORIA: Record<string, string> = Object.fromEntries(CATEGORIE)
