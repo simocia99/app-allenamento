@@ -17,6 +17,8 @@ import { QUERY_DESKTOP, useMediaQuery } from './lib/schermo'
 
 // Progressi porta con sé recharts: caricato solo quando serve.
 const Progressi = lazy(() => import('./pages/Progressi'))
+// Solo in sviluppo: galleria delle pose del manichino (/#/dev/pose). In produzione il ramo viene eliminato.
+const GalleriaPose = import.meta.env.DEV ? lazy(() => import('./pages/dev/GalleriaPose')) : null
 
 interface Tab { to: string; label: string; Icona: ComponentType<{ size?: number }>; attivo: (p: string) => boolean }
 const tabs: Tab[] = [
@@ -116,6 +118,7 @@ export default function App() {
           <Route path="/impostazioni" element={<Impostazioni />} />
           <Route path="/fonti" element={<Fonti />} />
           <Route path="/guida-watch" element={<GuidaWatch />} />
+          {GalleriaPose && <Route path="/dev/pose" element={<GalleriaPose />} />}
         </Routes>
         </Suspense>
       </main>
