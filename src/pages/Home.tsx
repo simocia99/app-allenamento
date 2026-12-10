@@ -12,7 +12,7 @@ import Avatar from '../components/Avatar'
 import Sagoma from '../components/Sagoma'
 import ScorriPerIniziare from '../components/ScorriPerIniziare'
 import ImportaWatch from '../components/ImportaWatch'
-import { IconaAvanti, IconaCalendario, IconaCerca, IconaOrologio } from '../components/Icone'
+import { IconaAvanti, IconaCalendario, IconaCerca, IconaChiudi, IconaOrologio } from '../components/Icone'
 
 const fmtKg = (n: number) => n.toLocaleString('it-IT', { maximumFractionDigits: 1 })
 
@@ -90,6 +90,26 @@ function StrisciaSettimana({ sedute, adesso }: { sedute: SedutaLog[]; adesso: Da
         )
       })}
     </ol>
+  )
+}
+
+const ATTREZZI_CALI = ['sbarra', 'parallele', 'paralleline', 'anelli', 'palestra']
+
+/** Avviso una tantum per chi ha solo "Corpo libero": trazioni e dip ora richiedono sbarra o parallele nel profilo. */
+function AvvisoCali({ profilo }: { profilo: ProfiloRecord }) {
+  const visto = useLiveQuery(async () => (await db.impostazioni.get('avvisoCaliVisto'))?.valore === true, [], true)
+  const d = profilo.dotazione ?? []
+  if (visto || !d.includes('corpo_libero') || d.some((x) => ATTREZZI_CALI.includes(x))) return null
+  return (
+    <section aria-labelledby="h-cali" className="card mt-5 flex items-start gap-3 p-4">
+      <div className="min-w-0 flex-1">
+        <h2 id="h-cali" className="text-base font-medium text-slate-900">Novità: calisthenics</h2>
+        <p className="mt-1 text-sm text-slate-700">Ora puoi imparare skill come planche e verticale. Per le trazioni serve una sbarra: indicala nel profilo, altrimenti la scheda non le includerà.</p>
+        <Link to="/profilo" className="btn-secondario mt-3 inline-flex min-h-[44px] px-4 text-sm">Scegli l’attrezzatura</Link>
+      </div>
+      <button type="button" aria-label="Chiudi l’avviso" onClick={() => void db.impostazioni.put({ chiave: 'avvisoCaliVisto', valore: true })}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-700 hover:bg-white/70"><IconaChiudi size={18} /></button>
+    </section>
   )
 }
 
@@ -224,6 +244,7 @@ export default function Home({ profilo }: { profilo: ProfiloRecord }) {
         {piano === null || sedute === null
           ? <div className="card-scura mt-5 h-[248px]" aria-busy="true" />
           : piano ? <ProssimoAllenamento piano={piano} sedute={sedute} /> : <SenzaScheda />}
+        <AvvisoCali profilo={profilo} />
       </div>
       {(daImportare || risultato) && (
         <div className="lg:col-start-2 lg:row-start-2 lg:pt-2">
