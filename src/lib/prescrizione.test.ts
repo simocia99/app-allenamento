@@ -8,6 +8,12 @@ describe('prescrizione', () => {
     expect(inSecondi('Barbell_Curl')).toBe(false)
     expect(inSecondi('inesistente')).toBe(false)
   })
+  it('usa il flag isometrico quando presente', () => {
+    expect(inSecondi('cali_tuck_front_lever')).toBe(true)
+    expect(inSecondi('cali_hollow_body')).toBe(true)
+    expect(inSecondi('cali_pike_push_up')).toBe(false)
+    expect(inSecondi('cali_muscle_up')).toBe(false)
+  })
   it('formatta range e valore singolo con unità', () => {
     const pr = { esercizioId: 'x', serie: 3, ripMin: 8, ripMax: 12, rir: 2, recuperoSec: 90 }
     expect(formatPrescrizione(pr, false)).toBe('3 × 8–12 · RIR 2 · recupero 90 s')

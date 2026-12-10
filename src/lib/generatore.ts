@@ -100,6 +100,10 @@ const ATTREZZI_DOTAZIONE: Record<Dotazione, Attrezzo[] | 'tutti'> = {
   corpo_libero: ['corpo_libero'],
   elastici: ['elastici'],
   kettlebell: ['kettlebell'],
+  sbarra: ['sbarra'],
+  parallele: ['parallele'],
+  paralleline: ['paralleline'],
+  anelli: ['anelli'],
 }
 
 function dotazioneEffettiva(p: Profilo): Dotazione[] {
@@ -125,9 +129,11 @@ export function isComposto(e: Esercizio): boolean {
 export function idoneoPrincipale(e: Esercizio, p: Profilo): boolean {
   if (e.gruppo === 'mobilita' || e.gruppo === 'cardio') return false
   if (e.categoria === 'stretching' || e.categoria === 'cardio') return false
+  // skill e propedeutiche di calisthenics entrano solo nel blocco skill, non nella scheda generica
+  if (e.categoria === 'skill') return false
   if (!attrezzoConsentito(e.attrezzo, p) || !livelloOk(e, p) || zonaInfortunata(e, p) || conPartner(e)) return false
   // prudenza: le varianti "dietro la nuca" stressano la spalla in extrarotazione e non offrono vantaggi
-  if (/behind the neck|behind neck/i.test(e.nomeEn)) return false
+  if (/behind the neck|behind neck/i.test(e.nomeEn) || /dietro (la )?nuca/i.test(e.nome)) return false
   const palestra = dotazioneEffettiva(p).includes('palestra')
   if (e.categoria === 'strongman' && !(palestra && p.esperienza === 'avanzato')) return false
   if (e.pattern === 'olimpico' && !(palestra && RANGO[p.esperienza] >= 1)) return false
