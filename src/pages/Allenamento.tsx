@@ -4,13 +4,16 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import ImportaWatch from '../components/ImportaWatch'
 import { leggiPianoAttivo } from '../lib/piano'
 import { db, type SedutaLog, type SerieLog } from '../lib/db'
-import type { Piano, Prescrizione } from '../lib/generatore'
+import { avanzaSkillNelPiano, valutaAvanzamento, type Piano, type Prescrizione } from '../lib/generatore'
 import { perId } from '../data/esercizi'
+import { SKILL } from '../data/calisthenics'
+import { salvaLivelloSkill } from '../lib/skill'
+import type { SkillId } from '../types'
 import { posizione, prescrizioneSettimana, prossimoCarico } from '../lib/progressione'
 import { riconciliaRighe, riscaldamento, seduteCompletate, ultimoStorico } from '../lib/sessione'
 import AnimazioneEsercizio from '../components/AnimazioneEsercizio'
 import TimerRecupero, { preparaAudio } from '../components/TimerRecupero'
-import { formatPrescrizione, inSecondi } from '../lib/prescrizione'
+import { etichettaSkill, formatPrescrizione, inSecondi } from '../lib/prescrizione'
 import { parseDecimale } from '../lib/numeri'
 import { IconaAvanti, IconaIndietro, IconaSpunta } from '../components/Icone'
 
@@ -22,6 +25,45 @@ const secondario = 'btn-secondario'
 const passo = 'vetro-forte flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-[28px] font-light text-slate-900 hover:bg-white active:bg-white'
 
 const fmtKg = (n: number) => String(n).replace('.', ',')
+const nomeEn = (id: string) => perId.get(id)?.nomeEn ?? id
+/** "ad" davanti a vocale ("Passare ad Advanced…"), altrimenti "a". */
+const a_ad = (t: string) => (/^[aeiouAEIOU]/.test(t) ? 'ad' : 'a')
+
+interface Proposta { skill: SkillId; passo: number; esito?: 'si' | 'no' | 'errore' }
+
+/**
+ * Proposte di fine seduta: per ogni passo di skill della seduta, `valutaAvanzamento` sulle serie registrate
+ * (mai in settimana di scarico). Le skill ancora alle propedeutiche ricevono l'invito a rifare il test.
+ */
+function proposteSkill(prs: Prescrizione[], serie: SerieLog[], settimana: number): Proposta[] {
+  const out: Proposta[] = []
+  for (const pr of prs) {
+    if (pr.ruolo !== 'skill' || !pr.skill || !SKILL[pr.skill]) continue
+    const skill = SKILL[pr.skill]
+    const passo = skill.passi.findIndex((x) => x.esercizioId === pr.esercizioId)
+    if (passo >= 0 && valutaAvanzamento(skill, passo, serie, settimana) === 'avanza') out.push({ skill: skill.id, passo })
+  }
+  return out
+}
+
+function PropostaSkill({ p, onRisposta }: { p: Proposta; onRisposta: (si: boolean) => void }) {
+  const skill = SKILL[p.skill]
+  const attuale = nomeEn(skill.passi[p.passo].esercizioId)
+  const prossimo = nomeEn(skill.passi[p.passo + 1].esercizioId)
+  if (p.esito === 'si') return <p role="status" className="card mt-4 p-4 text-slate-800">Fatto: dalla prossima seduta lavori su {prossimo}.</p>
+  if (p.esito === 'no') return null
+  return (
+    <div className="card mt-4 p-4" role="group" aria-label={`Avanzamento ${skill.nome}`}>
+      <p className="text-sm text-slate-600">Skill · {skill.nome}</p>
+      <p className="mt-1 text-lg text-slate-900">Hai superato {attuale}! Passare {a_ad(prossimo)} {prossimo}?</p>
+      {p.esito === 'errore' && <p role="alert" className="errore mt-2">Non sono riuscito a salvare il nuovo passo, riprova.</p>}
+      <div className="mt-3 flex gap-2">
+        <button type="button" className={`${secondario} min-h-[48px] flex-1`} onClick={() => onRisposta(false)}>Non ancora</button>
+        <button type="button" className={`${primario} min-h-[48px] flex-1`} onClick={() => onRisposta(true)}>Sì</button>
+      </div>
+    </div>
+  )
+}
 
 function Numero({ valore, onChange, passoStep, etichetta, decimale, min = 0 }: { valore: number; onChange: (n: number) => void; passoStep: number; etichetta: string; decimale?: boolean; min?: number }) {
   const [txt, setTxt] = useState(fmtKg(valore))
@@ -71,6 +113,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
   const [finito, setFinito] = useState(false)
   const [abbandonato, setAbbandonato] = useState(false)
   const [erroreSalva, setErroreSalva] = useState(false)
+  const [proposte, setProposte] = useState<Proposta[]>([])
 
   const prs = tpl.esercizi
   // Il piano è live: se in Scheda si sostituisce un esercizio senza serie, le righe si riallineano alle prescrizioni correnti.
@@ -84,7 +127,16 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
   const prSett = useMemo(() => (pr ? prescrizioneSettimana(pr, settimana) : undefined), [pr, settimana])
   const esercizio = pr ? perId.get(pr.esercizioId) : undefined
   const sec = pr ? inSecondi(pr.esercizioId) : false
-  const sug = useMemo(() => (pr && prSett ? prossimoCarico(ultimoStorico(storico, pr.esercizioId), prSett, esercizio) : undefined), [pr, prSett, esercizio, storico])
+  const sug = useMemo(() => {
+    if (!pr || !prSett) return undefined
+    // passo della skill: niente carico da suggerire, conta l'obiettivo per l'avanzamento
+    if (pr.ruolo === 'skill') {
+      return { kg: 0, motivo: deload
+        ? 'Settimana di scarico: tenute pulite e lontane dal limite, niente test del passo successivo.'
+        : `Obiettivo del passo: 3 serie da ${pr.ripMax}${sec ? ' s' : ' ripetizioni'} pulite; a fine allenamento ti propongo il passo successivo.` }
+    }
+    return prossimoCarico(ultimoStorico(storico, pr.esercizioId), prSett, esercizio)
+  }, [pr, prSett, esercizio, storico, deload, sec])
 
   const appiattisci = (r: Righe): SerieLog[] =>
     Object.entries(r).flatMap(([esercizioId, rs]) => (rs ?? []).filter((x) => x.fatta).map((x) => ({ esercizioId, kg: x.kg, rip: x.rip, rir: x.rir })))
@@ -125,7 +177,24 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
       await salva(righe, true)
       await db.sedute.where('pianoId').equals(piano.id).filter((l) => !l.completata && l.id !== idSeduta).delete()
     } catch { setErroreSalva(true); setConferma(false); return }
+    setProposte(proposteSkill(prs, appiattisci(righe), settimana))
     setErroreSalva(false); setTimer(null); setConferma(false); setFinito(true)
+  }
+
+  /** "Sì": salva il nuovo livello e aggiorna in place le voci 'skill' del piano attivo (stesso piano, storico e mesociclo invariati). */
+  async function rispondi(skill: SkillId, si: boolean) {
+    const p = proposte.find((x) => x.skill === skill)
+    if (!p) return
+    let esito: Proposta['esito'] = 'no'
+    if (si) {
+      try {
+        await salvaLivelloSkill(skill, p.passo + 1)
+        const attuale = (await db.piani.get(piano.id)) ?? piano
+        await db.piani.put(avanzaSkillNelPiano(attuale, skill, p.passo + 1))
+        esito = 'si'
+      } catch { esito = 'errore' }
+    }
+    setProposte((l) => l.map((x) => (x.skill === skill ? { ...x, esito } : x)))
   }
 
   async function abbandona() {
@@ -145,11 +214,26 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
     )
   }
 
+  // skill ancora alle propedeutiche (livello -1) in questa seduta: invito a rifare il test
+  const primiPassi = [...new Set(prs.filter((x) => x.ruolo === 'propedeutica' && x.skill && SKILL[x.skill]).map((x) => x.skill!))]
+    .filter((id) => !prs.some((x) => x.skill === id && x.ruolo === 'skill'))
+
   if (finito) {
     return (
       <section className="mx-auto max-w-[680px]">
         <h1 className="titolo-pagina">Allenamento <b>completato</b></h1>
         <p className="mt-3 text-lg text-slate-700">Ottimo lavoro! Hai registrato {fatte} serie.</p>
+        {proposte.map((p) => <PropostaSkill key={p.skill} p={p} onRisposta={(si) => void rispondi(p.skill, si)} />)}
+        {!deload && primiPassi.map((id) => {
+          const primo = SKILL[id].passi[0]
+          return (
+            <div key={id} className="card mt-4 p-4">
+              <p className="text-sm text-slate-600">Skill · {SKILL[id].nome}</p>
+              <p className="mt-1 text-slate-800">Quando riesci a {primo.obiettivo.tipo === 'secondi' ? 'tenere' : 'fare una ripetizione pulita di'} {nomeEn(primo.esercizioId)}{primo.obiettivo.tipo === 'secondi' ? ' per 5 secondi' : ''}, rifai il test nel profilo e rigenera la scheda.</p>
+              <Link to="/profilo" className={`${secondario} mt-3 min-h-[48px] w-full`}>Prova il primo passo</Link>
+            </div>
+          )
+        })}
         <ImportaWatch variante="compatto" />
         <Link to="/scheda" className={`${primario} mt-5 w-full`}>Torna alla scheda</Link>
       </section>
@@ -188,6 +272,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
       {!sulCardio && pr && prSett && (
         <div className="mt-4">
           <div className="mt-1"><AnimazioneEsercizio immagini={esercizio?.immagini ?? []} nome={esercizio?.nome} posa={esercizio?.posa} muscoli={esercizio ? { primari: esercizio.primari, secondari: esercizio.secondari } : undefined} /></div>
+          {etichettaSkill(pr) && <p className="mt-4 inline-flex min-h-[30px] items-center rounded-full bg-acciaio-600 px-3 text-sm font-medium text-white">{etichettaSkill(pr)}</p>}
           <h2 className="mt-4 text-[22px] font-normal leading-tight tracking-tight text-slate-900"><Link to={`/esercizio/${pr.esercizioId}`} className="underline decoration-slate-400 underline-offset-4">{esercizio?.nome ?? pr.esercizioId}</Link></h2>
           <p className="mt-1 text-lg text-slate-700">{formatPrescrizione(prSett, sec)}</p>
           {prSett.nota && <p className="text-sm text-slate-600">{prSett.nota}</p>}
