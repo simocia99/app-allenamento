@@ -34,6 +34,7 @@ interface Grezza {
   frontale?: boolean
   latoVicino?: Posa['latoVicino']
   rappresentativo?: number
+  rialzoPiede?: Posa['rialzoPiede']
   f: Parziale[]
 }
 
@@ -70,6 +71,7 @@ function prepara(g: Grezza): Posa {
     frontale: g.frontale,
     latoVicino: g.latoVicino,
     rappresentativo: g.rappresentativo,
+    rialzoPiede: g.rialzoPiede,
     fotogrammi: [],
     equilibrio: [],
   }
@@ -189,8 +191,8 @@ const GREZZE: Record<string, Grezza> = {
   rematore_anelli: {
     attrezzo: 'anelli', pavimento: true, altezza: 72,
     f: [
-      { tronco: 225, spalle: 90, piedi: 20, vincoli: ['gambe'] },
-      { tronco: 235, spalle: -30, gomiti: 110, piedi: 20, vincoli: ['gambe'] },
+      { tronco: 250, spalle: 90, piedi: 20, vincoli: ['gambe'] },
+      { tronco: 255, spalle: -40, gomiti: 120, piedi: 20, vincoli: ['gambe'] },
     ],
   },
   archer_pull_up: {
@@ -336,6 +338,66 @@ const GREZZE: Record<string, Grezza> = {
     f: [
       { tronco: 180, spalle: 90, ancaS: 0, ginocchioS: 0, ancaD: 35, ginocchioD: 0, piedeD: 20, vincoli: ['busto'] },
       { tronco: 150, spalle: 90, ancaS: 140, ginocchioS: 150, ancaD: 125, ginocchioD: 0, piedeD: 20, vincoli: ['busto'] },
+    ],
+  },
+  // ---- casa ----
+  rematore_tavolo: {
+    attrezzo: 'sbarra_bassa', pavimento: true, altezza: 56,
+    f: [
+      { tronco: 250, spalle: 90, piedi: 20, vincoli: ['gambe'] },
+      { tronco: 255, spalle: -40, gomiti: 120, piedi: 20, vincoli: ['gambe'] },
+    ],
+  },
+  rematore_asciugamano: {
+    attrezzo: 'palo', ancora: 'piede',
+    f: [
+      { tronco: 210, spalle: 60, piedi: 0 },
+      { tronco: 195, spalle: -20, gomiti: 110, piedi: 0, vincoli: ['paloSD'] },
+    ],
+  },
+  ytw_prono: {
+    f: [
+      { tronco: 96, collo: -10, spalle: 185, piedi: PUNTE },
+      { tronco: 96, collo: -10, spalle: -30, gomiti: 100, scorcioBraccia: 0.7, piedi: PUNTE },
+    ],
+  },
+  bulgaro_sedia: {
+    attrezzo: 'rialzo', rialzoPiede: 'D', ancora: 'piede', rappresentativo: 1,
+    f: [
+      { tronco: 178, spalle: 10, ancaS: 40, ginocchioS: 0, ancaD: -2, ginocchioD: 122, piedeD: 60 },
+      { tronco: 165, spalle: 20, ancaS: 90, ginocchioS: 85, ancaD: -20, ginocchioD: 100, piedeD: 60 },
+    ],
+  },
+  shrimp_squat: {
+    ancora: 'piede', latoVicino: 'D', rappresentativo: 1,
+    f: [
+      { tronco: 180, spalle: 90, ancaS: 0, ginocchioS: 0, ancaD: -10, ginocchioD: 100, piedeD: 40, vincoli: ['busto'] },
+      { tronco: 140, spalle: 90, ancaS: 100, ginocchioS: 110, ancaD: 10, ginocchioD: 150, piedeD: 40, vincoli: ['busto'] },
+    ],
+  },
+  calf_gradino: {
+    f: [
+      { tronco: 180, spalle: 10, ancaS: 0, ginocchioS: 0, ancaD: 0, ginocchioD: 90, piedeS: 0, piedeD: 30 },
+      { tronco: 180, spalle: 10, ancaS: 0, ginocchioS: 0, ancaD: 0, ginocchioD: 90, piedeS: 45, piedeD: 30 },
+    ],
+  },
+  stacco_una_gamba: {
+    ancora: 'piede', rappresentativo: 1,
+    f: [
+      { tronco: 180, spalle: 0, ancaS: 0, ginocchioS: 10, ancaD: -15, ginocchioD: 30, piedeD: 30, vincoli: ['busto'] },
+      { tronco: 96, spalle: 70, ancaS: 100, ginocchioS: 15, ancaD: 0, ginocchioD: 0, piedeD: 30 },
+    ],
+  },
+  leg_curl_asciugamano: {
+    f: [
+      { tronco: 283, collo: 30, spalle: -10, anche: -16, ginocchia: 20, piedi: 0 },
+      { tronco: 286, collo: 30, spalle: -10, anche: 11, ginocchia: 110, piedi: 0 },
+    ],
+  },
+  nordic_curl: {
+    f: [
+      { tronco: 180, spalle: 10, anche: 0, ginocchia: 90, piedi: 0 },
+      { tronco: 125, spalle: 60, anche: 0, ginocchia: 35, piedi: 0 },
     ],
   },
 }

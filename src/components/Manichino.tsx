@@ -257,7 +257,7 @@ function Attrezzo({ p, s0, muroX, scala, davanti, gradiente }: { p: Posa; s0: Sc
       out.push(<rect key="muro" x={x} y={-2000} width={2000} height={2000} fill="#dbe3ec" stroke={COLORE.attrezzoTenue} strokeWidth={sw(1.2)} />)
     }
     if (p.attrezzo === 'rialzo') {
-      const piedi = [s0.S, s0.D].flatMap((l) => [l.caviglia, l.punta])
+      const piedi = (p.rialzoPiede ? [p.rialzoPiede === 'S' ? s0.S : s0.D] : [s0.S, s0.D]).flatMap((l) => [l.caviglia, l.punta])
       const top = Math.max(...piedi.map((q) => q.y)) + R.piede[0]
       const x0 = Math.min(...piedi.map((q) => q.x)) - 10, x1 = Math.max(...piedi.map((q) => q.x)) + 8
       out.push(<rect key="rialzo" x={x0} y={top} width={x1 - x0} height={-top} rx={2} fill="#dbe3ec" stroke={COLORE.attrezzoTenue} strokeWidth={sw(1.2)} />)
