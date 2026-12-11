@@ -4,7 +4,7 @@ import '@testing-library/jest-dom/vitest'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import Skill from './Skill'
+import Skill, { AvvisoPassoEscluso } from './Skill'
 import App from '../App'
 import { db, type ProfiloRecord } from '../lib/db'
 import { CHIAVE_LIVELLI_SKILL, leggiLivelliSkill } from '../lib/skill'
@@ -147,7 +147,15 @@ describe('Skill – pagina', () => {
     await db.impostazioni.put({ chiave: CHIAVE_LIVELLI_SKILL, valore: { verticale: 4 } })
     monta('verticale')
     const livello = await screen.findByRole('region', { name: 'Il tuo livello' })
-    await within(livello).findByText(/carica una zona che hai indicato/)
+    const avviso = await within(livello).findByText(/carica una zona che hai indicato/)
+    expect(avviso).toHaveTextContent(/via libera del medico o del fisioterapista/)
+  })
+
+  it('passo escluso per gli attrezzi: niente riga medica, rimanda all’attrezzatura', () => {
+    render(<MemoryRouter><AvvisoPassoEscluso nome="Planche" motivo={{ testo: 'il passo attuale (X) richiede attrezzi che non hai', zona: false }} /></MemoryRouter>)
+    const p = screen.getByText(/richiede attrezzi che non hai/)
+    expect(p).not.toHaveTextContent(/medico|fisioterapista/)
+    expect(p).toHaveTextContent(/attrezzatura/)
   })
 
   it('skill non scelta: il livello resta salvato per quando la sceglierai', async () => {

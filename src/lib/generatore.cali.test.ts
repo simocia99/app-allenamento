@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  generaPiano, bloccoSkill, valutaAvanzamento, avanzaSkillNelPiano, attrezzoConsentito, storicoPasso,
+  generaPiano, bloccoSkill, valutaAvanzamento, avanzaSkillNelPiano, attrezzoConsentito, storicoPasso, motivoPassoDettaglio,
   type Piano, type Prescrizione,
 } from './generatore'
 import { prescrizioneSettimana } from './progressione'
@@ -511,5 +511,25 @@ describe('revisione 2: minori', () => {
     expect(vol.length).toBeGreaterThan(0)
     expect(vol.some((a) => /blocco skill occupa/.test(a)), vol.join('\n')).toBe(false)
     expect(vol.some((a) => /30 minuti/.test(a)), vol.join('\n')).toBe(true)
+  })
+})
+
+describe('motivoPassoDettaglio: distingue le zone d’infortunio dagli altri motivi', () => {
+  const finta = (passi: string[], propedeutiche: string[] = []) => ({ ...SKILL.verticale, passi: passi.map((esercizioId) => ({ esercizioId, obiettivo: { tipo: 'ripetizioni' as const, min: 3, max: 5 } })), propedeutiche })
+  const soloCorpo: Profilo = { ...BASE, dotazione: ['corpo_libero'] }
+  it('zona: il passo carica una zona indicata', () => {
+    const m = motivoPassoDettaglio(SKILL.verticale, 4, { ...BASE, infortuni: ['gomito'] })
+    expect(m).toEqual({ testo: expect.stringMatching(/carica una zona che hai indicato/), zona: true })
+  })
+  it('attrezzi: il passo richiede un attrezzo che manca', () => {
+    expect(motivoPassoDettaglio(finta(['Barbell_Squat']), 0, soloCorpo)).toEqual({ testo: expect.stringMatching(/richiede attrezzi che non hai/), zona: false })
+  })
+  it('catalogo: il passo non esiste', () => {
+    expect(motivoPassoDettaglio(finta(['nonesiste']), 0, soloCorpo)).toEqual({ testo: 'il passo attuale non è nel catalogo', zona: false })
+  })
+  it('livello -1: zona solo se una propedeutica è bloccata da un infortunio', () => {
+    expect(motivoPassoDettaglio(finta(['Pushups'], ['Barbell_Squat']), -1, soloCorpo)?.zona).toBe(false)
+    expect(motivoPassoDettaglio(finta(['Pushups'], ['cali_hspu_negativo']), -1, { ...soloCorpo, infortuni: ['gomito'] })?.zona).toBe(true)
+    expect(motivoPassoDettaglio(SKILL.verticale, -1, BASE)).toBeUndefined()
   })
 })
