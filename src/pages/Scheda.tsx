@@ -7,9 +7,12 @@ import { ESERCIZI, perId } from '../data/esercizi'
 import { alternative, generaPiano, seedRigenera, type Piano } from '../lib/generatore'
 import { posizione, prescrizioneSettimana } from '../lib/progressione'
 import { seduteCompletate, sostituisciEsercizio } from '../lib/sessione'
-import { formatPrescrizione, inSecondi } from '../lib/prescrizione'
+import { etichettaSkill, formatPrescrizione, inSecondi } from '../lib/prescrizione'
+import { leggiLivelliSkill, skillDaAggiornare, type LivelliSkill } from '../lib/skill'
+import { SKILL } from '../data/calisthenics'
 import { minutiStimati } from '../lib/home'
 import { imgUrl } from '../lib/immagini'
+import { MiniaturaManichino } from '../components/Manichino'
 import { IconaAvanti, IconaCalendario, IconaOrologio } from '../components/Icone'
 
 const primario = 'btn-primario'
@@ -26,6 +29,7 @@ export default function Scheda() {
   const profilo = useLiveQuery(() => db.profilo.get('me'), [], null)
   const piano = useLiveQuery(leggiPianoAttivo, [], null)
   const sedute = useLiveQuery(() => db.sedute.toArray(), [], [])
+  const livelli = useLiveQuery(leggiLivelliSkill, [], {} as LivelliSkill)
   const [confermaRigenera, setConfermaRigenera] = useState(false)
   const [sostituendo, setSostituendo] = useState<{ seduta: number; id: string } | null>(null)
   const [errore, setErrore] = useState('')
@@ -46,7 +50,7 @@ export default function Scheda() {
     setErrore('')
     try {
       // prima scheda: derivata dal profilo; "Rigenera": seed mescolato con l'orario, così cambia anche a profilo invariato
-      await attivaNuovoPiano(generaPiano(profilo!, ESERCIZI, piano ? seedRigenera(profilo!) : undefined))
+      await attivaNuovoPiano(generaPiano(profilo!, ESERCIZI, piano ? seedRigenera(profilo!) : undefined, await leggiLivelliSkill()))
       setConfermaRigenera(false)
     } catch (e) {
       setErrore(e instanceof Error ? e.message : 'Impossibile generare la scheda.')
@@ -90,6 +94,9 @@ export default function Scheda() {
       </div>
 
       {modificato && <p role="status" className="avviso mt-3">Hai modificato il profilo: nuovi infortuni e attrezzatura valgono per la scheda solo dopo “Rigenera scheda” (le sostituzioni li considerano già).</p>}
+      {skillDaAggiornare(piano, livelli).map((id) => (
+        <p key={id} role="status" className="avviso mt-3">Il livello di {SKILL[id].nome} è cambiato: rigenera la scheda per applicarlo.</p>
+      ))}
       {piano.avvisi.length > 0 && (
         <div className="avviso mt-3">
           <ul className="list-disc space-y-1 pl-5">{piano.avvisi.map((a) => <li key={a}>{a}</li>)}</ul>
@@ -121,13 +128,16 @@ export default function Scheda() {
                   <div className="flex gap-3">
                     {e?.immagini[0]
                       ? <span aria-hidden="true" className="relative isolate h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-acciaio-500"><img crossOrigin="anonymous" src={imgUrl(e.immagini[0])} alt="" loading="lazy" className="foto-tonata h-full w-full object-cover" /><span className="velo-acciaio" /></span>
+                      : e?.posa ? <MiniaturaManichino posa={e.posa} primari={e.primari} className="h-14 w-14" />
                       : <span aria-hidden="true" className="h-14 w-14 shrink-0 rounded-2xl bg-acciaio-300" />}
                     <div className="min-w-0">
-                      <Link to={`/esercizio/${pr.esercizioId}`} className="text-[17px] font-medium leading-snug text-slate-900 underline decoration-slate-400 underline-offset-4">{e?.nome ?? pr.esercizioId}</Link>
+                      {etichettaSkill(pr) && <p className="mb-1 inline-flex min-h-[28px] items-center rounded-full bg-acciaio-600 px-3 text-[13px] font-medium text-white">{etichettaSkill(pr)}</p>}
+                      <Link to={`/esercizio/${pr.esercizioId}`} className="block text-[17px] font-medium leading-snug text-slate-900 underline decoration-slate-400 underline-offset-4">{e?.nome ?? pr.esercizioId}</Link>
                       <p className="mt-0.5 text-slate-700">{formatPrescrizione(prSett, inSecondi(pr.esercizioId))}</p>
                       {prSett.nota && <p className="text-sm text-slate-600">{prSett.nota}</p>}
-                      <button type="button" onClick={() => setSostituendo(aperto ? null : { seduta: i, id: pr.esercizioId })}
-                        aria-expanded={aperto} aria-label={`Sostituisci ${e?.nome ?? pr.esercizioId}`} className={`${secondario} mt-2.5 min-h-[44px] text-sm`}>Sostituisci</button>
+                      {/* il passo della skill cambia solo con l'avanzamento o il test, non con un esercizio generico */}
+                      {pr.ruolo !== 'skill' && <button type="button" onClick={() => setSostituendo(aperto ? null : { seduta: i, id: pr.esercizioId })}
+                        aria-expanded={aperto} aria-label={`Sostituisci ${e?.nome ?? pr.esercizioId}`} className={`${secondario} mt-2.5 min-h-[44px] text-sm`}>Sostituisci</button>}
                     </div>
                   </div>
                   {aperto && bloccato && (

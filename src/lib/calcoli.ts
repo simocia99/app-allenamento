@@ -1,4 +1,5 @@
-import type { Attivita, Obiettivo, Profilo } from '../types'
+import type { Attivita, Obiettivo, Profilo, SkillId } from '../types'
+import { SKILL } from '../data/calisthenics'
 
 const FATTORI: Record<Attivita, number> = { sedentario: 1.2, leggero: 1.375, moderato: 1.55, attivo: 1.725, molto_attivo: 1.9 }
 const DELTA: Record<Obiettivo, number> = { massa: 0.1, dimagrimento: -0.2, ricomposizione: 0, forza: 0.05 }
@@ -51,5 +52,9 @@ export function validaProfilo(p: Partial<Profilo>): string[] {
   if (!inRange(p.durataMin, 20, 180)) e.push('La durata della seduta deve essere tra 20 e 180 minuti.')
   if (!p.dotazione || p.dotazione.length === 0) e.push('Seleziona almeno una dotazione disponibile.')
   if (!p.attivita) e.push('Seleziona il livello di attività quotidiana.')
+  if (p.skill !== undefined) {
+    if (!Array.isArray(p.skill) || p.skill.some(id => !Object.hasOwn(SKILL, id as SkillId)) || new Set(p.skill).size !== p.skill.length) e.push('Le skill scelte non sono valide.')
+    else if (p.skill.length > 2) e.push('Puoi scegliere al massimo 2 skill.')
+  }
   return e
 }

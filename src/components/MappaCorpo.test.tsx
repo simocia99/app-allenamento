@@ -88,6 +88,20 @@ describe('AnimazioneEsercizio', () => {
     expect(imgs[0]).toHaveAttribute('loading', 'lazy')
   })
 
+  it('senza foto ma con una posa disegna il manichino', () => {
+    const { getByRole, queryByText } = render(<AnimazioneEsercizio immagini={[]} posa="l_sit" nome="L-sit" />)
+    expect(getByRole('img', { name: /L-sit: figura/ })).toBeInTheDocument()
+    expect(queryByText('Immagine non disponibile')).toBeNull()
+  })
+
+  it('figura con movimento ridotto: due fotogrammi affiancati e una sola legenda', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} }))
+    const { getAllByText, getAllByRole } = render(<AnimazioneEsercizio immagini={[]} posa="pike_push_up" nome="Pike" muscoli={{ primari: ['shoulders'], secondari: ['triceps'] }} />)
+    expect(getAllByRole('img')).toHaveLength(2)
+    expect(getAllByText('Muscoli principali')).toHaveLength(1)
+    vi.unstubAllGlobals()
+  })
+
   it('imgUrl punta a free-exercise-db su jsDelivr', () => {
     expect(imgUrl('X/0.jpg')).toBe('https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/X/0.jpg')
   })

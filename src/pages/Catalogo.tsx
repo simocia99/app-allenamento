@@ -7,6 +7,9 @@ import MappaCorpo, { NOME_REGIONE } from '../components/MappaCorpo'
 import { imgUrl } from '../lib/immagini'
 import type { Esercizio } from '../types'
 import { IconaAvanti, IconaCerca } from '../components/Icone'
+import { MiniaturaManichino } from '../components/Manichino'
+import { SKILL } from '../data/calisthenics'
+import { perId } from '../data/esercizi'
 
 const PAGINA = 60
 
@@ -25,11 +28,47 @@ const select = 'campo mt-1 min-h-[44px] rounded-full px-3 text-sm'
 
 function Miniatura({ e }: { e: Esercizio }) {
   const [ko, setKo] = useState(false)
+  if (!e.immagini[0] && e.posa) return <MiniaturaManichino posa={e.posa} primari={e.primari} className="h-[60px] w-[76px]" />
   if (!e.immagini[0] || ko) return <div className="h-[60px] w-[76px] shrink-0 rounded-2xl bg-gradient-to-br from-acciaio-300 to-acciaio-500" aria-hidden="true" />
   return (
     <span className="relative isolate h-[60px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-acciaio-500" aria-hidden="true">
       <img crossOrigin="anonymous" src={imgUrl(e.immagini[0])} alt="" loading="lazy" onError={() => setKo(true)} className="foto-tonata h-full w-full object-cover" /><span className="velo-acciaio" />
     </span>
+  )
+}
+
+const indiceSkill = Object.values(SKILL).map((s) => ({ s, t: normalizza(`${s.nome} ${s.nomeEn}`) }))
+
+/** Card delle skill (filtro Calisthenics) verso la pagina della skill: seguono la ricerca; niente sezione se nessuna corrisponde. */
+function SchedeSkill({ q }: { q: string }) {
+  const parole = normalizza(q).split(/\s+/).filter(Boolean)
+  const skill = indiceSkill.filter(({ t }) => parole.every((p) => t.includes(p))).map(({ s }) => s)
+  if (skill.length === 0) return null
+  return (
+    <section aria-labelledby="h-skill" className="mt-6">
+      <h2 id="h-skill" className="titolo-sezione">Skill da imparare</h2>
+      <p className="mt-1 text-sm text-slate-600">Ogni skill ha la sua scala di passi, dal più facile alla forma completa. Scegline al massimo 2 nel profilo.</p>
+      <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 md:gap-3 lg:grid-cols-3 2xl:grid-cols-4">
+        {skill.map((s) => {
+          // figura: l'ultimo passo disegnato (la verticale finisce con un esercizio che ha solo foto)
+          const finale = [...s.passi].reverse().map((p) => perId.get(p.esercizioId)).find((e) => e?.posa)
+          return (
+            <li key={s.id}>
+              <Link to={`/skill/${s.id}`} className="vetro solleva flex min-h-[76px] items-center gap-3 rounded-[24px] p-2 pr-4 hover:bg-white/80 active:bg-white/80 md:h-full">
+                {finale?.posa
+                  ? <MiniaturaManichino posa={finale.posa} primari={finale.primari} className="h-[60px] w-[76px]" />
+                  : <span aria-hidden="true" className="h-[60px] w-[76px] shrink-0 rounded-2xl bg-acciaio-200" />}
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium leading-snug text-slate-900">{s.nome}</span>
+                  <span className="mt-0.5 block text-sm text-slate-600">{s.passi.length} passi · {s.livelloMinimo === 'principiante' ? 'per tutti' : `da ${NOME_LIVELLO[s.livelloMinimo].toLowerCase()}`}</span>
+                </span>
+                <span aria-hidden="true" className="text-slate-500"><IconaAvanti size={18} /></span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }
 
@@ -42,6 +81,7 @@ export default function Catalogo() {
   const attrezzo = sp.get('attrezzo') ?? ''
   const livello = sp.get('livello') ?? ''
   const categoria = sp.get('categoria') ?? ''
+  const cali = sp.get('cali') === '1'
   const regioneUrl = sp.get('regione') ?? ''
   const regione: RegioneId | '' = Object.prototype.hasOwnProperty.call(NOME_REGIONE, regioneUrl) ? (regioneUrl as RegioneId) : ''
   const [limite, setLimite] = useState(PAGINA)
@@ -58,6 +98,12 @@ export default function Catalogo() {
       if (v && k === 'regione') n.delete('gruppo')
       return n
     }, { replace: true })
+  }
+
+  /** "Tutti": nessun gruppo e niente filtro Calisthenics. */
+  const tutti = () => {
+    setLimite(PAGINA)
+    setSp((prev) => { const n = new URLSearchParams(prev); n.delete('gruppo'); n.delete('cali'); return n }, { replace: true })
   }
 
   const chipRef = useRef<HTMLDivElement>(null)
@@ -79,6 +125,7 @@ export default function Catalogo() {
     const nq = normalizza(q)
     const parole = nq ? nq.split(/\s+/) : []
     return ESERCIZI.filter((e) => {
+      if (cali && !e.calisthenics) return false
       if (gruppo && e.gruppo !== gruppo) return false
       if (attrezzo && e.attrezzo !== attrezzo) return false
       if (livello && e.livello !== livello) return false
@@ -90,9 +137,9 @@ export default function Catalogo() {
       }
       return true
     })
-  }, [q, gruppo, attrezzo, livello, categoria, regione])
+  }, [q, cali, gruppo, attrezzo, livello, categoria, regione])
 
-  const filtriAttivi = !!(q || gruppo || attrezzo || livello || categoria || regione)
+  const filtriAttivi = !!(q || cali || gruppo || attrezzo || livello || categoria || regione)
 
   return (
     <section className="pb-8">
@@ -106,8 +153,13 @@ export default function Catalogo() {
           className="campo min-h-[54px] rounded-full pl-12 text-[17px]" />
       </div>
 
-      <div ref={chipRef} role="group" aria-label="Gruppo muscolare" className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
-        <button type="button" aria-pressed={!gruppo} className={chip(!gruppo)} onClick={() => imposta('gruppo', '')}>Tutti</button>
+      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <button type="button" aria-pressed={cali} className={chip(cali)} onClick={() => imposta('cali', cali ? '' : '1')}>Calisthenics</button>
+        <span className="text-sm text-slate-600">Sbarra, parallele, anelli e corpo libero, con le skill da imparare</span>
+      </div>
+
+      <div ref={chipRef} role="group" aria-label="Gruppo muscolare" className="-mx-5 mt-2 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+        <button type="button" aria-pressed={!gruppo && !cali} className={chip(!gruppo && !cali)} onClick={tutti}>Tutti</button>
         {GRUPPI.map(([g, t]) => (
           <button key={g} type="button" aria-pressed={gruppo === g} className={chip(gruppo === g)} onClick={() => imposta('gruppo', gruppo === g ? '' : g)}>{t}</button>
         ))}
@@ -155,6 +207,9 @@ export default function Catalogo() {
           </div>
         )}
       </div>
+
+      {/* le skill non hanno un gruppo muscolare: con un gruppo o un muscolo scelto restano solo gli esercizi */}
+      {cali && !gruppo && !regione && <SchedeSkill q={q} />}
 
       <div className="mt-4 flex min-h-[44px] items-center justify-between">
         <p className="pl-1 text-sm text-slate-600" role="status">{risultati.length} {risultati.length === 1 ? 'esercizio' : 'esercizi'}</p>

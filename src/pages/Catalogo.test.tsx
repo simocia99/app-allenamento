@@ -71,3 +71,51 @@ describe('Catalogo – arrivo dalla Home', () => {
     righe().forEach((el) => expect(perId.get(el.getAttribute('data-id')!)!.gruppo).toBe('petto'))
   })
 })
+
+describe('Catalogo – calisthenics', () => {
+  it('?cali=1 mostra solo esercizi di calisthenics e le card delle skill', () => {
+    render(<MemoryRouter initialEntries={['/esercizi?cali=1']}><Catalogo /></MemoryRouter>)
+    expect(screen.getByRole('button', { name: 'Calisthenics' })).toHaveAttribute('aria-pressed', 'true')
+    const r = righe()
+    expect(r.length).toBeGreaterThan(20)
+    r.forEach((el) => expect(perId.get(el.getAttribute('data-id')!)!.calisthenics).toBe(true))
+    const skill = screen.getByRole('region', { name: 'Skill da imparare' })
+    expect(within(skill).getByRole('link', { name: /Planche/ })).toHaveAttribute('href', '/skill/planche')
+    expect(within(skill).getAllByRole('link')).toHaveLength(8)
+  })
+
+  it('il filtro si attiva e si toglie con il pulsante, e si combina con il gruppo', () => {
+    render(<MemoryRouter><Catalogo /></MemoryRouter>)
+    expect(screen.queryByRole('region', { name: 'Skill da imparare' })).toBeNull()
+    const tutti = righe().length
+    fireEvent.click(screen.getByRole('button', { name: 'Calisthenics' }))
+    expect(screen.getByRole('region', { name: 'Skill da imparare' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Dorso' }))
+    righe().forEach((el) => {
+      const e = perId.get(el.getAttribute('data-id')!)!
+      expect(e.calisthenics && e.gruppo === 'dorso').toBe(true)
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Calisthenics' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tutti' }))
+    expect(righe().length).toBe(Math.min(tutti, 60))
+  })
+
+  it('le card delle skill seguono la ricerca e spariscono con un gruppo; "Tutti" toglie anche il calisthenics', () => {
+    render(<MemoryRouter initialEntries={['/esercizi?cali=1']}><Catalogo /></MemoryRouter>)
+    fireEvent.change(screen.getByLabelText('Cerca esercizio'), { target: { value: 'lever' } })
+    const skill = screen.getByRole('region', { name: 'Skill da imparare' })
+    expect(within(skill).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/skill/front_lever', '/skill/back_lever'])
+    fireEvent.change(screen.getByLabelText('Cerca esercizio'), { target: { value: 'verticale' } })
+    expect(within(screen.getByRole('region', { name: 'Skill da imparare' })).getAllByRole('link')).toHaveLength(1)
+    fireEvent.change(screen.getByLabelText('Cerca esercizio'), { target: { value: 'zzz' } })
+    expect(screen.queryByRole('region', { name: 'Skill da imparare' })).toBeNull()
+    fireEvent.change(screen.getByLabelText('Cerca esercizio'), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Dorso' }))
+    expect(screen.queryByRole('region', { name: 'Skill da imparare' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Tutti' })).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(screen.getByRole('button', { name: 'Tutti' }))
+    expect(screen.getByRole('button', { name: 'Calisthenics' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'Tutti' })).toHaveAttribute('aria-pressed', 'true')
+    expect(righe().some((el) => !perId.get(el.getAttribute('data-id')!)!.calisthenics)).toBe(true)
+  })
+})
