@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { SKILL, type PassoSkill, type Skill as SkillT } from '../data/calisthenics'
 import { perId } from '../data/esercizi'
 import { NOME_ATTREZZO, NOME_LIVELLO } from '../data/etichette'
-import { BRACCIA_TESE, motivoPasso, motivoSkillEsclusa, normalizzaPasso, type Piano } from '../lib/generatore'
+import { BRACCIA_TESE, motivoPassoDettaglio, motivoSkillEsclusa, normalizzaPasso, type MotivoPasso, type Piano } from '../lib/generatore'
 import { leggiLivelliSkill, salvaLivelloSkill, skillDaAggiornare } from '../lib/skill'
 import { leggiPianoAttivo } from '../lib/piano'
 import { db } from '../lib/db'
@@ -93,6 +93,18 @@ function Card({ id, titolo, children, className = '' }: { id: string; titolo: st
   )
 }
 
+/** Skill saltata per il passo attuale: la riga sanitaria solo se il motivo è una zona d'infortunio. */
+export function AvvisoPassoEscluso({ nome, motivo }: { nome: string; motivo: MotivoPasso }) {
+  return (
+    <p className="avviso mt-4 text-sm">
+      La scheda per ora salta {nome}: {motivo.testo}.{' '}
+      {motivo.zona
+        ? <>Riprendila solo con il via libera del medico o del fisioterapista, oppure scegli un’altra skill nel <Link to="/profilo" className="font-medium underline">profilo</Link>.</>
+        : <>Controlla l’attrezzatura nel <Link to="/profilo" className="font-medium underline">profilo</Link> o rifai il test.</>}
+    </p>
+  )
+}
+
 export default function Skill() {
   const { id = '' } = useParams()
   const nav = useNavigate()
@@ -137,7 +149,7 @@ export default function Skill() {
   const scelta = !!profilo?.skill?.includes(skill.id)
   const esclusa = profilo ? motivoSkillEsclusa(skill, profilo) : undefined
   // stessa verifica del generatore sul passo attuale (zone d'infortunio, attrezzi): la skill può essere ammessa ma il passo no
-  const passoEscluso = profilo && passo !== undefined && !esclusa ? motivoPasso(skill, passo, profilo) : undefined
+  const passoEscluso = profilo && passo !== undefined && !esclusa ? motivoPassoDettaglio(skill, passo, profilo) : undefined
   const obiettivo = (i: number) => obiettivoPasso(skill, skill.passi[i], serieNelPiano(piano, skill, skill.passi[i].esercizioId))
   const daRigenerare = !!piano && scelta && (skillDaAggiornare(piano, livelli ?? {}).includes(skill.id) || retestato)
   const n = skill.passi.length
@@ -185,7 +197,7 @@ export default function Skill() {
               ) : esclusa ? (
                 <p className="avviso mt-4 text-sm">{esclusa}: la scheda per ora la salta. Controlla attrezzatura e zone nel <Link to="/profilo" className="font-medium underline">profilo</Link>.</p>
               ) : passoEscluso ? (
-                <p className="avviso mt-4 text-sm">La scheda per ora salta {skill.nome}: {passoEscluso}. Riprendila solo con il via libera del medico o del fisioterapista, oppure scegli un’altra skill nel <Link to="/profilo" className="font-medium underline">profilo</Link>.</p>
+                <AvvisoPassoEscluso nome={skill.nome} motivo={passoEscluso} />
               ) : null}
 
               {daRigenerare && (

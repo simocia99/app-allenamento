@@ -409,18 +409,26 @@ export function normalizzaPasso(skill: Skill, n: unknown): number {
   return typeof n === 'number' && Number.isInteger(n) ? Math.min(Math.max(n, -1), skill.passi.length - 1) : -1
 }
 
+/** Motivo per cui il passo non si allena; `zona` = colpa di una zona d'infortunio (serve il via libera sanitario). */
+export interface MotivoPasso { testo: string; zona: boolean }
+
 /** Perché il passo (o le propedeutiche al livello -1) non si può allenare con questo profilo, oppure undefined. */
-export function motivoPasso(skill: Skill, passo: number, p: Profilo): string | undefined {
+export function motivoPassoDettaglio(skill: Skill, passo: number, p: Profilo): MotivoPasso | undefined {
   if (passo < 0) {
-    return skill.propedeutiche.some((id) => { const e = perId.get(id); return !!e && eseguibileSkill(e, p) })
-      ? undefined : 'nessuna propedeutica è eseguibile con la tua dotazione e le zone indicate'
+    const prop = skill.propedeutiche.map((id) => perId.get(id)).filter((e): e is Esercizio => !!e)
+    if (prop.some((e) => eseguibileSkill(e, p))) return undefined
+    // zona solo se almeno una propedeutica avrebbe gli attrezzi ma è bloccata da un infortunio
+    const zona = prop.some((e) => zonaInfortunata(e, p) && [e.attrezzo, ...(e.attrezziAlternativi ?? [])].some((a) => attrezzoSkillOk(a, p)))
+    return { testo: 'nessuna propedeutica è eseguibile con la tua dotazione e le zone indicate', zona }
   }
   const e = perId.get(skill.passi[passo].esercizioId)
-  if (!e) return 'il passo attuale non è nel catalogo'
-  if (zonaInfortunata(e, p)) return `il passo attuale (${e.nome}) carica una zona che hai indicato`
-  if (!eseguibileSkill(e, p)) return `il passo attuale (${e.nome}) richiede attrezzi che non hai`
+  if (!e) return { testo: 'il passo attuale non è nel catalogo', zona: false }
+  if (zonaInfortunata(e, p)) return { testo: `il passo attuale (${e.nome}) carica una zona che hai indicato`, zona: true }
+  if (!eseguibileSkill(e, p)) return { testo: `il passo attuale (${e.nome}) richiede attrezzi che non hai`, zona: false }
   return undefined
 }
+
+export const motivoPasso = (skill: Skill, passo: number, p: Profilo): string | undefined => motivoPassoDettaglio(skill, passo, p)?.testo
 
 const NOTA_QUALITA = 'Qualità prima di tutto: fermati quando la forma cede.'
 /** Skill a una gamba: obiettivi e registrazioni per gamba. */
@@ -1047,7 +1055,8 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
         const altro = piuSerie(generico)
         if (altro) { togli(altro); continue }
         if (potenziamento.length) { tagga(potenziamento.pop()!); continue }
-        // 6) propedeutica di forza (l'attivazione resta: è breve e prepara spalle e polsi)  7) passo a 3 serie
+        // 6) via una propedeutica di forza, solo se c'è il passo (al livello -1 la base di forza resta; l'attivazione resta sempre:
+        //    è breve e prepara spalle e polsi)  7) passo da 4 a 3 serie (mai sotto 3)
         const iProp = testa.findIndex((pr) => pr.ruolo === 'propedeutica' && !diAttivazione(perId.get(pr.esercizioId)!))
         if (iProp >= 0 && testa.some((pr) => pr.ruolo === 'skill')) { tagga(testa[iProp]); testa.splice(iProp, 1); continue }
         const iPasso = testa.findIndex((pr) => pr.ruolo === 'skill' && pr.serie > 3)
