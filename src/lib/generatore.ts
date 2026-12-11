@@ -628,7 +628,7 @@ function skillAttive(p: Profilo, livelli: LivelliSkill | undefined, avviso: (t: 
 }
 
 /** Skill a braccia tese: 2–3 volte a settimana, almeno 48 h tra una seduta e l'altra (revisione PT, T3). */
-const BRACCIA_TESE = new Set<SkillId>(['planche', 'front_lever', 'back_lever', 'bandiera', 'l_sit'])
+export const BRACCIA_TESE = new Set<SkillId>(['planche', 'front_lever', 'back_lever', 'bandiera', 'l_sit'])
 
 interface Assegnazione { id: SkillId; pratica?: boolean }
 
