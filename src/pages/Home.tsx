@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type ProfiloRecord, type SedutaLog } from '../lib/db'
 import { leggiPianoAttivo } from '../lib/piano'
 import { haAttrezziCali } from '../lib/skill'
+import { SKILL } from '../data/calisthenics'
 import { chiaveLocale, giorniConSeduta, minutiStimati, prossimaSeduta, saluto, settimanaCorrente } from '../lib/home'
 import { ESERCIZI, perId } from '../data/esercizi'
 import { NOME_GRUPPO } from '../data/etichette'
@@ -28,6 +29,13 @@ const GRUPPI_HOME = COPERTINE.map(([g, id]) => {
   const img = perId.get(id)?.immagini[0] ?? tutti.find((e) => e.immagini.length > 0)?.immagini[0]
   return { g, img, n: tutti.length }
 })
+/** Card "Calisthenics" in coda ai gruppi: porta al catalogo filtrato, con le skill. */
+const CALI_HOME = {
+  img: perId.get('Muscle_Up')?.immagini[0] ?? perId.get('Pullups')?.immagini[0],
+  n: ESERCIZI.filter((e) => e.calisthenics).length,
+  skill: Object.keys(SKILL).length,
+}
+const cardGruppo = 'card-scura su-scuro solleva isolate flex h-[172px] w-[150px] flex-col justify-between p-2.5 shadow-[0_12px_28px_-14px_rgba(31,42,55,0.6)] hover:shadow-galleggia md:w-auto lg:h-[188px]'
 
 /**
  * "Adesso" che si aggiorna quando cambia l'ora o il giorno (controllo ogni minuto e al ritorno in primo piano),
@@ -169,11 +177,10 @@ function Gruppi() {
         <Link to="/esercizi" className="btn-testo text-sm text-slate-700">Vedi tutti</Link>
       </div>
       {/* telefono: carosello orizzontale; da tablet in su: griglia che va a capo */}
-      <ul className="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-5 md:gap-4 md:overflow-visible md:px-0">
+      <ul className="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0 xl:grid-cols-6">
         {GRUPPI_HOME.map(({ g, img, n }) => (
           <li key={g} className="snap-start">
-            <Link to={`/esercizi?gruppo=${g}`} aria-label={`${NOME_GRUPPO[g]}: ${n} esercizi`}
-              className="card-scura su-scuro solleva isolate flex h-[172px] w-[150px] flex-col justify-between p-2.5 shadow-[0_12px_28px_-14px_rgba(31,42,55,0.6)] hover:shadow-galleggia md:w-auto lg:h-[188px]">
+            <Link to={`/esercizi?gruppo=${g}`} aria-label={`${NOME_GRUPPO[g]}: ${n} esercizi`} className={cardGruppo}>
               <Sagoma src={img} className="absolute inset-0 -z-10" />
               <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-notte-800/95 via-notte-800/10 to-notte-800/30" />
               <span aria-hidden="true" className="vetro-scuro self-start rounded-full px-2.5 py-1 text-xs font-medium">{n} esercizi</span>
@@ -181,6 +188,14 @@ function Gruppi() {
             </Link>
           </li>
         ))}
+        <li className="snap-start">
+          <Link to="/esercizi?cali=1" aria-label={`Calisthenics: ${CALI_HOME.n} esercizi e ${CALI_HOME.skill} skill`} className={cardGruppo}>
+            <Sagoma src={CALI_HOME.img} className="absolute inset-0 -z-10" />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-notte-800/95 via-notte-800/10 to-notte-800/30" />
+            <span aria-hidden="true" className="vetro-scuro self-start rounded-full px-2.5 py-1 text-xs font-medium">{CALI_HOME.skill} skill</span>
+            <span aria-hidden="true" className="px-1.5 pb-1 text-[15px] font-medium leading-tight">Calisthenics<span className="block text-xs font-normal text-white/80">{CALI_HOME.n} esercizi</span></span>
+          </Link>
+        </li>
       </ul>
     </section>
   )

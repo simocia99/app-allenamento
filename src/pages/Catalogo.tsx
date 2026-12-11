@@ -8,6 +8,8 @@ import { imgUrl } from '../lib/immagini'
 import type { Esercizio } from '../types'
 import { IconaAvanti, IconaCerca } from '../components/Icone'
 import { MiniaturaManichino } from '../components/Manichino'
+import { SKILL } from '../data/calisthenics'
+import { perId } from '../data/esercizi'
 
 const PAGINA = 60
 
@@ -35,6 +37,35 @@ function Miniatura({ e }: { e: Esercizio }) {
   )
 }
 
+/** Card delle skill (filtro Calisthenics): portano alla pagina della skill con la sua scala. */
+function SchedeSkill() {
+  return (
+    <section aria-labelledby="h-skill" className="mt-6">
+      <h2 id="h-skill" className="titolo-sezione">Skill da imparare</h2>
+      <p className="mt-1 text-sm text-slate-600">Ogni skill ha la sua scala di passi, dal più facile alla forma completa. Scegline al massimo 2 nel profilo.</p>
+      <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 md:gap-3 lg:grid-cols-4">
+        {Object.values(SKILL).map((s) => {
+          const finale = perId.get(s.passi[s.passi.length - 1].esercizioId)
+          return (
+            <li key={s.id}>
+              <Link to={`/skill/${s.id}`} className="vetro solleva flex min-h-[76px] items-center gap-3 rounded-[24px] p-2 pr-4 hover:bg-white/80 active:bg-white/80 md:h-full">
+                {finale?.posa
+                  ? <MiniaturaManichino posa={finale.posa} primari={finale.primari} className="h-[60px] w-[76px]" />
+                  : <span aria-hidden="true" className="h-[60px] w-[76px] shrink-0 rounded-2xl bg-acciaio-200" />}
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium leading-snug text-slate-900">{s.nome}</span>
+                  <span className="mt-0.5 block text-sm text-slate-600">{s.passi.length} passi · {s.livelloMinimo === 'principiante' ? 'per tutti' : `da ${NOME_LIVELLO[s.livelloMinimo].toLowerCase()}`}</span>
+                </span>
+                <span aria-hidden="true" className="text-slate-500"><IconaAvanti size={18} /></span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
 export default function Catalogo() {
   const [sp, setSp] = useSearchParams()
   const q = sp.get('q') ?? ''
@@ -44,6 +75,7 @@ export default function Catalogo() {
   const attrezzo = sp.get('attrezzo') ?? ''
   const livello = sp.get('livello') ?? ''
   const categoria = sp.get('categoria') ?? ''
+  const cali = sp.get('cali') === '1'
   const regioneUrl = sp.get('regione') ?? ''
   const regione: RegioneId | '' = Object.prototype.hasOwnProperty.call(NOME_REGIONE, regioneUrl) ? (regioneUrl as RegioneId) : ''
   const [limite, setLimite] = useState(PAGINA)
@@ -81,6 +113,7 @@ export default function Catalogo() {
     const nq = normalizza(q)
     const parole = nq ? nq.split(/\s+/) : []
     return ESERCIZI.filter((e) => {
+      if (cali && !e.calisthenics) return false
       if (gruppo && e.gruppo !== gruppo) return false
       if (attrezzo && e.attrezzo !== attrezzo) return false
       if (livello && e.livello !== livello) return false
@@ -92,9 +125,9 @@ export default function Catalogo() {
       }
       return true
     })
-  }, [q, gruppo, attrezzo, livello, categoria, regione])
+  }, [q, cali, gruppo, attrezzo, livello, categoria, regione])
 
-  const filtriAttivi = !!(q || gruppo || attrezzo || livello || categoria || regione)
+  const filtriAttivi = !!(q || cali || gruppo || attrezzo || livello || categoria || regione)
 
   return (
     <section className="pb-8">
@@ -108,7 +141,12 @@ export default function Catalogo() {
           className="campo min-h-[54px] rounded-full pl-12 text-[17px]" />
       </div>
 
-      <div ref={chipRef} role="group" aria-label="Gruppo muscolare" className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <button type="button" aria-pressed={cali} className={chip(cali)} onClick={() => imposta('cali', cali ? '' : '1')}>Calisthenics</button>
+        <span className="text-sm text-slate-600">Sbarra, parallele, anelli e corpo libero, con le skill da imparare</span>
+      </div>
+
+      <div ref={chipRef} role="group" aria-label="Gruppo muscolare" className="-mx-5 mt-2 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
         <button type="button" aria-pressed={!gruppo} className={chip(!gruppo)} onClick={() => imposta('gruppo', '')}>Tutti</button>
         {GRUPPI.map(([g, t]) => (
           <button key={g} type="button" aria-pressed={gruppo === g} className={chip(gruppo === g)} onClick={() => imposta('gruppo', gruppo === g ? '' : g)}>{t}</button>
@@ -157,6 +195,8 @@ export default function Catalogo() {
           </div>
         )}
       </div>
+
+      {cali && <SchedeSkill />}
 
       <div className="mt-4 flex min-h-[44px] items-center justify-between">
         <p className="pl-1 text-sm text-slate-600" role="status">{risultati.length} {risultati.length === 1 ? 'esercizio' : 'esercizi'}</p>
