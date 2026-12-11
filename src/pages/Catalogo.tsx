@@ -37,14 +37,19 @@ function Miniatura({ e }: { e: Esercizio }) {
   )
 }
 
-/** Card delle skill (filtro Calisthenics): portano alla pagina della skill con la sua scala. */
-function SchedeSkill() {
+const indiceSkill = Object.values(SKILL).map((s) => ({ s, t: normalizza(`${s.nome} ${s.nomeEn}`) }))
+
+/** Card delle skill (filtro Calisthenics) verso la pagina della skill: seguono la ricerca; niente sezione se nessuna corrisponde. */
+function SchedeSkill({ q }: { q: string }) {
+  const parole = normalizza(q).split(/\s+/).filter(Boolean)
+  const skill = indiceSkill.filter(({ t }) => parole.every((p) => t.includes(p))).map(({ s }) => s)
+  if (skill.length === 0) return null
   return (
     <section aria-labelledby="h-skill" className="mt-6">
       <h2 id="h-skill" className="titolo-sezione">Skill da imparare</h2>
       <p className="mt-1 text-sm text-slate-600">Ogni skill ha la sua scala di passi, dal più facile alla forma completa. Scegline al massimo 2 nel profilo.</p>
       <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 md:gap-3 lg:grid-cols-3 2xl:grid-cols-4">
-        {Object.values(SKILL).map((s) => {
+        {skill.map((s) => {
           // figura: l'ultimo passo disegnato (la verticale finisce con un esercizio che ha solo foto)
           const finale = [...s.passi].reverse().map((p) => perId.get(p.esercizioId)).find((e) => e?.posa)
           return (
@@ -93,6 +98,12 @@ export default function Catalogo() {
       if (v && k === 'regione') n.delete('gruppo')
       return n
     }, { replace: true })
+  }
+
+  /** "Tutti": nessun gruppo e niente filtro Calisthenics. */
+  const tutti = () => {
+    setLimite(PAGINA)
+    setSp((prev) => { const n = new URLSearchParams(prev); n.delete('gruppo'); n.delete('cali'); return n }, { replace: true })
   }
 
   const chipRef = useRef<HTMLDivElement>(null)
@@ -148,7 +159,7 @@ export default function Catalogo() {
       </div>
 
       <div ref={chipRef} role="group" aria-label="Gruppo muscolare" className="-mx-5 mt-2 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
-        <button type="button" aria-pressed={!gruppo} className={chip(!gruppo)} onClick={() => imposta('gruppo', '')}>Tutti</button>
+        <button type="button" aria-pressed={!gruppo && !cali} className={chip(!gruppo && !cali)} onClick={tutti}>Tutti</button>
         {GRUPPI.map(([g, t]) => (
           <button key={g} type="button" aria-pressed={gruppo === g} className={chip(gruppo === g)} onClick={() => imposta('gruppo', gruppo === g ? '' : g)}>{t}</button>
         ))}
@@ -197,7 +208,8 @@ export default function Catalogo() {
         )}
       </div>
 
-      {cali && <SchedeSkill />}
+      {/* le skill non hanno un gruppo muscolare: con un gruppo o un muscolo scelto restano solo gli esercizi */}
+      {cali && !gruppo && !regione && <SchedeSkill q={q} />}
 
       <div className="mt-4 flex min-h-[44px] items-center justify-between">
         <p className="pl-1 text-sm text-slate-600" role="status">{risultati.length} {risultati.length === 1 ? 'esercizio' : 'esercizi'}</p>
