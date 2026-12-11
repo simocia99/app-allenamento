@@ -212,7 +212,7 @@ export default function Skill() {
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <Card id="h-scala" titolo="La scala">
             <p className="text-sm text-slate-600">Dal passo più facile alla forma completa. Tocca un passo per vedere come si esegue.</p>
-            <p className="mt-2 text-sm text-slate-700">Nella scheda il passo ha 3–4 serie (4 se alleni una sola skill nella seduta). Per passare al successivo devi portare tutte le serie della scheda al massimo dell’obiettivo per 2 sedute di fila.</p>
+            <p className="mt-2 text-sm text-slate-700">Nella scheda il passo ha di solito 4 serie, 3 con due skill o quando la seduta è corta: conta il numero scritto nella scheda. Per passare al successivo devi portare tutte le serie della scheda al massimo dell’obiettivo per 2 sedute di fila.</p>
             <ol aria-label="Passi della scala" className="mt-3 space-y-2">
               {skill.passi.map((p, i) => (
                 <RigaEsercizio key={p.esercizioId} id={p.esercizioId} attuale={passo === i}
@@ -250,7 +250,7 @@ export default function Skill() {
             {skill.id === 'verticale' && (
               <li><span className="font-medium">Pratica frequente</span>: la verticale migliora con sessioni brevi e spesso, per questo nelle altre sedute trovi qualche serie corta del passo.</li>
             )}
-            <li><span className="font-medium">Infortuni</span>: se il passo attuale carica una zona che hai indicato nel profilo, la skill viene saltata e la scheda ti suggerisce quelle compatibili.</li>
+            <li><span className="font-medium">Infortuni</span>: se la skill o il passo attuale carica una zona che hai indicato nel profilo, la skill viene saltata. Un avviso nella scheda te lo dice, ti suggerisce le skill compatibili con quelle zone e adatte al tuo livello, e ti ricorda di riprenderla solo con il via libera del medico o del fisioterapista.</li>
             <li>Puoi allenare al massimo <span className="font-medium">2 skill</span> alla volta.</li>
           </ul>
         </Card>
