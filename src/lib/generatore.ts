@@ -133,6 +133,10 @@ export function attrezzoConsentito(a: Attrezzo, p: Profilo): boolean {
 /** Attrezzo principale o una delle alternative (es. trazioni: sbarra o anelli) nella dotazione. */
 const attrezziOk = (e: Esercizio, p: Profilo) => [e.attrezzo, ...(e.attrezziAlternativi ?? [])].some((a) => attrezzoConsentito(a, p))
 
+/** Calisthenics con oggetti di casa (tavolo, porta, sedia, gradino): solo a corpo libero, non in palestra. */
+const oggettoDiCasa = (e: Esercizio, p: Profilo) =>
+  !!e.calisthenics && e.attrezzo === 'altro' && dotazioneEffettiva(p).includes('corpo_libero') && !dotazioneEffettiva(p).includes('palestra')
+
 const conPartner = (e: Esercizio) => /partner/i.test(e.nomeEn) || /partner/i.test(e.nome)
 const zonaInfortunata = (e: Esercizio, p: Profilo) => e.zone.some((z) => (p.infortuni ?? []).includes(z))
 const livelloOk = (e: Esercizio, p: Profilo) => RANGO[e.livello] <= RANGO[p.esperienza]
@@ -147,7 +151,7 @@ export function idoneoPrincipale(e: Esercizio, p: Profilo): boolean {
   if (e.categoria === 'stretching' || e.categoria === 'cardio') return false
   // skill e propedeutiche di calisthenics entrano solo nel blocco skill, non nella scheda generica
   if (e.categoria === 'skill') return false
-  if (!attrezziOk(e, p) || !livelloOk(e, p) || zonaInfortunata(e, p) || conPartner(e)) return false
+  if (!(attrezziOk(e, p) || oggettoDiCasa(e, p)) || !livelloOk(e, p) || zonaInfortunata(e, p) || conPartner(e)) return false
   // prudenza: le varianti "dietro la nuca" stressano la spalla in extrarotazione e non offrono vantaggi
   if (/behind the neck|behind neck/i.test(e.nomeEn) || /dietro (la )?nuca/i.test(e.nome)) return false
   const palestra = dotazioneEffettiva(p).includes('palestra')
@@ -329,6 +333,14 @@ function prescrivi(e: Esercizio, p: Profilo, primoComposto: boolean, principale:
       else r = { ripMin: 10, ripMax: 15, rir: liv === 'principiante' ? 2 : 1, recuperoSec: dim ? 60 : 75 }
       if (dim) note.push('Opzionale: in superserie con l\'esercizio successivo per risparmiare tempo.')
   }
+  // squat a corpo libero: il carico è basso, servono ripetizioni alte per uno stimolo utile
+  if (/^bodyweight squat$|air squat/i.test(e.nomeEn)) r = { ...r, ripMin: 15, ripMax: 25 }
+  // nordic e glute-ham raise: eccentrico molto intenso, poche ripetizioni (Bourne 2017; Al Attar 2017)
+  if (/nordic|glute.?ham/i.test(e.nomeEn)) r = { ...r, ripMin: 3, ripMax: 6, rir: Math.max(r.rir, 2), recuperoSec: Math.max(r.recuperoSec, 120) }
+  // forza a corpo libero su sbarra, parallele o anelli: oltre il range si aggiunge peso
+  if (ob === 'forza' && tipo === 'composto' && ['sbarra', 'parallele', 'anelli'].includes(e.attrezzo) && !/scapular/i.test(e.nomeEn)) {
+    note.push('Quando superi il range a corpo libero aggiungi zavorra (zaino o cintura con dischi).')
+  }
   // Good morning: carico sulla zona lombare in leva lunga, mai sotto le 8 ripetizioni
   if (/good ?morning/i.test(e.nomeEn) && r.ripMin < 8) r = { ...r, ripMin: 8, ripMax: Math.max(r.ripMax, 12), recuperoSec: Math.min(r.recuperoSec, 150) }
   return { ...r, ...(note.length ? { nota: note.join(' ') } : {}) }
@@ -423,9 +435,11 @@ export function prescrizionePasso(skill: Skill, passo: number, breve = false): P
   }
 }
 
-function prescrizioneSupporto(e: Esercizio, p: Profilo, skill: Skill, ruolo: 'propedeutica' | 'potenziamento', serie: number): Prescrizione {
+function prescrizioneSupporto(e: Esercizio, p: Profilo, skill: Skill, ruolo: 'propedeutica' | 'potenziamento', serie: number, forzaBase = false): Prescrizione {
   let base: Omit<Prescrizione, 'esercizioId' | 'serie'>
-  if (e.isometrico) base = { ripMin: 20, ripMax: 30, rir: 2, recuperoSec: 60, nota: 'Tenuta: i valori sono secondi.' }
+  // base di forza al livello -1: tenute brevi e pulite (es. pike hold 3 × 10–20 s)
+  if (e.isometrico && forzaBase) base = { ripMin: 10, ripMax: 20, rir: 2, recuperoSec: 90, nota: 'Tenuta: i valori sono secondi; chiudi 2–3 s prima del tuo massimo.' }
+  else if (e.isometrico) base = { ripMin: 20, ripMax: 30, rir: 2, recuperoSec: 60, nota: 'Tenuta: i valori sono secondi.' }
   else {
     const b = prescrivi(e, p, false, false)
     base = { ...b, rir: Math.max(2, b.rir), recuperoSec: Math.min(b.recuperoSec, 120) }
@@ -445,7 +459,25 @@ function scegliSupporto(ids: string[], quanti: number, indice: number, p: Profil
   return [...lista.slice(k), ...lista.slice(0, k)].slice(0, quanti)
 }
 
+/** Attivazione (scapole, polsi, corpo cavo, mobilità): va prima del passo e non conta come lavoro di forza. */
+const ATTIVAZIONE = new Set(['Scapular_Pull-Up', 'cali_active_hang', 'cali_hollow_body', 'cali_condizionamento_polsi', 'cali_dead_hang'])
+export const diAttivazione = (e: Esercizio): boolean => ATTIVAZIONE.has(e.id) || e.categoria === 'stretching' || e.gruppo === 'mobilita'
+
+/** Livello -1: un esercizio di forza specifico della skill, oltre alla mobilità (revisione PT, T6). */
+const FORZA_BASE: Record<SkillId, string[]> = {
+  planche: ['cali_planche_lean'],
+  front_lever: ['cali_front_lever_raise', 'cali_tuck_front_lever'],
+  back_lever: ['cali_arch_hold', 'cali_german_hang'],
+  verticale: ['cali_pike_hold', 'cali_verticale_muro'],
+  l_sit: ['cali_support_hold', 'cali_tuck_sit'],
+  muscle_up: ['Pullups', 'Chin-Up'],
+  bandiera: ['Side_Bridge'],
+  pistol_squat: ['Single-Leg_High_Box_Squat'],
+}
+
 export interface OpzioniBlocco {
+  /** Pratica breve (verticale nelle sedute in più): solo il passo, 2 serie. */
+  pratica?: boolean
   /** Due skill nella stessa seduta: solo il passo a 3 serie (o una propedeutica al livello -1), niente potenziamento. */
   breve?: boolean
   /** Occorrenza della skill nella settimana: fa ruotare propedeutiche e potenziamento. */
@@ -455,8 +487,9 @@ export interface OpzioniBlocco {
 }
 
 /**
- * Blocco skill per una seduta: passo corrente (3–4 serie) + 1 propedeutica + 1 potenziamento;
- * al livello -1 (non tiene il primo passo) 2 propedeutiche + 1 potenziamento.
+ * Blocco skill per una seduta, in quest'ordine (revisione PT, T8):
+ * attivazione (scapole, polsi, corpo cavo) → passo corrente (3–4 serie) → propedeutiche di forza → potenziamento.
+ * Livello -1 (non tiene il primo passo): un esercizio di forza specifico della skill al posto del passo, più una propedeutica.
  * Applica la settimana del mesociclo (5 = scarico: metà delle serie). Vuoto se la skill o il passo non sono eseguibili.
  */
 export function bloccoSkill(skill: Skill, passo: number, p: Profilo, settimana: number, opz: OpzioniBlocco = {}): Prescrizione[] {
@@ -465,18 +498,31 @@ export function bloccoSkill(skill: Skill, passo: number, p: Profilo, settimana: 
   const breve = opz.breve ?? false
   const indice = opz.indice ?? 0
   const esclusi = new Set(opz.esclusi ?? [])
-  const out: Prescrizione[] = []
+  const attivazione: Prescrizione[] = []
+  const centro: Prescrizione[] = []
+  const forza: Prescrizione[] = []
   if (n >= 0) {
-    out.push(prescrizionePasso(skill, n, breve))
+    centro.push(prescrizionePasso(skill, n, breve))
     esclusi.add(skill.passi[n].esercizioId)
+  } else {
+    const base = FORZA_BASE[skill.id].map((id) => perId.get(id)).find((e): e is Esercizio => !!e && !esclusi.has(e.id) && eseguibileSkill(e, p))
+    if (base) {
+      centro.push(prescrizioneSupporto(base, p, skill, 'propedeutica', opz.pratica ? 2 : 3, true))
+      esclusi.add(base.id)
+    }
   }
-  const nProp = n >= 0 ? (breve ? 0 : 1) : (breve ? 1 : 2)
+  if (opz.pratica) {
+    const pr = centro.map((x) => (x.ruolo === 'skill' ? { ...x, serie: 2, nota: `Pratica breve: 2 serie pulite. ${x.nota ?? ''}`.trim() } : x))
+    return pr.map((x) => prescrizioneSettimana(x, settimana))
+  }
+  const nProp = breve ? (centro.length ? 0 : 1) : 1
   for (const e of scegliSupporto(skill.propedeutiche, nProp, indice, p, esclusi)) {
-    out.push(prescrizioneSupporto(e, p, skill, 'propedeutica', n < 0 ? 3 : 2))
+    const pr = prescrizioneSupporto(e, p, skill, 'propedeutica', n < 0 ? 3 : 2)
+    ;(diAttivazione(e) ? attivazione : forza).push(pr)
     esclusi.add(e.id)
   }
-  if (!breve) for (const e of scegliSupporto(skill.potenziamento, 1, indice, p, esclusi)) out.push(prescrizioneSupporto(e, p, skill, 'potenziamento', 3))
-  return out.map((pr) => prescrizioneSettimana(pr, settimana))
+  const potenziamento = breve ? [] : scegliSupporto(skill.potenziamento, 1, indice, p, esclusi).map((e) => prescrizioneSupporto(e, p, skill, 'potenziamento', 3))
+  return [...attivazione, ...centro, ...forza, ...potenziamento].map((pr) => prescrizioneSettimana(pr, settimana))
 }
 
 /**
@@ -528,6 +574,11 @@ function skillAttive(p: Profilo, livelli: LivelliSkill | undefined, avviso: (t: 
     .filter((id): id is SkillId => typeof id === 'string' && Object.prototype.hasOwnProperty.call(SKILL, id))
     .slice(0, 2)
   const out: { skill: Skill; passo: number }[] = []
+  // alternative per chi deve saltare una skill per un infortunio: quelle che non caricano le zone indicate
+  const compatibili = (escluso: SkillId) => {
+    const nomi = Object.values(SKILL).filter((s) => s.id !== escluso && !ids.includes(s.id) && !motivoSkillEsclusa(s, p)).map((s) => s.nome)
+    return nomi.length ? ` Skill compatibili con le zone indicate: ${nomi.join(', ')}.` : ''
+  }
   for (const id of ids) {
     const skill = SKILL[id]
     const passo = normalizzaPasso(skill, livelli?.[id])
@@ -535,7 +586,7 @@ function skillAttive(p: Profilo, livelli: LivelliSkill | undefined, avviso: (t: 
     if (m) {
       avviso(m.startsWith('Serve')
         ? `${skill.nome}: skill saltata. ${m}: aggiungi l’attrezzatura nel profilo per allenarla.`
-        : `${skill.nome}: skill saltata. ${m}: riprendila solo con il via libera di un professionista sanitario (medico o fisioterapista).`)
+        : `${skill.nome}: skill saltata. ${m}: riprendila solo con il via libera di un professionista sanitario (medico o fisioterapista).${compatibili(skill.id)}`)
       continue
     }
     const mp = motivoPasso(skill, passo, p)
@@ -548,29 +599,76 @@ function skillAttive(p: Profilo, livelli: LivelliSkill | undefined, avviso: (t: 
   return out
 }
 
-/** Sedute che ospitano ogni skill: quelle che allenano il gruppo àncora (con due skill si alternano), almeno 2 a settimana. */
-function assegnaSkill(modello: { focus: Gruppo[] }[], attive: { skill: Skill }[]): SkillId[][] {
-  const out = modello.map(() => [] as SkillId[])
-  const affini = attive.map((a) => modello.map((m, i) => (m.focus.includes(ANCORA_SKILL[a.skill.id]) ? i : -1)).filter((i) => i >= 0))
-  const conta = attive.map(() => 0)
-  modello.forEach((_, i) => {
-    const qui = attive.map((_, k) => k).filter((k) => affini[k].includes(i))
-    if (qui.length === 0) return
-    const k = qui.reduce((a, b) => (conta[b] < conta[a] ? b : a))
-    out[i].push(attive[k].skill.id)
-    conta[k]++
-  })
-  attive.forEach((a, k) => {
-    while (conta[k] < 2) {
-      const libere = modello.map((_, i) => i).filter((i) => !out[i].includes(a.skill.id))
-      if (libere.length === 0) break
-      libere.sort((x, y) => out[x].length - out[y].length || x - y)
-      out[libere[0]].push(a.skill.id)
-      conta[k]++
+/** Skill a braccia tese: 2–3 volte a settimana, almeno 48 h tra una seduta e l'altra (revisione PT, T3). */
+const BRACCIA_TESE = new Set<SkillId>(['planche', 'front_lever', 'back_lever', 'bandiera', 'l_sit'])
+
+interface Assegnazione { id: SkillId; pratica?: boolean }
+
+/**
+ * Sedute che ospitano ogni skill (revisione PT, T3):
+ * - prima le sedute che allenano il gruppo àncora, poi le più scariche; 2 sedute (3 con una sola skill e sedute affini);
+ * - skill a braccia tese mai in sedute consecutive quando i giorni sono 4 o più (≥ 48 h);
+ * - verticale: in più, pratiche brevi nelle altre sedute fino a 3–4 a settimana.
+ */
+function assegnaSkill(modello: { focus: Gruppo[] }[], attive: { skill: Skill }[], giorni: number): Assegnazione[][] {
+  const out = modello.map(() => [] as Assegnazione[])
+  const n = modello.length
+  const maxPiene = attive.length > 1 ? 2 : 3
+  for (const { skill } of attive) {
+    const id = skill.id
+    const scelte: number[] = []
+    const vicina = (i: number) => BRACCIA_TESE.has(id) && giorni >= 4 && scelte.some((j) => Math.abs(i - j) === 1)
+    const affine = (i: number) => modello[i].focus.includes(ANCORA_SKILL[id])
+    const ordine = modello.map((_, i) => i).sort((x, y) => Number(affine(y)) - Number(affine(x)) || out[x].length - out[y].length || x - y)
+    // 1) sedute affini (fino al massimo); 2) se non bastano per arrivare a 2, le altre; 3) ultima risorsa: anche consecutive
+    for (const i of ordine) if (scelte.length < maxPiene && affine(i) && !vicina(i)) scelte.push(i)
+    for (const i of ordine) if (scelte.length < 2 && !scelte.includes(i) && !vicina(i)) scelte.push(i)
+    for (const i of ordine) if (scelte.length < Math.min(2, n) && !scelte.includes(i)) scelte.push(i)
+    for (const i of scelte) out[i].push({ id })
+  }
+  // verticale: pratiche brevi (solo il passo, 2 serie) nelle sedute senza blocco, fino a 3–4 a settimana
+  const vert = attive.find((a) => a.skill.id === 'verticale')
+  if (vert) {
+    const obiettivo = Math.min(n, 4)
+    const libere = modello.map((_, i) => i).filter((i) => !out[i].some((a) => a.id === 'verticale')).sort((x, y) => out[x].length - out[y].length || x - y)
+    let tot = n - libere.length
+    for (const i of libere) {
+      if (tot >= obiettivo) break
+      out[i].push({ id: 'verticale', pratica: true })
+      tot++
     }
-  })
+  }
   return out
 }
+
+const GRUPPI_VOLUME = new Set<Gruppo>([...MAGGIORI, ...MINORI])
+/**
+ * Serie equivalenti di una voce del blocco skill, per gruppo (revisione PT, T2/T4):
+ * tenute a braccia tese = ½ serie per il gruppo àncora (la planche anche ½ per il petto), L-sit = 1 per l'addome,
+ * passi dinamici (pistol, HSPU, muscle-up) = 1; propedeutiche di forza ½ (tenute) o 1; potenziamento come le serie generiche;
+ * attivazione e mobilità 0.
+ */
+function creditoSkill(pr: Prescrizione): [Gruppo, number][] {
+  const e = perId.get(pr.esercizioId)
+  if (!e || !pr.skill || !pr.ruolo) return []
+  if (pr.ruolo === 'skill') {
+    if (pr.skill === 'l_sit') return [['addome', pr.serie]]
+    if (e.isometrico) return [[ANCORA_SKILL[pr.skill], pr.serie * 0.5], ...(pr.skill === 'planche' ? [['petto', pr.serie * 0.5] as [Gruppo, number]] : [])]
+    return GRUPPI_VOLUME.has(e.gruppo) ? [[e.gruppo, pr.serie]] : []
+  }
+  if (diAttivazione(e) || !GRUPPI_VOLUME.has(e.gruppo)) return []
+  return [[e.gruppo, pr.serie * (e.isometrico ? 0.5 : 1)]]
+}
+const sommaCrediti = (l: Prescrizione[], into = new Map<Gruppo, number>()) => {
+  for (const pr of l) for (const [g, n] of creditoSkill(pr)) into.set(g, (into.get(g) ?? 0) + n)
+  return into
+}
+/** Pike e piegamenti in verticale: con la planche al massimo uno per seduta (spalla anteriore già molto carica). */
+const PIKE = /pike|handstand|hspu|verticale/i
+/** Tenute che contano come spinta o tirata nell'equilibrio settimanale (mezza serie). */
+export const LEVE_SPINTA_TIRATA = new Set<SkillId>(['planche', 'front_lever', 'back_lever'])
+/** Regressioni dei piegamenti (inclinati, sulle ginocchia, al muro). */
+const REGRESSIONI = /incline push|knee push|push.?ups? on knees|wall push|kneeling push/i
 
 const minutiPrescrizioni = (l: Prescrizione[]) => l.reduce((a, pr) => a + (pr.serie * (pr.recuperoSec + 40)) / 60, 0)
 
@@ -599,6 +697,7 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
     avviso(`Hai indicato fastidi o infortuni (${infortuni.join(', ').replace(/_/g, ' ')}): ho escluso tutti gli esercizi che caricano queste zone. Prima di iniziare chiedi un parere a un professionista sanitario (medico o fisioterapista) e fermati se compare dolore.`)
   }
 
+  const preferisciCaliProfilo = dotazioneEffettiva(p).includes('corpo_libero')
   // --- skill di calisthenics: quali, in quali sedute, quanto tempo occupano ---
   const attive = skillAttive(prof, livelli, avviso)
 
@@ -620,35 +719,61 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
   const meta = Math.round((vMin + vMax) / 2)
   const targetMaggiori = p.obiettivo === 'dimagrimento' ? Math.max(vMin, Math.round(meta * 0.8)) : meta
   const targetMinori = p.obiettivo === 'dimagrimento' ? Math.max(4, Math.round(VOLUME_MINORI[liv] * 0.8)) : VOLUME_MINORI[liv]
-  const pavimento = (g: Gruppo) => (MAGGIORI.includes(g) ? vMin : 2)
 
   const { split, sedute: modello } = sceltaSplit(giorni)
-  const skillSeduta = assegnaSkill(modello, attive)
+  const skillSeduta = assegnaSkill(modello, attive, giorni)
+  // blocchi skill calcolati una volta sola con la rotazione reale delle sedute: gli stessi per la durata e per la scheda
   const occSkill = new Map<SkillId, number>()
-  const costruisciBlocchi = (si: number, esclusi: Set<string>, conta: boolean): Prescrizione[] => {
+  const blocchiSeduta: Prescrizione[][] = modello.map((_, si) => {
     const out: Prescrizione[] = []
-    const ids = skillSeduta[si]
-    for (const id of ids) {
-      const a = attive.find((x) => x.skill.id === id)!
-      const occ = occSkill.get(id) ?? 0
-      if (conta) occSkill.set(id, occ + 1)
-      const b = bloccoSkill(a.skill, a.passo, prof, 1, { breve: ids.length > 1, indice: occ, esclusi })
+    const esclusi = new Set<string>()
+    const piene = skillSeduta[si].filter((a) => !a.pratica).length
+    for (const a of skillSeduta[si]) {
+      const att = attive.find((x) => x.skill.id === a.id)!
+      const occ = occSkill.get(a.id) ?? 0
+      if (!a.pratica) occSkill.set(a.id, occ + 1)
+      const b = bloccoSkill(att.skill, att.passo, prof, 1, { breve: piene > 1, pratica: a.pratica, indice: occ, esclusi })
       for (const pr of b) esclusi.add(pr.esercizioId)
       out.push(...b)
     }
     return out
-  }
-  // il blocco skill conta nella durata: il volume generico si dimensiona sul tempo che resta
-  // (il potenziamento non si sottrae: sostituisce parte del volume generico del suo gruppo, vedi sotto)
-  const budget = modello.map((_, si) => durataMin - minutiPrescrizioni(costruisciBlocchi(si, new Set(), false).filter((pr) => pr.ruolo !== 'potenziamento')))
+  })
+  // il blocco conta nella durata e nel volume: le sue serie equivalenti prendono il posto di altrettante serie generiche
+  const budget = blocchiSeduta.map((b) => durataMin - minutiPrescrizioni(b))
+  const credito = sommaCrediti(blocchiSeduta.flat())
+  const toccati = new Set([...credito].filter(([, n]) => n > 0).map(([g]) => g))
   const target = new Map<Gruppo, number>()
   for (const g of [...MAGGIORI, ...MINORI]) {
     if ((poolGruppo.get(g) ?? []).length === 0) {
       avviso(`Nessun esercizio adatto per ${g} con la tua attrezzatura${infortuni.length ? ' e gli infortuni indicati' : ''}: questo gruppo verrà allenato solo indirettamente.`)
       continue
     }
-    target.set(g, MAGGIORI.includes(g) ? targetMaggiori : targetMinori)
+    target.set(g, Math.max(0, Math.round((MAGGIORI.includes(g) ? targetMaggiori : targetMinori) - (credito.get(g) ?? 0))))
   }
+  // minimo settimanale (generico + blocco): i gruppi allenati dalla skill possono scendere a vMin − 2, gli altri no
+  const minimoTotale = (g: Gruppo) => (MAGGIORI.includes(g) ? (toccati.has(g) ? vMin - 2 : vMin) : 2)
+  const pavimentoBase = (g: Gruppo) => Math.max(0, minimoTotale(g) - Math.round(credito.get(g) ?? 0))
+  // calisthenics: le tirate non scendono sotto le spinte (petto e metà delle spalle) nemmeno quando manca il tempo
+  const pavimentoGen = (g: Gruppo) => {
+    if (g !== 'dorso' || !preferisciCaliProfilo) return pavimentoBase(g)
+    const tot = (x: Gruppo) => (target.get(x) ?? 0) + (credito.get(x) ?? 0)
+    return Math.max(pavimentoBase(g), Math.min(vMax, Math.ceil(tot('petto') + 0.5 * tot('spalle') - (credito.get('dorso') ?? 0))))
+  }
+  // spalla anteriore (planche, verticale, pike): al massimo ~20 serie equivalenti a settimana, contando metà delle spinte per il petto
+  if ((credito.get('spalle') ?? 0) > 0 && target.has('spalle')) {
+    const fronte = () => (target.get('spalle') ?? 0) + (credito.get('spalle') ?? 0) + 0.5 * ((target.get('petto') ?? 0) + (credito.get('petto') ?? 0))
+    while (fronte() > 20 && (target.get('spalle') ?? 0) > 0) target.set('spalle', (target.get('spalle') ?? 0) - 1)
+  }
+  // calisthenics: le tirate almeno quanto le spinte (petto e metà delle spalle, blocco skill compreso)
+  if (preferisciCaliProfilo && target.has('dorso')) {
+    const tot = (g: Gruppo) => (target.get(g) ?? 0) + (credito.get(g) ?? 0)
+    const spinte = tot('petto') + 0.5 * tot('spalle')
+    target.set('dorso', Math.max(target.get('dorso') ?? 0, Math.min(vMax, Math.ceil(spinte - (credito.get('dorso') ?? 0)))))
+  }
+  /** Gruppi di spinta ridotti per tenere le tirate almeno pari alle spinte. */
+  const tagliatiEquilibrio = new Set<Gruppo>()
+  /** Gruppi a cui il tempo (blocco skill compreso) ha tolto serie: solo per loro l'avviso di volume parla del blocco skill. */
+  const tagliatiTempo = new Set<Gruppo>()
 
   // --- distribuzione delle serie nelle sedute ---
   const distribuisci = (): Map<Gruppo, number>[] => {
@@ -682,13 +807,17 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
     const ordine = alloc.map((m, i) => ({ i, d: durataStimata(m) })).filter((x) => x.d > budget[x.i]).sort((a, b) => b.d - a.d)
     let ridotto = false
     for (const { i } of ordine) {
-      const cand = [...alloc[i].keys()].filter((g) => (target.get(g) ?? 0) > pavimento(g))
+      const cand = [...alloc[i].keys()].filter((g) => (target.get(g) ?? 0) > pavimentoGen(g))
       if (cand.length === 0) continue
+      // prima il gruppo àncora della skill e i sinergici (già allenati dal blocco), poi gli altri
       cand.sort((a, b) => {
-        const d = ((target.get(b) ?? 0) - pavimento(b)) - ((target.get(a) ?? 0) - pavimento(a))
+        const t = Number(toccati.has(b)) - Number(toccati.has(a))
+        if (t !== 0) return t
+        const d = ((target.get(b) ?? 0) - pavimentoGen(b)) - ((target.get(a) ?? 0) - pavimentoGen(a))
         return d !== 0 ? d : Number(MAGGIORI.includes(a)) - Number(MAGGIORI.includes(b))
       })
       target.set(cand[0], (target.get(cand[0]) ?? 0) - 1)
+      if (blocchiSeduta[i].length) tagliatiTempo.add(cand[0])
       ridotto = true
       break
     }
@@ -702,6 +831,8 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
   // "Corpo libero" indicato (o nessuna dotazione): spinte, tirate e core di calisthenics prevalgono; le gambe restano ai pesi se ci sono
   const preferisciCali = dotazioneEffettiva(p).includes('corpo_libero')
   const occorrenze = new Map<Gruppo, number>()
+  /** Seduta con la planche: pike e piegamenti in verticale già presenti (massimo uno). */
+  const vietaPike = { attivo: false, n: 0 }
   const punteggio = (e: Esercizio) => {
     let sc = 0
     if (CLASSICI.has(e.nomeEn)) sc += 4
@@ -713,6 +844,11 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
     if (p.obiettivo === 'forza' && STACCHI_FORZA.test(e.nomeEn)) sc += 3
     if (caricabile && e.attrezzo === 'corpo_libero' && ARTI_INFERIORI.has(e.gruppo)) sc -= 4
     if (SCONSIGLIATI.has(e.nomeEn)) sc -= 6
+    // a corpo libero senza pesi: per le gambe meglio il lavoro monopodalico (affondi, bulgaro, stacco a una gamba)
+    if (preferisciCali && !caricabile && e.calisthenics && ARTI_INFERIORI.has(e.gruppo)) sc += 3
+    // forza con calisthenics: niente regressioni sotto il proprio livello (piegamenti inclinati o sulle ginocchia)
+    if (p.obiettivo === 'forza' && preferisciCali && liv !== 'principiante' && REGRESSIONI.test(e.nomeEn)) sc -= 8
+    if (vietaPike.attivo && vietaPike.n >= 1 && PIKE.test(`${e.id} ${e.nomeEn}`)) sc -= 50
     if (e.categoria === 'strength' || e.categoria === 'powerlifting') sc += 1
     if (e.pattern === 'pliometria' || e.pattern === 'olimpico') sc -= p.obiettivo === 'forza' ? 1 : 3
     if (/chains|bands|reverse band|board|pin|speed/i.test(e.nomeEn)) sc -= 2
@@ -747,14 +883,12 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
   const sedute: SedutaTpl[] = modello.map((m, si) => {
     const voci: Voce[] = []
     const presi = new Set<string>()
-    const blocchi = costruisciBlocchi(si, presi, true) // aggiunge a `presi` gli esercizi del blocco: niente doppioni nella parte generica
-    // il potenziamento è lavoro vero per il suo gruppo: prende il posto di altrettante serie generiche nella seduta
-    for (const pr of blocchi) {
-      const g = pr.ruolo === 'potenziamento' ? perId.get(pr.esercizioId)?.gruppo : undefined
-      if (g && alloc[si].has(g)) alloc[si].set(g, Math.max(0, (alloc[si].get(g) ?? 0) - pr.serie))
-    }
+    const blocchi = blocchiSeduta[si]
+    for (const pr of blocchi) presi.add(pr.esercizioId) // niente doppioni nella parte generica
+    vietaPike.attivo = blocchi.some((pr) => pr.skill === 'planche')
+    vietaPike.n = blocchi.filter((pr) => pr.skill !== 'verticale' && PIKE.test(pr.esercizioId)).length
     const firme = new Set<string>()
-    const prendi = (e: Esercizio) => { presi.add(e.id); if (isComposto(e)) firme.add(chiave(e)) }
+    const prendi = (e: Esercizio) => { presi.add(e.id); if (isComposto(e)) firme.add(chiave(e)); if (PIKE.test(`${e.id} ${e.nomeEn}`)) vietaPike.n++ }
     for (const g of m.focus) {
       const serie = alloc[si].get(g) ?? 0
       if (serie <= 0) continue
@@ -855,34 +989,50 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
     if (blocchi.length) {
       const cardio = p.obiettivo === 'dimagrimento' ? 20 : 0
       const totale = () => minutiPrescrizioni([...testa, ...potenziamento, ...generico.map((x) => x.pr)]) + cardio
-      // accessori = isolamenti dei gruppi minori, core e mobilità (gli esercizi per gambe e gruppi maggiori restano)
+      // accessori = isolamenti dei gruppi minori (non i polpacci: spesso l'unico lavoro per loro), core e mobilità
       const accessorio = (x: { e: Esercizio; gruppo: Gruppo | 'mobilita' }) =>
-        x.gruppo === 'mobilita' || ['core', 'mobilita'].includes(tipoEsercizio(x.e)) || (tipoEsercizio(x.e) === 'isolamento' && !MAGGIORI.includes(x.gruppo as Gruppo))
+        x.gruppo === 'mobilita' || ['core', 'mobilita'].includes(tipoEsercizio(x.e)) || (tipoEsercizio(x.e) === 'isolamento' && !MAGGIORI.includes(x.gruppo as Gruppo) && x.gruppo !== 'polpacci')
       for (let guard = 0; guard < 100 && totale() > durataMin; guard++) {
         // 1) accessori generici (dall'ultimo), tenendo almeno 2 esercizi generici
         const idx = generico.map(accessorio).lastIndexOf(true)
         if (idx >= 0 && generico.length > 2) { generico = generico.filter((_, k) => k !== idx); continue }
-        // 2) una serie in meno agli esercizi generici più voluminosi (min 2); il potenziamento resta: sostituisce volume generico
-        const grande = [...generico].filter((x) => x.pr.serie > 2).sort((a, b) => b.pr.serie - a.pr.serie)[0]
-        if (grande) { generico = generico.map((x) => (x === grande ? { ...x, pr: { ...x.pr, serie: x.pr.serie - 1 } } : x)); continue }
-        // 3) potenziamento a 2 serie, poi via  4) propedeutica (se c'è il passo)  5) passo a 3 serie
+        // 2) una serie in meno agli esercizi generici più voluminosi (min 2) dei gruppi già allenati dalla skill o minori:
+        //    i gruppi maggiori che la skill non tocca restano al loro volume
+        const togli = (x: (typeof generico)[number]) => {
+          generico = generico.map((y) => (y === x ? { ...y, pr: { ...y.pr, serie: y.pr.serie - 1 } } : y))
+          if (x.gruppo !== 'mobilita') tagliatiTempo.add(x.gruppo)
+        }
+        const piuSerie = (l: typeof generico) => [...l].filter((x) => x.pr.serie > 2).sort((a, b) => b.pr.serie - a.pr.serie)[0]
+        const grande = piuSerie(generico.filter((x) => x.gruppo === 'mobilita' || toccati.has(x.gruppo) || !MAGGIORI.includes(x.gruppo)))
+        if (grande) { togli(grande); continue }
+        // 3) potenziamento (gruppo àncora) a 2 serie  4) poi anche gli altri gruppi  5) via il potenziamento
+        // (le serie tolte al blocco erano già contate nel volume dei loro gruppi)
+        const tagga = (pr: Prescrizione) => { for (const [g] of creditoSkill(pr)) tagliatiTempo.add(g) }
         const iPot = potenziamento.findIndex((pr) => pr.serie > 2)
-        if (iPot >= 0) { potenziamento[iPot] = { ...potenziamento[iPot], serie: 2 }; continue }
-        if (potenziamento.length) { potenziamento.pop(); continue }
-        const iProp = testa.findIndex((pr) => pr.ruolo === 'propedeutica')
-        if (iProp >= 0 && testa.some((pr) => pr.ruolo === 'skill')) { testa.splice(iProp, 1); continue }
+        if (iPot >= 0) { tagga(potenziamento[iPot]); potenziamento[iPot] = { ...potenziamento[iPot], serie: 2 }; continue }
+        const altro = piuSerie(generico)
+        if (altro) { togli(altro); continue }
+        if (potenziamento.length) { tagga(potenziamento.pop()!); continue }
+        // 6) propedeutica di forza (l'attivazione resta: è breve e prepara spalle e polsi)  7) passo a 3 serie
+        const iProp = testa.findIndex((pr) => pr.ruolo === 'propedeutica' && !diAttivazione(perId.get(pr.esercizioId)!))
+        if (iProp >= 0 && testa.some((pr) => pr.ruolo === 'skill')) { tagga(testa[iProp]); testa.splice(iProp, 1); continue }
         const iPasso = testa.findIndex((pr) => pr.ruolo === 'skill' && pr.serie > 3)
-        if (iPasso >= 0) { testa[iPasso] = { ...testa[iPasso], serie: 3 }; continue }
-        // 6) ultima risorsa: l'ultimo esercizio generico, tenendone almeno 2
-        if (generico.length > 2) { generico = generico.slice(0, -1); continue }
+        if (iPasso >= 0) { tagga(testa[iPasso]); testa[iPasso] = { ...testa[iPasso], serie: 3 }; continue }
+        // 8) ultima risorsa: un esercizio generico, tenendone almeno 2
+        if (generico.length > 2) {
+          // prima un secondo esercizio dello stesso gruppo (dall'ultimo): così nessun gruppo resta senza lavoro
+          const doppio = generico.map((x) => generico.filter((y) => y.gruppo === x.gruppo).length > 1).lastIndexOf(true)
+          const k = doppio >= 0 ? doppio : generico.length - 1
+          if (generico[k].gruppo !== 'mobilita') tagliatiTempo.add(generico[k].gruppo as Gruppo)
+          generico = generico.filter((_, j) => j !== k)
+          continue
+        }
         break
       }
     }
-    for (const x of generico) volumeSlot.set(x.gruppo, (volumeSlot.get(x.gruppo) ?? 0) + x.pr.serie)
-    for (const pr of potenziamento) {
-      const g = perId.get(pr.esercizioId)?.gruppo
-      if (g) volumeSlot.set(g, (volumeSlot.get(g) ?? 0) + pr.serie)
-    }
+    // volume: serie generiche (la pliometria non conta) + serie equivalenti del blocco skill rimasto
+    for (const x of generico) if (x.e.pattern !== 'pliometria') volumeSlot.set(x.gruppo, (volumeSlot.get(x.gruppo) ?? 0) + x.pr.serie)
+    sommaCrediti([...testa, ...potenziamento], volumeSlot)
 
     const sed: SedutaTpl = { nome: m.nome, focus: [...m.focus], esercizi: [...testa, ...potenziamento, ...generico.map((x) => x.pr)] }
     if (p.obiettivo === 'dimagrimento') {
@@ -893,13 +1043,97 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
     return sed
   })
 
+  const fmtSerie = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ','))
+  // --- spinte ≤ tirate nelle schede di calisthenics (equilibrio della spalla, revisione PT T1) ---
+  // serie equivalenti: le tenute di planche e leve valgono mezza serie; le altre tenute del blocco (verticale, L-sit,
+  // bandiera, appoggi) sono sostegno statico, non spinte o tirate; l'attivazione non conta
+  if (preferisciCali) {
+    const es = (pr: Prescrizione) => perId.get(pr.esercizioId)
+    const peso = (pr: Prescrizione) => {
+      const e = es(pr)
+      if (!e || (pr.ruolo === 'propedeutica' && diAttivazione(e))) return 0
+      if (pr.ruolo && e.isometrico) return pr.skill && LEVE_SPINTA_TIRATA.has(pr.skill) ? 0.5 : 0
+      return 1
+    }
+    const somma = (re: RegExp) => sedute.reduce((a, sd) => a + sd.esercizi.filter((pr) => re.test(es(pr)?.pattern ?? '')).reduce((b, pr) => b + pr.serie * peso(pr), 0), 0)
+    type Pos = { si: number; k: number }
+    const cerca = (re: RegExp, ok: (pr: Prescrizione, si: number) => boolean, meglio: (a: number, b: number) => boolean): Pos | undefined => {
+      let best: Pos | undefined
+      sedute.forEach((sd, si) => sd.esercizi.forEach((pr, k) => {
+        if (!re.test(es(pr)?.pattern ?? '') || !ok(pr, si)) return
+        if (!best || meglio(pr.serie, sedute[best.si].esercizi[best.k].serie)) best = { si, k }
+      }))
+      return best
+    }
+    const cambia = (x: Pos, d: number) => {
+      const pr = sedute[x.si].esercizi[x.k]
+      const g = es(pr)!.gruppo
+      if (d < 0) tagliatiEquilibrio.add(g)
+      volumeSlot.set(g, (volumeSlot.get(g) ?? 0) + d * peso(pr))
+      if (pr.serie + d <= 0) sedute[x.si].esercizi.splice(x.k, 1)
+      else sedute[x.si].esercizi[x.k] = { ...pr, serie: pr.serie + d }
+    }
+    const durata = (si: number) => minutiPrescrizioni(sedute[si].esercizi) + (sedute[si].cardio?.minuti ?? 0)
+    // nuovo esercizio con la sua prescrizione, stesse serie; resta l'eventuale nota di riscaldamento
+    const sostituisci = (vecchio: Prescrizione, e: Esercizio): Prescrizione => {
+      const nuovo = prescrivi(e, prof, false, false)
+      const risc = vecchio.nota?.match(/^Prima: [^.]*\./)?.[0]
+      return { esercizioId: e.id, serie: vecchio.serie, ...nuovo, ...(risc ? { nota: nuovo.nota ? `${risc} ${nuovo.nota}` : risc } : {}) }
+    }
+    // il volume settimanale di un gruppo resta sopra il minimo, se possibile
+    const restaSopra = (pr: Prescrizione, d: number) => { const g = es(pr)!.gruppo; return (volumeSlot.get(g) ?? 0) - d >= minimoTotale(g) }
+    const versoTirata = (pe: Pos | undefined) => {
+      const tir = pe && (poolGruppo.get('dorso') ?? []).filter((e) => /^tirata_/.test(e.pattern) && !sedute[pe.si].esercizi.some((x) => x.esercizioId === e.id))
+        .sort((a, b) => (usatiSettimana.get(a.id) ?? 0) - (usatiSettimana.get(b.id) ?? 0))[0]
+      if (!pe || !tir) return false
+      const vecchio = sedute[pe.si].esercizi[pe.k]
+      const gv = es(vecchio)!.gruppo
+      tagliatiEquilibrio.add(gv)
+      volumeSlot.set(gv, (volumeSlot.get(gv) ?? 0) - vecchio.serie)
+      volumeSlot.set('dorso', (volumeSlot.get('dorso') ?? 0) + vecchio.serie)
+      usatiSettimana.set(tir.id, (usatiSettimana.get(tir.id) ?? 0) + 1)
+      sedute[pe.si].esercizi[pe.k] = sostituisci(vecchio, tir)
+      return true
+    }
+    const almeno3 = (si: number) => sedute[si].esercizi.filter((x) => !x.ruolo).length >= 3
+    for (let guard = 0; guard < 100 && somma(/^spinta_/) > somma(/^tirata_/); guard++) {
+      // 1) una serie in meno alla spinta generica più voluminosa (min 2), senza scendere sotto il minimo del gruppo
+      const spinta = cerca(/^spinta_/, (pr) => !pr.ruolo && pr.serie > 2 && restaSopra(pr, 1), (a, b) => a > b)
+      if (spinta) { cambia(spinta, -1); continue }
+      // 2) una serie in più alla tirata più corta (max 5, se c'è tempo)
+      const tirata = cerca(/^tirata_/, (pr, si) => (!pr.ruolo || pr.ruolo === 'potenziamento') && pr.serie < 5 && (volumeSlot.get('dorso') ?? 0) + 1 <= vMax && durata(si) + (pr.recuperoSec + 40) / 60 <= durataMin, (a, b) => a < b)
+      if (tirata) { cambia(tirata, 1); continue }
+      // 3) potenziamento di spinta (una serie in meno, poi via)
+      const pot = cerca(/^spinta_/, (pr) => pr.ruolo === 'potenziamento', (a, b) => a > b)
+      if (pot) { cambia(pot, sedute[pot.si].esercizi[pot.k].serie > 2 ? -1 : -sedute[pot.si].esercizi[pot.k].serie); continue }
+      // 4) una spinta per spalle o tricipiti diventa un esercizio dello stesso gruppo senza spinta (es. Y-T-W), stesse serie
+      const sp = cerca(/^spinta_/, (pr) => !pr.ruolo && es(pr)!.gruppo !== 'petto', (a, b) => a > b)
+      const sost = sp && (poolGruppo.get(es(sedute[sp.si].esercizi[sp.k])!.gruppo) ?? [])
+        .find((e) => !/^spinta_/.test(e.pattern) && !sedute[sp.si].esercizi.some((x) => x.esercizioId === e.id))
+      if (sp && sost) { sedute[sp.si].esercizi[sp.k] = sostituisci(sedute[sp.si].esercizi[sp.k], sost); continue }
+      // 5) una spinta generica diventa una tirata (stesse serie), prima senza scendere sotto il minimo del gruppo
+      if (versoTirata(cerca(/^spinta_/, (pr, si) => !pr.ruolo && almeno3(si) && restaSopra(pr, pr.serie), (a, b) => a < b))) continue
+      break
+    }
+    // non si scende sotto il minimo di petto e spalle: se le tirate restano meno, lo si dice
+    if (somma(/^spinta_/) > somma(/^tirata_/)) {
+      avviso(`Le spinte (${fmtSerie(somma(/^spinta_/))} serie a settimana) restano più delle tirate (${fmtSerie(somma(/^tirata_/))}): con la dotazione e il tempo indicati non ci sono abbastanza tirate. Una sbarra o gli anelli (o più tempo per seduta) permettono di bilanciarle, a protezione delle spalle.`)
+    }
+  }
+
   // --- controlli finali: volume e durata ---
-  const sotto = MAGGIORI.filter((g) => target.has(g) && (volumeSlot.get(g) ?? 0) < vMin)
-  if (attive.length && sotto.length) {
-    // con un blocco skill il motivo è il tempo, non l'attrezzatura: un solo avviso riassuntivo
-    avviso(`Volume sotto il minimo consigliato (${vMin} serie a settimana) per ${sotto.map((g) => `${g} (${volumeSlot.get(g) ?? 0})`).join(', ')}: il blocco skill occupa parte di ogni seduta. Se vuoi più volume, allunga le sedute o aggiungi un giorno.`)
-  } else {
-    for (const g of sotto) avviso(`Volume per ${g} sotto il minimo consigliato (${volumeSlot.get(g) ?? 0} serie a settimana su ${vMin}): pochi esercizi disponibili con la tua attrezzatura.`)
+  const sotto = MAGGIORI.filter((g) => target.has(g) && (volumeSlot.get(g) ?? 0) < minimoTotale(g))
+  // il blocco skill è la causa solo se ha tolto serie a quel gruppo; altrimenti mancano esercizi adatti
+  const perSkill = sotto.filter((g) => tagliatiTempo.has(g) && !tagliatiEquilibrio.has(g))
+  if (perSkill.length) {
+    avviso(`Volume sotto il minimo consigliato per ${perSkill.map((g) => `${g} (${fmtSerie(volumeSlot.get(g) ?? 0)} serie a settimana su ${minimoTotale(g)})`).join(', ')}: il blocco skill occupa parte di ogni seduta. Se vuoi più volume, allunga le sedute o aggiungi un giorno.`)
+  }
+  const perEquilibrio = sotto.filter((g) => tagliatiEquilibrio.has(g))
+  if (perEquilibrio.length) {
+    avviso(`Volume sotto il minimo consigliato per ${perEquilibrio.map((g) => `${g} (${fmtSerie(volumeSlot.get(g) ?? 0)} serie a settimana su ${minimoTotale(g)})`).join(', ')}: ho ridotto le spinte per tenerle al massimo pari alle tirate, a protezione delle spalle. Con più tirate (una sbarra o gli anelli) puoi aumentarle.`)
+  }
+  for (const g of sotto.filter((x) => !perSkill.includes(x) && !perEquilibrio.includes(x))) {
+    avviso(`Volume per ${g} sotto il minimo consigliato (${fmtSerie(volumeSlot.get(g) ?? 0)} serie a settimana su ${minimoTotale(g)}): pochi esercizi disponibili con la tua attrezzatura.`)
   }
   const durate = sedute.map((sd) => Math.round(sd.esercizi.reduce((a, pr) => a + (pr.serie * (pr.recuperoSec + 40)) / 60, 0) + (sd.cardio?.minuti ?? 0)))
   const maxDurata = Math.max(0, ...durate)

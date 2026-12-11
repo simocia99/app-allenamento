@@ -127,6 +127,9 @@ describe('generaPiano – regole', () => {
           const principale = PRINC.includes(e.pattern) && LIBERI.includes(e.attrezzo) && !visti.has(e.pattern)
           if (principale) visti.add(e.pattern)
           if (/good ?morning/i.test(e.nomeEn)) { expect(pr.ripMin).toBeGreaterThanOrEqual(8); continue }
+          // revisione PT (T7): squat a corpo libero 15–25, nordic e glute-ham 3–6
+          if (/^bodyweight squat$/i.test(e.nomeEn)) { expect(pr).toMatchObject({ ripMin: 15, ripMax: 25 }); continue }
+          if (/nordic|glute.?ham/i.test(e.nomeEn)) { expect(pr).toMatchObject({ ripMin: 3, ripMax: 6 }); continue }
           if (principale) {
             pesanti++
             expect(pr.ripMin).toBe(3)
@@ -215,6 +218,9 @@ describe('generaPiano – regole', () => {
     for (const s of piano.sedute) for (const pr of s.esercizi) {
       const e = byId.get(pr.esercizioId)!
       if (/good ?morning/i.test(e.nomeEn)) { expect(pr.ripMin).toBeGreaterThanOrEqual(8); continue }
+      // revisione PT (T7): squat a corpo libero 15–25, nordic e glute-ham 3–6
+      if (/^bodyweight squat$/i.test(e.nomeEn)) { expect(pr).toMatchObject({ ripMin: 15, ripMax: 25 }); continue }
+      if (/nordic|glute.?ham/i.test(e.nomeEn)) { expect(pr).toMatchObject({ ripMin: 3, ripMax: 6 }); continue }
       if (isComposto(e) && e.pattern !== 'pliometria' && e.pattern !== 'olimpico') { expect(pr.ripMin).toBe(6); expect(pr.ripMax).toBe(10) }
       if (e.pattern === 'isolamento') { expect(pr.ripMin).toBe(10); expect(pr.ripMax).toBe(15) }
     }
