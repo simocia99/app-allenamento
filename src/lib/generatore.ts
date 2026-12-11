@@ -430,6 +430,22 @@ export function motivoPassoDettaglio(skill: Skill, passo: number, p: Profilo): M
 
 export const motivoPasso = (skill: Skill, passo: number, p: Profilo): string | undefined => motivoPassoDettaglio(skill, passo, p)?.testo
 
+/**
+ * Prescrizione dopo una sostituzione manuale (Scheda). Fuori dal blocco skill resta la stessa.
+ * Nel blocco skill restano skill, ruolo e nota solo se il sostituto è nelle liste della skill (passi, propedeutiche,
+ * potenziamento) ed è dello stesso tipo (tenuta o ripetizioni); altrimenti diventa una voce normale con la sua
+ * prescrizione, così i secondi di una tenuta non vengono letti come ripetizioni.
+ */
+export function prescrizioneSostituto(pr: Prescrizione, nuovo: Esercizio, p: Profilo): Prescrizione {
+  if (!pr.skill) return { ...pr, esercizioId: nuovo.id }
+  const s = SKILL[pr.skill]
+  const vecchio = perId.get(pr.esercizioId)
+  const inLista = !!s && [...s.passi.map((x) => x.esercizioId), ...s.propedeutiche, ...s.potenziamento].includes(nuovo.id)
+  const tenuta = (e: Esercizio) => e.isometrico ?? isometrico(e)
+  if (inLista && !!vecchio && tenuta(vecchio) === tenuta(nuovo)) return { ...pr, esercizioId: nuovo.id }
+  return { esercizioId: nuovo.id, serie: pr.serie, ...prescrivi(nuovo, p, false, false) }
+}
+
 const NOTA_QUALITA = 'Qualità prima di tutto: fermati quando la forma cede.'
 /** Skill a una gamba: obiettivi e registrazioni per gamba. */
 const SKILL_PER_GAMBA = new Set<SkillId>(['pistol_squat'])
@@ -626,9 +642,12 @@ function skillAttive(p: Profilo, livelli: LivelliSkill | undefined, avviso: (t: 
         : `${skill.nome}: skill saltata. ${m}: riprendila solo con il via libera di un professionista sanitario (medico o fisioterapista).${compatibili(skill.id)}`)
       continue
     }
-    const mp = motivoPasso(skill, passo, p)
+    const mp = motivoPassoDettaglio(skill, passo, p)
     if (mp) {
-      avviso(`${skill.nome}: skill saltata perché ${mp}. Rifai il test nel profilo o scegli un’altra skill.`)
+      // infortunio: niente "rifai il test" (il livello è giusto), serve il via libera sanitario; altrimenti attrezzi o test
+      avviso(mp.zona
+        ? `${skill.nome}: skill saltata perché ${mp.testo}. Riprendila solo con il via libera del medico o del fisioterapista.${compatibili(skill.id)}`
+        : `${skill.nome}: skill saltata perché ${mp.testo}. Rifai il test nel profilo o scegli un’altra skill.`)
       continue
     }
     out.push({ skill, passo })
