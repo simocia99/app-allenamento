@@ -1141,6 +1141,5 @@ export const FONTI_CALI: FonteCali[] = [
   { titolo: 'Effects of resistance training frequency on measures of muscle hypertrophy: a systematic review and meta-analysis', autore: 'B. J. Schoenfeld, D. Ogborn, J. W. Krieger', anno: 2016, nota: 'Frequenza settimanale (almeno 2 volte per gruppo).' },
   { titolo: 'Building the Gymnastic Body', autore: 'C. Sommer', anno: 2008, nota: 'Progressioni delle tenute statiche della ginnastica (planche, leve, verticale, L/V-sit).' },
   { titolo: 'Overcoming Gravity, 2a ed.', autore: 'S. Low', anno: 2016, nota: 'Scale di progressione delle skill a corpo libero e prevenzione degli infortuni a polso, gomito e spalla.' },
-  { titolo: 'Prometheus – Atlante di anatomia: Anatomia generale e apparato locomotore', autore: 'M. Schünke, E. Schulte, U. Schumacher', anno: 2005, nota: 'Azioni articolari e muscolari (prima edizione tedesca; edizione italiana EdiSES).' },
   { titolo: 'WHO guidelines on physical activity and sedentary behaviour', autore: 'Organizzazione Mondiale della Sanità (OMS)', anno: 2020, url: 'https://www.who.int/publications/i/item/9789240015128', nota: 'Rafforzamento muscolare almeno 2 giorni a settimana.' },
 ]
