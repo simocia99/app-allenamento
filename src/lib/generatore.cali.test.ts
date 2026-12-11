@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  generaPiano, bloccoSkill, valutaAvanzamento, avanzaSkillNelPiano, attrezzoConsentito,
+  generaPiano, bloccoSkill, valutaAvanzamento, avanzaSkillNelPiano, attrezzoConsentito, storicoPasso,
   type Piano, type Prescrizione,
 } from './generatore'
 import { prescrizioneSettimana } from './progressione'
@@ -465,5 +465,25 @@ describe('revisione 2', () => {
           for (const pr of generici(piano)) expect(casa(pr.esercizioId), `${pr.esercizioId} ${giorni} ${obiettivo} ${esperienza}`).toBe(false)
         }
       }
+  })
+})
+
+describe('storicoPasso (M1)', () => {
+  const pr = (esercizioId: string, ruolo: Prescrizione['ruolo'], skill: SkillId = 'pistol_squat'): Prescrizione => ({ esercizioId, serie: 3, ripMin: 5, ripMax: 8, rir: 2, recuperoSec: 150, skill, ruolo })
+  const piano = (id: string, esercizi: Prescrizione[], skillDal?: Piano['skillDal']) => ({ id, sedute: [{ nome: 'A', focus: [], esercizi }], skillDal }) as unknown as Piano
+  const log = (id: string, pianoId: string, data: string, settimana = 1) => ({ id, pianoId, data, settimana, indiceSeduta: 0, completata: true, serie: [{ esercizioId: 'Single-Leg_High_Box_Squat', kg: 0, rip: 8, rir: 2 }] })
+  it('solo sedute in cui l\'esercizio era il passo di quella skill, dopo l\'ultimo cambio di passo, niente scarico', () => {
+    const piani = [
+      piano('meno1', [pr('Single-Leg_High_Box_Squat', 'propedeutica')]),
+      piano('altra', [pr('Single-Leg_High_Box_Squat', 'skill', 'l_sit')]),
+      piano('ok', [pr('Single-Leg_High_Box_Squat', 'skill')], { pistol_squat: '2026-01-05' }),
+    ]
+    const l = [log('a', 'meno1', '2026-01-01'), log('b', 'altra', '2026-01-02'), log('c', 'ok', '2026-01-03'), log('d', 'ok', '2026-01-06'), log('e', 'ok', '2026-01-07', 5), log('f', 'sparito', '2026-01-08')]
+    expect(storicoPasso(l, piani, 'pistol_squat', 'Single-Leg_High_Box_Squat')).toHaveLength(1)
+  })
+  it('avanzaSkillNelPiano con la data registra il cambio di passo', () => {
+    const p = generaPiano(conSkill({ giorni: 3 }, ['front_lever']), ESERCIZI, 3, { front_lever: 0 })
+    expect(avanzaSkillNelPiano(p, 'front_lever', 1, '2026-02-01').skillDal).toEqual({ front_lever: '2026-02-01' })
+    expect(avanzaSkillNelPiano(p, 'front_lever', 1).skillDal).toBeUndefined()
   })
 })

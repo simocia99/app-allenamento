@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import ImportaWatch from '../components/ImportaWatch'
 import { leggiPianoAttivo } from '../lib/piano'
 import { db, type SedutaLog, type SerieLog } from '../lib/db'
-import { avanzaSkillNelPiano, normalizzaPasso, valutaAvanzamento, type Piano, type Prescrizione } from '../lib/generatore'
+import { avanzaSkillNelPiano, normalizzaPasso, storicoPasso, valutaAvanzamento, type Piano, type Prescrizione } from '../lib/generatore'
 import { perId } from '../data/esercizi'
 import { SKILL } from '../data/calisthenics'
 import { leggiLivelliSkill, salvaLivelloSkill } from '../lib/skill'
@@ -36,18 +36,15 @@ interface Proposta { skill: SkillId; passo: number; tipo: 'avanza' | 'regredisci
  * Proposte di fine seduta: per ogni passo di skill della seduta, `valutaAvanzamento` sulle serie registrate
  * (mai in settimana di scarico). Le skill ancora alle propedeutiche ricevono l'invito a rifare il test.
  */
-function proposteSkill(prs: Prescrizione[], storico: SedutaLog[], serie: SerieLog[], settimana: number): Proposta[] {
-  // sedute precedenti valide (completate, non di scarico) in ordine di data, poi quella appena finita
-  const sedute = [
-    ...storico.filter((l) => l.completata && l.settimana !== 5).sort((a, b) => a.data.localeCompare(b.data)).map((l) => l.serie),
-    serie,
-  ]
+function proposteSkill(prs: Prescrizione[], storico: SedutaLog[], piani: Piano[], serie: SerieLog[], settimana: number): Proposta[] {
   const out: Proposta[] = []
   for (const pr of prs) {
     if (pr.ruolo !== 'skill' || !pr.skill || !SKILL[pr.skill]) continue
     const skill = SKILL[pr.skill]
     const passo = skill.passi.findIndex((x) => x.esercizioId === pr.esercizioId)
     if (passo < 0) continue
+    // sedute precedenti in cui questo esercizio era il passo della skill, poi quella appena finita
+    const sedute = [...storicoPasso(storico, piani, skill.id, pr.esercizioId), serie]
     const esito = valutaAvanzamento(skill, passo, sedute, prescrizioneSettimana(pr, settimana).serie, settimana)
     if (esito !== 'resta') out.push({ skill: skill.id, passo, tipo: esito, verso: esito === 'avanza' ? passo + 1 : passo - 1 })
   }
@@ -194,7 +191,9 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
       await salva(righe, true)
       await db.sedute.where('pianoId').equals(piano.id).filter((l) => !l.completata && l.id !== idSeduta).delete()
     } catch { setErroreSalva(true); setConferma(false); return }
-    setProposte(proposteSkill(prs, storico, appiattisci(righe), settimana))
+    // lo storico esclude la seduta appena salvata (la si aggiunge in fondo)
+    const piani = await db.piani.toArray().catch(() => [piano])
+    setProposte(proposteSkill(prs, storico.filter((l) => l.id !== idSeduta), piani, appiattisci(righe), settimana))
     setErroreSalva(false); setTimer(null); setConferma(false); setFinito(true)
   }
 
@@ -211,7 +210,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
         const nuovo = p.tipo === 'avanza' ? Math.max(salvato, p.verso) : p.verso
         await salvaLivelloSkill(skill, nuovo)
         const attuale = (await db.piani.get(piano.id)) ?? piano
-        await db.piani.put(avanzaSkillNelPiano(attuale, skill, nuovo))
+        await db.piani.put(avanzaSkillNelPiano(attuale, skill, nuovo, new Date().toISOString()))
         setProposte((l) => l.map((x) => (x.skill === skill ? { ...x, verso: nuovo } : x)))
         esito = 'si'
       } catch { esito = 'errore' }
