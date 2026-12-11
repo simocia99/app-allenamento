@@ -43,9 +43,10 @@ function SchedeSkill() {
     <section aria-labelledby="h-skill" className="mt-6">
       <h2 id="h-skill" className="titolo-sezione">Skill da imparare</h2>
       <p className="mt-1 text-sm text-slate-600">Ogni skill ha la sua scala di passi, dal più facile alla forma completa. Scegline al massimo 2 nel profilo.</p>
-      <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 md:gap-3 lg:grid-cols-4">
+      <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 md:gap-3 lg:grid-cols-3 2xl:grid-cols-4">
         {Object.values(SKILL).map((s) => {
-          const finale = perId.get(s.passi[s.passi.length - 1].esercizioId)
+          // figura: l'ultimo passo disegnato (la verticale finisce con un esercizio che ha solo foto)
+          const finale = [...s.passi].reverse().map((p) => perId.get(p.esercizioId)).find((e) => e?.posa)
           return (
             <li key={s.id}>
               <Link to={`/skill/${s.id}`} className="vetro solleva flex min-h-[76px] items-center gap-3 rounded-[24px] p-2 pr-4 hover:bg-white/80 active:bg-white/80 md:h-full">
