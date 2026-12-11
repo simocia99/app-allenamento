@@ -3,19 +3,21 @@ import { lazy, Suspense, type ComponentType } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './lib/db'
 import Inizio from './pages/Inizio'
-import Catalogo from './pages/Catalogo'
-import Esercizio from './pages/Esercizio'
-import Skill from './pages/Skill'
-import Scheda from './pages/Scheda'
-import Allenamento from './pages/Allenamento'
-import Profilo from './pages/Profilo'
-import Impostazioni from './pages/Impostazioni'
-import Fonti from './pages/Fonti'
-import GuidaWatch from './pages/GuidaWatch'
 import Marchio from './components/Marchio'
 import { IconaCalendario, IconaCasa, IconaCerca, IconaGrafico, IconaIngranaggio, IconaManubrio, IconaPersona } from './components/Icone'
 import { QUERY_DESKTOP, useMediaQuery } from './lib/schermo'
 
+// Pagine caricate solo quando servono (chunk separati, tutti in precache nel service worker per l'offline).
+// La Home (Inizio) resta nel chunk principale: è la prima schermata.
+const Catalogo = lazy(() => import('./pages/Catalogo'))
+const Esercizio = lazy(() => import('./pages/Esercizio'))
+const Skill = lazy(() => import('./pages/Skill'))
+const Scheda = lazy(() => import('./pages/Scheda'))
+const Allenamento = lazy(() => import('./pages/Allenamento'))
+const Profilo = lazy(() => import('./pages/Profilo'))
+const Impostazioni = lazy(() => import('./pages/Impostazioni'))
+const Fonti = lazy(() => import('./pages/Fonti'))
+const GuidaWatch = lazy(() => import('./pages/GuidaWatch'))
 // Progressi porta con sé recharts: caricato solo quando serve.
 const Progressi = lazy(() => import('./pages/Progressi'))
 // Solo in sviluppo: galleria delle pose del manichino (/#/dev/pose). In produzione il ramo viene eliminato.
