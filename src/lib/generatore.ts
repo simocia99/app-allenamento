@@ -389,7 +389,7 @@ export function motivoSkillEsclusa(skill: Skill, p: Profilo): string | undefined
 }
 
 /** Livello salvato → indice valido: assente o malformato = -1 (propedeutiche), oltre la scala = ultimo passo. */
-function normalizzaPasso(skill: Skill, n: unknown): number {
+export function normalizzaPasso(skill: Skill, n: unknown): number {
   return typeof n === 'number' && Number.isInteger(n) ? Math.min(Math.max(n, -1), skill.passi.length - 1) : -1
 }
 
@@ -406,6 +406,10 @@ function motivoPasso(skill: Skill, passo: number, p: Profilo): string | undefine
 }
 
 const NOTA_QUALITA = 'Qualità prima di tutto: fermati quando la forma cede.'
+/** Skill a una gamba: obiettivi e registrazioni per gamba. */
+const SKILL_PER_GAMBA = new Set<SkillId>(['pistol_squat'])
+const COPY_AVANZAMENTO = (max: number, iso: boolean) =>
+  `Quando arrivi a ${max}${iso ? ' s' : ' ripetizioni'} in ogni serie per due sedute di fila ti propongo il passo successivo.`
 const RISC_SKILL = 'Prima: 5–10 minuti di riscaldamento generale, con polsi e spalle.'
 
 /** Prescrizione del passo corrente: 3–4 serie all'obiettivo del passo, recuperi lunghi (lavoro di qualità neuromuscolare). */
@@ -414,7 +418,7 @@ export function prescrizionePasso(skill: Skill, passo: number, breve = false): P
   const iso = ps.obiettivo.tipo === 'secondi'
   return {
     esercizioId: ps.esercizioId, serie: breve ? 3 : 4, ripMin: ps.obiettivo.min, ripMax: ps.obiettivo.max, rir: 2, recuperoSec: 150,
-    nota: `${iso ? 'Tenuta: i valori sono secondi. ' : ''}${NOTA_QUALITA} Con 3 serie da ${ps.obiettivo.max}${iso ? ' s' : ' ripetizioni'} ti propongo il passo successivo.`,
+    nota: `${iso ? 'Tenuta: i valori sono secondi; chiudi ogni serie 2–3 s prima del tuo massimo. ' : ''}${SKILL_PER_GAMBA.has(skill.id) ? 'I valori sono per gamba. ' : ''}${NOTA_QUALITA} ${COPY_AVANZAMENTO(ps.obiettivo.max, iso)}`,
     skill: skill.id, ruolo: 'skill',
   }
 }
@@ -476,15 +480,25 @@ export function bloccoSkill(skill: Skill, passo: number, p: Profilo, settimana: 
 }
 
 /**
- * Avanzamento: le ultime 3 serie registrate del passo raggiungono il massimo dell'obiettivo
- * (secondi per le tenute, ripetizioni per i dinamici). Mai in settimana di scarico, mai oltre l'ultimo passo.
- * Al livello -1 non si propone nulla: si rifà il test nel profilo.
+ * Avanzamento (scala di skill): si guarda il passo nelle ultime 2 sedute (non di scarico) in cui compare, `sedute`
+ * dalla più vecchia alla più recente (la seduta appena finita in fondo).
+ * - 'avanza': in entrambe, ogni serie prescritta (`serieRichieste`) ha raggiunto il massimo dell'obiettivo;
+ *   con le skill a una gamba si registra per gamba: contano tutte le serie registrate.
+ * - 'regredisci': in entrambe anche la serie migliore è sotto il minimo del passo (solo proposta, mai automatica).
+ * Mai in settimana 5, mai oltre l'ultimo passo, nulla al livello -1 (si rifà il test nel profilo).
  */
-export function valutaAvanzamento(skill: Skill, passo: number, serie: SerieLog[], settimana?: number): 'avanza' | 'resta' {
-  if (settimana === 5 || !Number.isInteger(passo) || passo < 0 || passo >= skill.passi.length - 1) return 'resta'
+export function valutaAvanzamento(skill: Skill, passo: number, sedute: SerieLog[][], serieRichieste: number, settimana?: number): 'avanza' | 'resta' | 'regredisci' {
+  if (settimana === 5 || !Number.isInteger(passo) || passo < 0 || passo >= skill.passi.length) return 'resta'
   const ps = skill.passi[passo]
-  const ultime = serie.filter((s) => s.esercizioId === ps.esercizioId && Number.isFinite(s.rip)).slice(-3)
-  return ultime.length === 3 && ultime.every((s) => s.rip >= ps.obiettivo.max) ? 'avanza' : 'resta'
+  const ultime = sedute
+    .map((serie) => serie.filter((x) => x.esercizioId === ps.esercizioId && Number.isFinite(x.rip)))
+    .filter((serie) => serie.length > 0)
+    .slice(-2)
+  if (ultime.length < 2) return 'resta'
+  const richieste = Math.max(1, serieRichieste)
+  if (passo < skill.passi.length - 1 && ultime.every((serie) => serie.length >= richieste && serie.every((x) => x.rip >= ps.obiettivo.max))) return 'avanza'
+  if (passo > 0 && ultime.every((serie) => Math.max(...serie.map((x) => x.rip)) < ps.obiettivo.min)) return 'regredisci'
+  return 'resta'
 }
 
 /**
@@ -520,7 +534,7 @@ function skillAttive(p: Profilo, livelli: LivelliSkill | undefined, avviso: (t: 
     const m = motivoSkillEsclusa(skill, p)
     if (m) {
       avviso(m.startsWith('Serve')
-        ? `${skill.nome}: skill saltata. ${m}: aggiungili alla dotazione nel profilo per allenarla.`
+        ? `${skill.nome}: skill saltata. ${m}: aggiungi l’attrezzatura nel profilo per allenarla.`
         : `${skill.nome}: skill saltata. ${m}: riprendila solo con il via libera di un professionista sanitario (medico o fisioterapista).`)
       continue
     }
@@ -906,19 +920,25 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
   }
 }
 
+/** "Leva frontale (front lever)": nome italiano, con l'inglese tra parentesi quando è diverso. */
+function nomeSkill(skill: Skill): string {
+  return skill.nome.toLowerCase() === skill.nomeEn.toLowerCase() ? skill.nome : `${skill.nome} (${skill.nomeEn.toLowerCase()})`
+}
+
 function spiegazioneSkill({ skill, passo }: { skill: Skill; passo: number }): { testo: string; fonte: string } {
   if (passo < 0) {
     const primo = skill.passi[0]
-    const nome = perId.get(primo.esercizioId)?.nomeEn ?? primo.esercizioId
+    const nome = perId.get(primo.esercizioId)?.nome ?? primo.esercizioId
     const soglia = primo.obiettivo.tipo === 'secondi' ? 'tenerlo per 5 secondi' : 'farne 1 ripetizione pulita'
-    return { testo: `${skill.nomeEn}: lavori sulle propedeutiche per costruire la base del primo passo (${nome}). Quando riesci a ${soglia}, rifai il test nel profilo e rigenera la scheda.`, fonte: F.cali }
+    return { testo: `${nomeSkill(skill)}: lavori sulle propedeutiche per costruire la base del primo passo (${nome}). Quando riesci a ${soglia}, rifai il test nel profilo e rigenera la scheda.`, fonte: F.cali }
   }
   const ps = skill.passi[passo]
-  const nome = perId.get(ps.esercizioId)?.nomeEn ?? ps.esercizioId
+  const nome = perId.get(ps.esercizioId)?.nome ?? ps.esercizioId
   const u = ps.obiettivo.tipo === 'secondi' ? ' s' : ' ripetizioni'
+  const gamba = SKILL_PER_GAMBA.has(skill.id) ? ' per gamba' : ''
   const ultimo = passo === skill.passi.length - 1
   return {
-    testo: `${skill.nomeEn}: lavori su ${nome}, obiettivo 3 × ${ps.obiettivo.max}${u}. ${ultimo ? 'È l’ultimo passo della scala: consolida e allunga le tenute.' : 'Quando lo raggiungi, a fine allenamento l’app ti propone il passo successivo.'} Il blocco skill apre la seduta, a mente fresca.`,
+    testo: `${nomeSkill(skill)}: lavori su ${nome}, obiettivo ${ps.obiettivo.max}${u}${gamba} in ogni serie. ${ultimo ? 'È l’ultimo passo della scala: consolida e allunga le tenute.' : 'Quando lo raggiungi per due sedute di fila, a fine allenamento l’app ti propone il passo successivo; se per due sedute resti sotto il minimo, ti propone di tornare a quello prima.'} Il blocco skill apre la seduta, a mente fresca.`,
     fonte: F.cali,
   }
 }

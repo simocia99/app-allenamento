@@ -49,6 +49,17 @@ describe('Scheda – skill', () => {
     expect(await screen.findByText(/Il livello di Leva frontale è cambiato/)).toBeInTheDocument()
   })
 
+  it('livello oltre la scala (salvato da una versione vecchia): confrontato col passo normalizzato, nessun invito', async () => {
+    await db.profilo.put(PROFILO)
+    const ultimo = { ...PIANO.sedute[0].esercizi[0], esercizioId: 'cali_full_front_lever', ripMin: 5, ripMax: 10 }
+    await db.piani.put({ ...PIANO, sedute: [{ ...PIANO.sedute[0], esercizi: [ultimo, ...PIANO.sedute[0].esercizi.slice(1)] }] })
+    await db.impostazioni.put({ chiave: 'livelliSkill', valore: { front_lever: 99 } })
+    render(<MemoryRouter><Scheda /></MemoryRouter>)
+    await screen.findAllByText('Skill · Leva frontale')
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.queryByText(/è cambiato/)).not.toBeInTheDocument()
+  })
+
   it('genera la scheda usando i livelli salvati', async () => {
     await db.profilo.put(PROFILO)
     await salvaLivelloSkill('front_lever', 1)

@@ -45,27 +45,85 @@ describe('Allenamento – avanzamento skill', () => {
       await attesa(20)
     }
   }
+  /** Scrive i secondi di ogni serie (il massimo va digitato) e la segna fatta. */
+  async function registra(...valori: number[]) {
+    for (let i = 0; i < valori.length; i++) {
+      fireEvent.change(screen.getByRole('textbox', { name: `Secondi serie ${i + 1}` }), { target: { value: String(valori[i]) } })
+      fireEvent.click(screen.getAllByRole('button', { name: 'Serie fatta' })[0])
+      await attesa(20)
+    }
+  }
+  /** Seduta precedente completata (settimana 1) con il passo registrato. */
+  const precedente = (esercizioId: string, ...rips: number[]) =>
+    db.sedute.put({ id: 'prev', pianoId: 'ps', data: '2026-01-01T10:00:00.000Z', settimana: 1, indiceSeduta: 0, completata: true, serie: rips.map((rip) => ({ esercizioId, kg: 0, rip, rir: 2 })) })
+  const PROPOSTA = 'Hai superato Leva frontale raccolta (tuck front lever)! Passare a Leva frontale raccolta avanzata (advanced tuck)?'
 
-  it('3 serie da 15 s: propone il passo successivo; "Sì" salva il livello e aggiorna la scheda attiva', async () => {
+  it('le serie del passo partono dal minimo: toccare "Serie fatta" non basta per avanzare', async () => {
     await db.piani.put(pianoSkill([passo]))
+    await precedente('cali_tuck_front_lever', 15, 15, 15)
     render(<MemoryRouter><Allenamento /></MemoryRouter>)
-    expect(await screen.findByText('Skill · Leva frontale')).toBeInTheDocument()
+    await screen.findByText('Skill · Leva frontale')
+    expect(screen.getByRole('textbox', { name: 'Secondi serie 1' })).toHaveValue('10')
     await completaSerie(3)
     fireEvent.click(screen.getByRole('button', { name: 'Termina allenamento' }))
-    expect(await screen.findByText('Hai superato Tuck front lever! Passare ad Advanced tuck front lever?')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Allenamento completato/ })).toBeInTheDocument()
+    expect(screen.queryByText(/Hai superato/)).not.toBeInTheDocument()
+  })
+
+  it('valore di partenza: l\'ultimo registrato se sotto il minimo', async () => {
+    await db.piani.put(pianoSkill([passo]))
+    await precedente('cali_tuck_front_lever', 7, 6, 6)
+    render(<MemoryRouter><Allenamento /></MemoryRouter>)
+    await screen.findByText('Skill · Leva frontale')
+    expect(screen.getByRole('textbox', { name: 'Secondi serie 1' })).toHaveValue('7')
+  })
+
+  it('2 sedute di fila con ogni serie al massimo: propone il passo successivo; "Sì" salva il livello e aggiorna la scheda attiva', async () => {
+    await db.piani.put(pianoSkill([passo]))
+    await precedente('cali_tuck_front_lever', 15, 15, 15)
+    render(<MemoryRouter><Allenamento /></MemoryRouter>)
+    expect(await screen.findByText('Skill · Leva frontale')).toBeInTheDocument()
+    await registra(15, 15, 15)
+    fireEvent.click(screen.getByRole('button', { name: 'Termina allenamento' }))
+    expect(await screen.findByText(PROPOSTA)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Sì' }))
-    expect(await screen.findByText(/dalla prossima seduta lavori su Advanced tuck front lever/)).toBeInTheDocument()
+    expect(await screen.findByText(/dalla prossima seduta lavori su Leva frontale raccolta avanzata/)).toBeInTheDocument()
     expect(await leggiLivelliSkill()).toEqual({ front_lever: 1 })
     const piano = await db.piani.get('ps')
     expect(piano!.sedute[0].esercizi[0]).toMatchObject({ esercizioId: 'cali_advanced_tuck_front_lever', serie: 3, ruolo: 'skill', skill: 'front_lever' })
-    expect(await db.sedute.count()).toBe(1) // lo storico della seduta resta
+    expect(await db.sedute.count()).toBe(2) // lo storico delle sedute resta
+  })
+
+  it('una sola seduta all\'obiettivo: nessuna proposta', async () => {
+    await db.piani.put(pianoSkill([passo]))
+    render(<MemoryRouter><Allenamento /></MemoryRouter>)
+    await screen.findByText('Skill · Leva frontale')
+    await registra(15, 15, 15)
+    fireEvent.click(screen.getByRole('button', { name: 'Termina allenamento' }))
+    expect(await screen.findByRole('heading', { name: /Allenamento completato/ })).toBeInTheDocument()
+    expect(screen.queryByText(/Hai superato/)).not.toBeInTheDocument()
+  })
+
+  it('"Sì" non abbassa mai il livello salvato (test rifatto più in alto nel frattempo)', async () => {
+    await db.piani.put(pianoSkill([passo]))
+    await db.impostazioni.put({ chiave: 'livelliSkill', valore: { front_lever: 3 } })
+    await precedente('cali_tuck_front_lever', 15, 15, 15)
+    render(<MemoryRouter><Allenamento /></MemoryRouter>)
+    await screen.findByText('Skill · Leva frontale')
+    await registra(15, 15, 15)
+    fireEvent.click(screen.getByRole('button', { name: 'Termina allenamento' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Sì' }))
+    await screen.findByText(/dalla prossima seduta lavori su/)
+    expect(await leggiLivelliSkill()).toEqual({ front_lever: 3 })
+    expect((await db.piani.get('ps'))!.sedute[0].esercizi[0].esercizioId).toBe('cali_straddle_front_lever')
   })
 
   it('"Non ancora": nessun cambiamento', async () => {
     await db.piani.put(pianoSkill([passo]))
+    await precedente('cali_tuck_front_lever', 15, 15, 15)
     render(<MemoryRouter><Allenamento /></MemoryRouter>)
     await screen.findByText('Skill · Leva frontale')
-    await completaSerie(3)
+    await registra(15, 15, 15)
     fireEvent.click(screen.getByRole('button', { name: 'Termina allenamento' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Non ancora' }))
     await waitFor(() => expect(screen.queryByText(/Hai superato/)).not.toBeInTheDocument())
@@ -73,15 +131,32 @@ describe('Allenamento – avanzamento skill', () => {
     expect((await db.piani.get('ps'))!.sedute[0].esercizi[0].esercizioId).toBe('cali_tuck_front_lever')
   })
 
-  it('sotto l\'obiettivo: nessuna proposta', async () => {
+  it('sotto l\'obiettivo in una serie: nessuna proposta', async () => {
     await db.piani.put(pianoSkill([passo]))
+    await precedente('cali_tuck_front_lever', 15, 15, 15)
     render(<MemoryRouter><Allenamento /></MemoryRouter>)
     await screen.findByText('Skill · Leva frontale')
-    fireEvent.change(screen.getByRole('textbox', { name: 'Secondi serie 1' }), { target: { value: '12' } })
-    await completaSerie(3)
+    await registra(15, 12, 15)
     fireEvent.click(screen.getByRole('button', { name: 'Termina allenamento' }))
     expect(await screen.findByRole('heading', { name: /Allenamento completato/ })).toBeInTheDocument()
     expect(screen.queryByText(/Hai superato/)).not.toBeInTheDocument()
+  })
+
+  it('2 sedute di fila sotto il minimo: propone (mai in automatico) di tornare al passo precedente', async () => {
+    const passo1: Prescrizione = { ...passo, esercizioId: 'cali_advanced_tuck_front_lever' }
+    await db.piani.put(pianoSkill([passo1]))
+    await db.impostazioni.put({ chiave: 'livelliSkill', valore: { front_lever: 1 } })
+    await precedente('cali_advanced_tuck_front_lever', 6, 5, 5)
+    render(<MemoryRouter><Allenamento /></MemoryRouter>)
+    await screen.findByText('Skill · Leva frontale')
+    await registra(7, 6, 5)
+    fireEvent.click(screen.getByRole('button', { name: 'Termina allenamento' }))
+    expect(await screen.findByText(/Per due sedute di fila sei rimasto sotto 10 s/)).toBeInTheDocument()
+    expect(await leggiLivelliSkill()).toEqual({ front_lever: 1 }) // nulla di automatico
+    fireEvent.click(screen.getByRole('button', { name: 'Sì, torno indietro' }))
+    expect(await screen.findByText(/dalla prossima seduta lavori su Leva frontale raccolta \(tuck/)).toBeInTheDocument()
+    expect(await leggiLivelliSkill()).toEqual({ front_lever: 0 })
+    expect((await db.piani.get('ps'))!.sedute[0].esercizi[0].esercizioId).toBe('cali_tuck_front_lever')
   })
 
   it('settimana 5 (scarico): nessuna proposta anche all\'obiettivo', async () => {
@@ -103,6 +178,6 @@ describe('Allenamento – avanzamento skill', () => {
     await completaSerie(2)
     fireEvent.click(screen.getByRole('button', { name: 'Termina allenamento' }))
     expect(await screen.findByRole('link', { name: 'Prova il primo passo' })).toHaveAttribute('href', '/profilo')
-    expect(screen.getByText(/Tuck front lever/)).toBeInTheDocument()
+    expect(screen.getByText(/Leva frontale raccolta \(tuck front lever\)/)).toBeInTheDocument()
   })
 })
