@@ -487,3 +487,29 @@ describe('storicoPasso (M1)', () => {
     expect(avanzaSkillNelPiano(p, 'front_lever', 1).skillDal).toBeUndefined()
   })
 })
+
+describe('revisione 2: minori', () => {
+  const RIPOSO = 'Lascia almeno un giorno di riposo tra le sedute: le skill a braccia tese stressano i tendini.'
+  it('M2: con 2–3 giorni e una skill a braccia tese, la spiegazione sul giorno di riposo', () => {
+    for (const giorni of [2, 3] as const) {
+      const piano = generaPiano(conSkill({ giorni, dotazione: ['corpo_libero', 'parallele'] }, ['planche']), ESERCIZI, undefined, { planche: 1 })
+      expect(piano.spiegazioni.some((x) => x.testo === RIPOSO), `${giorni}gg`).toBe(true)
+    }
+    expect(generaPiano(conSkill({ giorni: 4 }, ['front_lever']), ESERCIZI, undefined, { front_lever: 1 }).spiegazioni.some((x) => x.testo === RIPOSO)).toBe(false)
+    expect(generaPiano(conSkill({ giorni: 3 }, ['pistol_squat']), ESERCIZI, undefined, { pistol_squat: 1 }).spiegazioni.some((x) => x.testo === RIPOSO)).toBe(false)
+  })
+
+  it('M4: le skill compatibili suggerite rispettano il livello minimo', () => {
+    const p = conSkill({ esperienza: 'principiante', infortuni: ['ginocchio'], dotazione: ['corpo_libero', 'sbarra', 'parallele'] }, ['pistol_squat'])
+    const a = generaPiano(p, ESERCIZI, undefined, { pistol_squat: 1 }).avvisi.find((x) => x.startsWith('Pistol squat'))!
+    expect(a).toMatch(/Skill compatibili con le zone indicate: Verticale, L-sit fino al V-sit\./)
+  })
+
+  it('M3: se la seduta non ci starebbe nemmeno senza il blocco, la colpa non è del blocco skill', () => {
+    const piano = generaPiano(conSkill({ giorni: 2, durataMin: 30 }, ['front_lever']), ESERCIZI, undefined, { front_lever: 1 })
+    const vol = piano.avvisi.filter((a) => a.startsWith('Volume'))
+    expect(vol.length).toBeGreaterThan(0)
+    expect(vol.some((a) => /blocco skill occupa/.test(a)), vol.join('\n')).toBe(false)
+    expect(vol.some((a) => /30 minuti/.test(a)), vol.join('\n')).toBe(true)
+  })
+})

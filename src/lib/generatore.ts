@@ -602,7 +602,9 @@ function skillAttive(p: Profilo, livelli: LivelliSkill | undefined, avviso: (t: 
   const out: { skill: Skill; passo: number }[] = []
   // alternative per chi deve saltare una skill per un infortunio: quelle che non caricano le zone indicate
   const compatibili = (escluso: SkillId) => {
-    const nomi = Object.values(SKILL).filter((s) => s.id !== escluso && !ids.includes(s.id) && !motivoSkillEsclusa(s, p)).map((s) => s.nome)
+    const nomi = Object.values(SKILL)
+      .filter((s) => s.id !== escluso && !ids.includes(s.id) && !motivoSkillEsclusa(s, p) && RANGO[s.livelloMinimo] <= (RANGO[p.esperienza] ?? 0))
+      .map((s) => s.nome)
     return nomi.length ? ` Skill compatibili con le zone indicate: ${nomi.join(', ')}.` : ''
   }
   for (const id of ids) {
@@ -800,6 +802,8 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
   const tagliatiEquilibrio = new Set<Gruppo>()
   /** Gruppi a cui il tempo (blocco skill compreso) ha tolto serie: solo per loro l'avviso di volume parla del blocco skill. */
   const tagliatiTempo = new Set<Gruppo>()
+  /** Gruppi tagliati perché la seduta non ci starebbe nella durata nemmeno senza il blocco skill. */
+  const tagliatiDurata = new Set<Gruppo>()
 
   // --- distribuzione delle serie nelle sedute ---
   const distribuisci = (): Map<Gruppo, number>[] => {
@@ -843,7 +847,8 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
         return d !== 0 ? d : Number(MAGGIORI.includes(a)) - Number(MAGGIORI.includes(b))
       })
       target.set(cand[0], (target.get(cand[0]) ?? 0) - 1)
-      if (blocchiSeduta[i].length) tagliatiTempo.add(cand[0])
+      // colpa del blocco solo se, senza il blocco, la seduta ci sarebbe stata con queste serie
+      if (blocchiSeduta[i].length) (durataStimata(alloc[i]) <= durataMin ? tagliatiTempo : tagliatiDurata).add(cand[0])
       ridotto = true
       break
     }
@@ -1018,6 +1023,8 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
       // accessori = isolamenti dei gruppi minori (non i polpacci: spesso l'unico lavoro per loro), core e mobilità
       const accessorio = (x: { e: Esercizio; gruppo: Gruppo | 'mobilita' }) =>
         x.gruppo === 'mobilita' || ['core', 'mobilita'].includes(tipoEsercizio(x.e)) || (tipoEsercizio(x.e) === 'isolamento' && !MAGGIORI.includes(x.gruppo as Gruppo) && x.gruppo !== 'polpacci')
+      // il blocco skill è la causa dei tagli solo se la parte generica, da sola, ci sarebbe stata
+      const segna = minutiPrescrizioni(generico.map((x) => x.pr)) + cardio <= durataMin ? tagliatiTempo : tagliatiDurata
       for (let guard = 0; guard < 100 && totale() > durataMin; guard++) {
         // 1) accessori generici (dall'ultimo), tenendo almeno 2 esercizi generici
         const idx = generico.map(accessorio).lastIndexOf(true)
@@ -1026,14 +1033,14 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
         //    i gruppi maggiori che la skill non tocca restano al loro volume
         const togli = (x: (typeof generico)[number]) => {
           generico = generico.map((y) => (y === x ? { ...y, pr: { ...y.pr, serie: y.pr.serie - 1 } } : y))
-          if (x.gruppo !== 'mobilita') tagliatiTempo.add(x.gruppo)
+          if (x.gruppo !== 'mobilita') segna.add(x.gruppo)
         }
         const piuSerie = (l: typeof generico) => [...l].filter((x) => x.pr.serie > 2).sort((a, b) => b.pr.serie - a.pr.serie)[0]
         const grande = piuSerie(generico.filter((x) => x.gruppo === 'mobilita' || toccati.has(x.gruppo) || !MAGGIORI.includes(x.gruppo)))
         if (grande) { togli(grande); continue }
         // 3) potenziamento (gruppo àncora) a 2 serie  4) poi anche gli altri gruppi  5) via il potenziamento
         // (le serie tolte al blocco erano già contate nel volume dei loro gruppi)
-        const tagga = (pr: Prescrizione) => { for (const [g] of creditoSkill(pr)) tagliatiTempo.add(g) }
+        const tagga = (pr: Prescrizione) => { for (const [g] of creditoSkill(pr)) segna.add(g) }
         const iPot = potenziamento.findIndex((pr) => pr.serie > 2)
         if (iPot >= 0) { tagga(potenziamento[iPot]); potenziamento[iPot] = { ...potenziamento[iPot], serie: 2 }; continue }
         const altro = piuSerie(generico)
@@ -1049,7 +1056,7 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
           // prima un secondo esercizio dello stesso gruppo (dall'ultimo): così nessun gruppo resta senza lavoro
           const doppio = generico.map((x) => generico.filter((y) => y.gruppo === x.gruppo).length > 1).lastIndexOf(true)
           const k = doppio >= 0 ? doppio : generico.length - 1
-          if (generico[k].gruppo !== 'mobilita') tagliatiTempo.add(generico[k].gruppo as Gruppo)
+          if (generico[k].gruppo !== 'mobilita') segna.add(generico[k].gruppo as Gruppo)
           generico = generico.filter((_, j) => j !== k)
           continue
         }
@@ -1158,7 +1165,11 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
   if (perEquilibrio.length) {
     avviso(`Volume sotto il minimo consigliato per ${perEquilibrio.map((g) => `${g} (${fmtSerie(volumeSlot.get(g) ?? 0)} serie a settimana su ${minimoTotale(g)})`).join(', ')}: ho ridotto le spinte per tenerle al massimo pari alle tirate, a protezione delle spalle. Con più tirate (una sbarra o gli anelli) puoi aumentarle.`)
   }
-  for (const g of sotto.filter((x) => !perSkill.includes(x) && !perEquilibrio.includes(x))) {
+  const perDurata = sotto.filter((g) => !perSkill.includes(g) && !perEquilibrio.includes(g) && tagliatiDurata.has(g))
+  if (perDurata.length) {
+    avviso(`Volume sotto il minimo consigliato per ${perDurata.map((g) => `${g} (${fmtSerie(volumeSlot.get(g) ?? 0)} serie a settimana su ${minimoTotale(g)})`).join(', ')}: sedute da ${durataMin} minuti non bastano per questo volume, nemmeno senza il blocco skill. Allunga le sedute o aggiungi un giorno.`)
+  }
+  for (const g of sotto.filter((x) => !perSkill.includes(x) && !perEquilibrio.includes(x) && !perDurata.includes(x))) {
     avviso(`Volume per ${g} sotto il minimo consigliato (${fmtSerie(volumeSlot.get(g) ?? 0)} serie a settimana su ${minimoTotale(g)}): pochi esercizi disponibili con la tua attrezzatura.`)
   }
   const durate = sedute.map((sd) => Math.round(sd.esercizi.reduce((a, pr) => a + (pr.serie * (pr.recuperoSec + 40)) / 60, 0) + (sd.cardio?.minuti ?? 0)))
@@ -1174,7 +1185,13 @@ export function generaPiano(p: Profilo, es: Esercizio[], seed?: number, livelli?
     split,
     settimane: 5,
     sedute,
-    spiegazioni: [...spiegazioni(p, liv, split, giorni, vMin, vMax), ...attive.map(spiegazioneSkill)],
+    spiegazioni: [
+      ...spiegazioni(p, liv, split, giorni, vMin, vMax),
+      ...attive.map(spiegazioneSkill),
+      // con 2–3 giorni le sedute possono capitare in giorni consecutivi: i tendini vogliono 48 h tra le tenute a braccia tese
+      ...(giorni <= 3 && attive.some((a) => BRACCIA_TESE.has(a.skill.id))
+        ? [{ testo: 'Lascia almeno un giorno di riposo tra le sedute: le skill a braccia tese stressano i tendini.', fonte: F.cali }] : []),
+    ],
     avvisi,
     attivo: true,
   }
