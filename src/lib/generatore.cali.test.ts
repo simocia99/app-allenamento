@@ -533,3 +533,19 @@ describe('motivoPassoDettaglio: distingue le zone d’infortunio dagli altri mot
     expect(motivoPassoDettaglio(SKILL.verticale, -1, BASE)).toBeUndefined()
   })
 })
+
+describe('revisione finale: avviso del passo escluso', () => {
+  it('passo che carica una zona d’infortunio: riga sanitaria e skill compatibili, niente "Rifai il test"', () => {
+    const p = conSkill({ infortuni: ['gomito'] }, ['verticale'])
+    const a = generaPiano(p, ESERCIZI, undefined, { verticale: 4 }).avvisi.find((x) => x.startsWith('Verticale'))!
+    expect(a).toMatch(/carica una zona che hai indicato/)
+    expect(a).toMatch(/Riprendila solo con il via libera del medico o del fisioterapista/)
+    expect(a).toMatch(/Skill compatibili con le zone indicate: Pistol squat\./)
+    expect(a).not.toMatch(/Rifai il test/)
+  })
+  it('compatibili col livello minimo anche per il passo escluso', () => {
+    const p = conSkill({ esperienza: 'principiante', infortuni: ['gomito'] }, ['verticale'])
+    const a = generaPiano(p, ESERCIZI, undefined, { verticale: 4 }).avvisi.find((x) => x.startsWith('Verticale'))!
+    expect(a).not.toMatch(/Planche|Leva|Muscle-up|Bandiera/)
+  })
+})
