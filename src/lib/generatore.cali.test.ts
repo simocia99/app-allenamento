@@ -63,7 +63,7 @@ describe('prevalenza calisthenics', () => {
 })
 
 describe('blocco skill', () => {
-  it('front lever livello 1: le sedute con tirate iniziano con passo + propedeutica, potenziamento nella parte principale, durata rispettata', () => {
+  it('front lever livello 1: le sedute con tirate iniziano con attivazione + passo, potenziamento nella parte principale, durata rispettata', () => {
     for (const durataMin of [45, 60, 75]) for (const giorni of [3, 4, 6] as const) {
       const p = conSkill({ durataMin, giorni }, ['front_lever'])
       const piano = generaPiano(p, ESERCIZI, undefined, { front_lever: 1 })
@@ -74,7 +74,8 @@ describe('blocco skill', () => {
         if (tirate) expect(conBlocco).toContain(s)
       }
       for (const s of conBlocco) {
-        const [passo, prop] = s.esercizi
+        const passo = s.esercizi.find((x) => x.ruolo === 'skill')!
+        const prop = s.esercizi.find((x) => x.ruolo === 'propedeutica')
         expect(passo).toMatchObject({ esercizioId: 'cali_advanced_tuck_front_lever', ruolo: 'skill', skill: 'front_lever', ripMin: 10, ripMax: 15 })
         expect(passo.serie).toBeGreaterThanOrEqual(3)
         expect(passo.serie).toBeLessThanOrEqual(4)
@@ -82,10 +83,13 @@ describe('blocco skill', () => {
         expect(passo.recuperoSec).toBeLessThanOrEqual(180)
         expect(passo.nota).toMatch(/qualità prima di tutto: fermati quando la forma cede/i)
         // con sedute corte la propedeutica è l'ultima cosa che si taglia prima del passo (dopo accessori, serie generiche e potenziamento)
-        if (durataMin >= 60 || prop.ruolo) {
-          expect(prop.ruolo).toBe('propedeutica')
+        if (durataMin >= 60) expect(prop).toBeDefined()
+        if (prop) {
           expect(SKILL.front_lever.propedeutiche).toContain(prop.esercizioId)
+          // le propedeutiche del front lever sono attivazione (scapole, corpo cavo): prima del passo, in apertura
+          expect(s.esercizi.indexOf(prop)).toBeLessThan(s.esercizi.indexOf(passo))
         }
+        expect(s.esercizi.slice(0, s.esercizi.indexOf(passo)).every((x) => x.ruolo === 'propedeutica')).toBe(true)
         const pot = s.esercizi.filter((pr) => pr.ruolo === 'potenziamento')
         expect(pot.length).toBeLessThanOrEqual(1)
         for (const x of pot) expect(SKILL.front_lever.potenziamento).toContain(x.esercizioId)
@@ -104,7 +108,9 @@ describe('blocco skill', () => {
       const piano = generaPiano(conSkill({ giorni }, ['front_lever']), ESERCIZI, undefined, { front_lever: 0 })
       const serie = (g: string) => tutte(piano).filter((pr) => pr.ruolo !== 'skill' && pr.ruolo !== 'propedeutica' && es(pr.esercizioId).gruppo === g).reduce((a, pr) => a + pr.serie, 0)
       expect(piano.avvisi.some((a) => /dorso \(/.test(a)), piano.avvisi.join('\n')).toBe(false)
-      expect(piano.avvisi.filter((a) => a.startsWith('Volume')).length).toBeLessThanOrEqual(1)
+      // al massimo un avviso per causa (tempo del blocco skill, equilibrio spinte/tirate), mai "pochi esercizi"
+      expect(piano.avvisi.filter((a) => a.startsWith('Volume')).length).toBeLessThanOrEqual(2)
+      expect(piano.avvisi.some((a) => /pochi esercizi disponibili/.test(a)), piano.avvisi.join('\n')).toBe(false)
       for (const g of ['dorso', 'quadricipiti', 'femorali', 'glutei']) expect(serie(g), `${g} ${giorni}gg`).toBeGreaterThanOrEqual(6)
     }
   })
@@ -133,12 +139,13 @@ describe('blocco skill', () => {
     const base = bloccoSkill(SKILL.front_lever, 0, p, 1)
     const scarico = bloccoSkill(SKILL.front_lever, 0, p, 5)
     expect(scarico.length).toBe(base.length)
-    expect(scarico[0].esercizioId).toBe('cali_tuck_front_lever')
+    const iPasso = scarico.findIndex((pr) => pr.ruolo === 'skill')
+    expect(scarico[iPasso].esercizioId).toBe('cali_tuck_front_lever')
     scarico.forEach((pr, i) => expect(pr.serie).toBe(Math.max(1, Math.round(base[i].serie / 2))))
-    expect(scarico[0].serie).toBeLessThan(base[0].serie)
-    expect(scarico[0].nota).toMatch(/scarico/i)
+    expect(scarico[iPasso].serie).toBeLessThan(base[iPasso].serie)
+    expect(scarico[iPasso].nota).toMatch(/scarico/i)
     // in Scheda/Allenamento la settimana si applica alla prescrizione salvata: stesso risultato
-    expect(prescrizioneSettimana(base[0], 5).serie).toBe(scarico[0].serie)
+    expect(prescrizioneSettimana(base[iPasso], 5).serie).toBe(scarico[iPasso].serie)
     const serie = [15, 15, 15].map((rip) => ({ esercizioId: 'cali_tuck_front_lever', kg: 0, rip, rir: 2 }))
     expect(valutaAvanzamento(SKILL.front_lever, 0, [serie, serie], 3)).toBe('avanza')
     expect(valutaAvanzamento(SKILL.front_lever, 0, [serie, serie], 3, 5)).toBe('resta')
@@ -290,3 +297,160 @@ describe('avanzaSkillNelPiano', () => {
   })
 })
 
+
+// ---------------------------------------------------------------------------
+// Revisione del personal trainer (fix round 1)
+// ---------------------------------------------------------------------------
+const ATTIVAZIONE = new Set(['Scapular_Pull-Up', 'cali_active_hang', 'cali_hollow_body', 'cali_condizionamento_polsi', 'cali_dead_hang'])
+const diAttivazione = (id: string) => ATTIVAZIONE.has(id) || es(id).categoria === 'stretching' || es(id).gruppo === 'mobilita'
+const conSkillId = (s: Piano['sedute'][number], id: SkillId) => s.esercizi.some((pr) => pr.skill === id && (pr.ruolo === 'skill' || (pr.ruolo === 'propedeutica' && !diAttivazione(pr.esercizioId))))
+const serieGruppo = (piano: Piano, g: string) => generici(piano).filter((pr) => es(pr.esercizioId).gruppo === g && es(pr.esercizioId).pattern !== 'pliometria').reduce((a, pr) => a + pr.serie, 0)
+
+describe('revisione PT: blocco skill', () => {
+  it('T8: attivazione prima del passo, propedeutiche di forza e potenziamento dopo', () => {
+    for (const [id, passo] of [['planche', 1], ['front_lever', 1], ['verticale', 1], ['l_sit', 1], ['bandiera', 0]] as const) {
+      const p = conSkill({ dotazione: ['corpo_libero', 'sbarra', 'parallele'] }, [id])
+      for (let indice = 0; indice < 4; indice++) {
+        const b = bloccoSkill(SKILL[id], passo, p, 1, { indice })
+        const iPasso = b.findIndex((pr) => pr.ruolo === 'skill')
+        expect(iPasso, id).toBeGreaterThanOrEqual(0)
+        b.forEach((pr, i) => {
+          if (pr.ruolo === 'propedeutica' && diAttivazione(pr.esercizioId)) expect(i, `${id} ${pr.esercizioId}`).toBeLessThan(iPasso)
+          else if (pr.ruolo !== 'skill') expect(i, `${id} ${pr.esercizioId}`).toBeGreaterThan(iPasso)
+        })
+      }
+    }
+  })
+
+  it('T6: al livello -1 c\'è sempre un esercizio di forza specifico della skill, non solo mobilità', () => {
+    const base: Partial<Record<SkillId, string>> = { planche: 'cali_planche_lean', verticale: 'cali_pike_hold', front_lever: 'cali_front_lever_raise', pistol_squat: 'Single-Leg_High_Box_Squat', l_sit: 'cali_support_hold' }
+    for (const [id, x] of Object.entries(base) as [SkillId, string][]) {
+      const p = conSkill({ dotazione: ['corpo_libero', 'sbarra', 'parallele'] }, [id])
+      for (const breve of [false, true]) {
+        const b = bloccoSkill(SKILL[id], -1, p, 1, { breve })
+        expect(b.map((pr) => pr.esercizioId), `${id} breve=${breve}`).toContain(x)
+        expect(b.some((pr) => !diAttivazione(pr.esercizioId)), id).toBe(true)
+      }
+    }
+    const pike = bloccoSkill(SKILL.verticale, -1, conSkill({}, ['verticale']), 1).find((pr) => pr.esercizioId === 'cali_pike_hold')!
+    expect(pike).toMatchObject({ ripMin: 10, ripMax: 20, serie: 3 })
+  })
+
+  it('T3: skill a braccia tese 2–3 volte a settimana, mai in sedute consecutive (4+ giorni); la verticale 3–5 pratiche', () => {
+    for (const giorni of [2, 3, 4, 5, 6] as const) {
+      for (const id of ['planche', 'front_lever', 'l_sit', 'back_lever'] as const) {
+        const p = conSkill({ giorni, dotazione: ['corpo_libero', 'sbarra', 'parallele'] }, [id])
+        const piano = generaPiano(p, ESERCIZI, undefined, { [id]: 1 })
+        const idx = piano.sedute.map((s, i) => (conSkillId(s, id) ? i : -1)).filter((i) => i >= 0)
+        expect(idx.length, `${id} ${giorni}gg`).toBeGreaterThanOrEqual(2)
+        expect(idx.length, `${id} ${giorni}gg`).toBeLessThanOrEqual(3)
+        if (giorni >= 4) for (let k = 1; k < idx.length; k++) expect(idx[k] - idx[k - 1], `${id} ${giorni}gg ${idx}`).toBeGreaterThan(1)
+      }
+      const pv = conSkill({ giorni, dotazione: ['corpo_libero'] }, ['verticale'])
+      const pianoV = generaPiano(pv, ESERCIZI, undefined, { verticale: 1 })
+      const nV = pianoV.sedute.filter((s) => conSkillId(s, 'verticale')).length
+      expect(nV, `verticale ${giorni}gg`).toBeGreaterThanOrEqual(Math.min(3, giorni))
+      expect(nV).toBeLessThanOrEqual(5)
+      for (const s of pianoV.sedute) expect(minutiStimati(s), `${s.nome} ${giorni}gg`).toBeLessThanOrEqual(pv.durataMin)
+    }
+    // caso del PT: 5 giorni, planche non su Lower + Push consecutivi
+    const piano5 = generaPiano(conSkill({ giorni: 5, dotazione: ['corpo_libero', 'parallele'] }, ['planche']), ESERCIZI, undefined, { planche: 1 })
+    const i5 = piano5.sedute.map((s, i) => (conSkillId(s, 'planche') ? i : -1)).filter((i) => i >= 0)
+    for (let k = 1; k < i5.length; k++) expect(i5[k] - i5[k - 1]).toBeGreaterThan(1)
+  })
+
+  it('T2: tenute a braccia tese = mezza serie per il gruppo àncora; petto 8/10 con la planche va bene, quadricipiti mai sotto il minimo con il front lever', () => {
+    for (const giorni of [3, 4, 5, 6] as const) {
+      const pp = conSkill({ giorni, dotazione: ['corpo_libero', 'parallele'] }, ['planche'])
+      const piano = generaPiano(pp, ESERCIZI, undefined, { planche: 1 })
+      // petto: serie generiche + ½ per serie di planche + propedeutiche di forza e potenziamento per il petto (tenute ½)
+      const blocco = tutte(piano).filter((pr) => pr.ruolo).reduce((a, pr) => {
+        const e = es(pr.esercizioId)
+        if (pr.ruolo === 'skill') return a + pr.serie * 0.5
+        return e.gruppo === 'petto' && !diAttivazione(pr.esercizioId) ? a + pr.serie * (e.isometrico ? 0.5 : 1) : a
+      }, 0)
+      expect(serieGruppo(piano, 'petto') + blocco, `petto ${giorni}gg`).toBeGreaterThanOrEqual(8)
+      expect(piano.avvisi.some((a) => /petto \(/.test(a)), piano.avvisi.join('\n')).toBe(false)
+      // full body ×3: con 60 minuti il blocco non lascia spazio a tutti i gruppi al minimo (avviso); con 90 sì
+      const pf = conSkill({ giorni, durataMin: giorni === 3 ? 90 : 60 }, ['front_lever'])
+      const fl = generaPiano(pf, ESERCIZI, undefined, { front_lever: 1 })
+      expect(serieGruppo(fl, 'quadricipiti'), `quadricipiti ${giorni}gg`).toBeGreaterThanOrEqual(10)
+      expect(fl.avvisi.some((a) => /quadricipiti/.test(a)), fl.avvisi.join('\n')).toBe(false)
+    }
+  })
+
+  it('C5: con tempo a sufficienza nessun avviso dà la colpa al blocco skill', () => {
+    for (const giorni of [3, 4, 6] as const) for (const id of ['front_lever', 'planche', 'pistol_squat'] as const) {
+      const piano = generaPiano(conSkill({ giorni, durataMin: 120, dotazione: ['corpo_libero', 'sbarra', 'parallele'] }, [id]), ESERCIZI, undefined, { [id]: 1 })
+      expect(piano.avvisi.some((a) => /blocco skill occupa/.test(a)), piano.avvisi.join('\n')).toBe(false)
+    }
+  })
+
+  it('T4: con planche al massimo un pike/HSPU per seduta e deltoidi anteriori ≤ 20 serie equivalenti', () => {
+    const PIKE = /pike|handstand|hspu|verticale/i
+    for (const giorni of [3, 4, 5, 6] as const) {
+      const p = conSkill({ giorni, esperienza: 'avanzato', dotazione: ['corpo_libero', 'parallele', 'manubri'] }, ['planche', 'verticale'])
+      const piano = generaPiano(p, ESERCIZI, undefined, { planche: 2, verticale: 4 })
+      for (const s of piano.sedute) {
+        if (!s.esercizi.some((pr) => pr.skill === 'planche')) continue
+        expect(s.esercizi.filter((pr) => pr.skill !== 'verticale' && PIKE.test(pr.esercizioId)).length, s.nome).toBeLessThanOrEqual(1)
+      }
+      const credito = tutte(piano).filter((pr) => pr.ruolo === 'skill').reduce((a, pr) => a + pr.serie * 0.5, 0)
+      const fronte = serieGruppo(piano, 'spalle') + 0.5 * serieGruppo(piano, 'petto') + credito
+      expect(fronte, `${giorni}gg`).toBeLessThanOrEqual(20.5)
+    }
+  })
+
+  it('T9: skill saltata per infortunio: l\'avviso propone skill compatibili', () => {
+    const p = conSkill({ infortuni: ['spalla'], dotazione: ['corpo_libero', 'sbarra', 'parallele'] }, ['front_lever'])
+    const piano = generaPiano(p, ESERCIZI, undefined, { front_lever: 1 })
+    const a = piano.avvisi.find((x) => x.startsWith('Leva frontale'))!
+    expect(a).toMatch(/Skill compatibili con le zone indicate: .*Pistol squat/)
+    expect(a).not.toMatch(/Planche|Verticale|L-sit/)
+  })
+})
+
+describe('revisione PT: schede complete a corpo libero (T1, T7)', () => {
+  for (const giorni of [2, 3, 4, 5, 6] as const) for (const obiettivo of ['massa', 'forza', 'dimagrimento'] as const) {
+    it(`solo corpo libero (${giorni}gg, ${obiettivo}): tirate ≥ spinte, femorali, polpacci e quadricipiti veri`, () => {
+      for (const skill of [[], ['verticale'], ['pistol_squat']] as SkillId[][]) {
+        const p: Profilo = { ...BASE, giorni, obiettivo, dotazione: ['corpo_libero'], skill }
+        const piano = generaPiano(p, ESERCIZI, undefined, { verticale: 1, pistol_squat: 0 })
+        const lista = tutte(piano).filter((pr) => pr.ruolo !== 'propedeutica' || !diAttivazione(pr.esercizioId))
+        // serie equivalenti: tenute di planche e leve ½, le altre tenute del blocco (verticale, appoggi) sono sostegno statico
+        const peso = (pr: Prescrizione) => (pr.ruolo && es(pr.esercizioId).isometrico ? (['planche', 'front_lever', 'back_lever'].includes(pr.skill ?? '') ? 0.5 : 0) : 1)
+        const conta = (re: RegExp) => lista.filter((pr) => re.test(es(pr.esercizioId).pattern)).reduce((a, pr) => a + pr.serie * peso(pr), 0)
+        expect(conta(/^tirata_/), `tirate vs spinte ${skill}`).toBeGreaterThanOrEqual(conta(/^spinta_/))
+        expect(conta(/^tirata_/)).toBeGreaterThan(0)
+        expect(serieGruppo(piano, 'femorali'), `femorali ${skill}`).toBeGreaterThan(0)
+        expect(serieGruppo(piano, 'polpacci'), `polpacci ${skill}`).toBeGreaterThan(0)
+        const quad = lista.filter((pr) => es(pr.esercizioId).gruppo === 'quadricipiti' && pr.esercizioId !== 'Bodyweight_Squat')
+        expect(quad.length, `quadricipiti ${skill}`).toBeGreaterThan(0)
+        for (const pr of tutte(piano)) expect(eseguibile(es(pr.esercizioId), p), pr.esercizioId).toBe(true)
+      }
+    })
+  }
+
+  it('T7: squat a corpo libero 15–25, nordic e glute-ham 3–6', () => {
+    const tutti = [2, 3, 4, 5, 6].flatMap((giorni) => ['massa', 'forza', 'dimagrimento'].flatMap((obiettivo) =>
+      ['principiante', 'intermedio', 'avanzato'].flatMap((esperienza) => tutte(generaPiano({ ...BASE, giorni, obiettivo, esperienza, dotazione: ['corpo_libero'] } as Profilo, ESERCIZI)))))
+    const squat = tutti.filter((pr) => pr.esercizioId === 'Bodyweight_Squat' && !pr.ruolo)
+    for (const pr of squat) expect(pr).toMatchObject({ ripMin: 15, ripMax: 25 })
+    const nordic = tutti.filter((pr) => ['cali_nordic_curl', 'Natural_Glute_Ham_Raise'].includes(pr.esercizioId))
+    expect(nordic.length).toBeGreaterThan(0)
+    for (const pr of nordic) expect(pr).toMatchObject({ ripMin: 3, ripMax: 6 })
+  })
+
+  it('T7: forza con calisthenics: niente varianti sotto il proprio livello, nota per la zavorra', () => {
+    for (const giorni of [3, 4, 6] as const) {
+      const p: Profilo = { ...BASE, giorni, obiettivo: 'forza', esperienza: 'intermedio', dotazione: ['corpo_libero', 'sbarra', 'parallele'] }
+      const piano = generaPiano(p, ESERCIZI)
+      for (const pr of generici(piano)) expect(['Incline_Push-Up', 'Push-Ups_With_Feet_On_An_Exercise_Ball'], pr.esercizioId).not.toContain(pr.esercizioId)
+      const zavorra = generici(piano).filter((pr) => ['sbarra', 'parallele'].includes(es(pr.esercizioId).attrezzo) && isCompostoTest(es(pr.esercizioId)))
+      expect(zavorra.length).toBeGreaterThan(0)
+      for (const pr of zavorra) expect(pr.nota, pr.esercizioId).toMatch(/zavorra/)
+    }
+  })
+})
+
+function isCompostoTest(e: Esercizio) { return e.multiarticolare && !['isolamento', 'core', 'mobilita', 'cardio'].includes(e.pattern) && !/scapular/i.test(e.nomeEn) }
