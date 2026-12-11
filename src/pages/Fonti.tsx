@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { FONTI_CALI } from '../data/calisthenics'
 
 const FONTI: { titolo: string; uso: string }[] = [
   { titolo: 'Prometheus – Anatomia generale e apparato locomotore (Schünke et al., ed. it. Gaudio) e riassunto personale', uso: 'Anatomia e biomeccanica: muscoli coinvolti, azioni articolari, schede biomeccaniche degli esercizi.' },
@@ -15,11 +16,27 @@ export default function Fonti() {
   return (
     <section className="mx-auto max-w-[720px] pb-8">
       <h1 className="titolo-pagina">Da dove vengono le <b>indicazioni</b></h1>
-      <ul className="mt-5 space-y-3">
+      <h2 className="titolo-sezione mt-6">Scheda, anatomia e alimentazione</h2>
+      <ul className="mt-3 space-y-3">
         {FONTI.map((f) => (
           <li key={f.titolo} className="card p-4">
             <p className="font-medium text-slate-900">{f.titolo}</p>
             <p className="mt-1 text-sm text-slate-600">{f.uso}</p>
+          </li>
+        ))}
+      </ul>
+      <h2 className="titolo-sezione mt-8">Calisthenics e skill</h2>
+      <p className="mt-1 text-sm text-slate-600">Scale di progressione, dosaggi di tenute e ripetizioni, frequenza delle skill. I testi dell’app sono scritti con parole nostre: qui trovi solo i riferimenti.</p>
+      <ul className="mt-3 space-y-3">
+        {FONTI_CALI.map((f) => (
+          <li key={f.titolo} className="card p-4">
+            <p className="font-medium text-slate-900">
+              {f.url
+                ? <a href={f.url} target="_blank" rel="noopener noreferrer" className="underline decoration-slate-400 underline-offset-2 hover:decoration-slate-900">{f.titolo}<span className="sr-only"> (si apre in una nuova scheda)</span></a>
+                : f.titolo}
+            </p>
+            <p className="mt-0.5 text-sm text-slate-700">{f.autore}, {f.anno}</p>
+            {f.nota && <p className="mt-1 text-sm text-slate-600">{f.nota}</p>}
           </li>
         ))}
       </ul>
