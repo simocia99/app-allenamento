@@ -588,7 +588,8 @@ const verticale: Esercizio[] = [
 // ---------------------------------------------------------------------------
 const LS_PRIMARI = ['abdominals']
 const LS_SECONDARI = ['quadriceps', 'triceps', 'lats', 'forearms']
-const ZONE_LS: Zona[] = ['polso', 'gomito']
+// spalla: l'appoggio in depressione scapolare carica la spalla (indicazione prudenziale)
+const ZONE_LS: Zona[] = ['polso', 'gomito', 'spalla']
 const LS_ISTR_APPOGGIO = 'Mani a terra accanto alle anche (o sulle paralleline), braccia tese, spingi in basso abbassando le spalle.'
 
 const lsit: Esercizio[] = [
@@ -811,7 +812,122 @@ const pistol: Esercizio[] = [
   }),
 ]
 
-export const ESERCIZI_CALI: Esercizio[] = [...planche, ...base, ...frontLever, ...backLever, ...verticale, ...lsit, ...muscleUp, ...bandiera, ...pistol]
+// ---------------------------------------------------------------------------
+// CASA: tirate e gambe a corpo libero con oggetti di casa (attrezzo 'altro' = tavolo, porta, sedia, gradino, divano)
+// Completano le schede solo a corpo libero: tirate per bilanciare le spinte, femorali, polpacci, quadricipiti.
+// ---------------------------------------------------------------------------
+const casa: Esercizio[] = [
+  es({
+    id: 'cali_rematore_tavolo', nome: 'Rematore sotto il tavolo', nomeEn: 'Table row',
+    gruppo: 'dorso', pattern: 'tirata_orizzontale', livello: 'principiante', attrezzo: 'altro', categoria: 'strength',
+    primari: ['middle back', 'lats'], secondari: ['biceps', 'shoulders', 'forearms', 'abdominals'], zone: ['spalla', 'gomito'],
+    istruzioni: [
+      'Serve un tavolo robusto: sdraiati supino sotto il bordo e afferralo con le mani alla larghezza delle spalle.',
+      'Corpo teso dai talloni alle spalle (ginocchia piegate per renderlo più facile): tira il petto verso il bordo portando i gomiti indietro.',
+      'Scendi lentamente fino a braccia tese senza far cedere il bacino.',
+    ],
+    errori: ['Bacino che cede verso il pavimento.', 'Tirare portando il mento avanti invece di stringere le scapole.'],
+    sicurezza: ['Usa solo un tavolo pesante e stabile che non possa ribaltarsi: prova prima tirando piano.', S_DOLORE],
+  }),
+  es({
+    id: 'cali_rematore_asciugamano', nome: 'Rematore con asciugamano alla porta', nomeEn: 'Towel door row',
+    gruppo: 'dorso', pattern: 'tirata_orizzontale', livello: 'principiante', attrezzo: 'altro', categoria: 'strength',
+    primari: ['middle back', 'lats'], secondari: ['biceps', 'forearms', 'shoulders'], zone: ['spalla', 'gomito'],
+    istruzioni: [
+      'Serve una porta robusta e un asciugamano: passalo attorno alle due maniglie della porta chiusa e afferra i due capi.',
+      'Piedi vicini alla porta, inclinati all’indietro a braccia tese con il corpo dritto.',
+      'Tira il petto verso la porta portando i gomiti indietro, poi torna giù lentamente; più i piedi sono vicini alla porta, più è difficile.',
+    ],
+    errori: ['Piegarsi alle anche invece di restare dritti.', 'Strappi nella fase di tirata.'],
+    sicurezza: ['La porta deve essere chiusa (meglio a chiave) e aprirsi dalla parte opposta alla tua; controlla che le maniglie reggano.', S_DOLORE],
+  }),
+  es({
+    id: 'cali_ytw_prono', nome: 'Y-T-W da prono', nomeEn: 'Prone Y-T-W raise',
+    gruppo: 'spalle', pattern: 'isolamento', livello: 'principiante', attrezzo: 'corpo_libero', categoria: 'strength', multiarticolare: false,
+    primari: ['shoulders', 'middle back'], secondari: ['traps', 'lower back'], zone: ['spalla'],
+    istruzioni: [
+      'Sdraiati a pancia in giù con la fronte su un asciugamano, pollici verso l’alto.',
+      'Solleva le braccia tese a Y sopra la testa, poi a T di lato, poi piega i gomiti e portali verso i fianchi a W, stringendo le scapole verso il basso e verso la colonna.',
+      'Tieni 1–2 secondi in ogni posizione e torna giù con controllo: Y, T e W insieme sono una ripetizione.',
+    ],
+    errori: ['Sollevare il petto inarcando la schiena invece di muovere le braccia.', 'Spalle che salgono verso le orecchie.'],
+    sicurezza: ['Movimento piccolo e senza dolore: se la spalla pizzica riduci l’ampiezza.'],
+  }),
+  es({
+    id: 'cali_bulgaro_sedia', nome: 'Split squat bulgaro con piede sulla sedia', nomeEn: 'Bulgarian split squat (chair)',
+    gruppo: 'quadricipiti', pattern: 'affondo', livello: 'principiante', attrezzo: 'altro', categoria: 'strength',
+    primari: ['quadriceps', 'glutes'], secondari: ['hamstrings', 'adductors', 'calves'], zone: ['ginocchio', 'anca'],
+    istruzioni: [
+      'Serve una sedia appoggiata al muro: dai le spalle alla sedia e metti il dorso del piede posteriore sul sedile, il piede anteriore un passo lungo davanti.',
+      'Scendi in verticale finché la coscia anteriore è quasi parallela al pavimento, con il busto appena inclinato in avanti.',
+      'Risali spingendo con tutto il piede anteriore; fai tutte le ripetizioni e poi cambia gamba (i valori sono per gamba).',
+    ],
+    errori: ['Ginocchio anteriore che collassa verso l’interno.', 'Piede anteriore troppo vicino alla sedia, con il tallone che si stacca.'],
+    sicurezza: ['La sedia va contro il muro perché non scivoli; se perdi l’equilibrio tieniti a una parete.', S_DOLORE],
+  }),
+  es({
+    id: 'cali_shrimp_squat', nome: 'Shrimp squat (squat a una gamba con piede dietro)', nomeEn: 'Shrimp squat',
+    gruppo: 'quadricipiti', pattern: 'squat', livello: 'intermedio', attrezzo: 'corpo_libero', categoria: 'strength',
+    primari: ['quadriceps'], secondari: ['glutes', 'hamstrings', 'calves', 'abdominals'], zone: ['ginocchio', 'anca', 'caviglia'],
+    istruzioni: [
+      'In piedi su una gamba, piega l’altra dietro di te (puoi tenere il piede con la mano dello stesso lato).',
+      'Scendi lentamente finché il ginocchio posteriore sfiora un cuscino a terra, busto inclinato in avanti e braccio libero avanti.',
+      'Risali con la sola gamba d’appoggio; i valori sono per gamba.',
+    ],
+    errori: ['Lasciarsi cadere nell’ultimo tratto.', 'Ginocchio d’appoggio che va verso l’interno.'],
+    sicurezza: ['Metti un cuscino sotto il ginocchio posteriore; all’inizio scendi solo fino a dove controlli.', S_DOLORE],
+  }),
+  es({
+    id: 'cali_calf_gradino', nome: 'Calf raise a una gamba sul gradino', nomeEn: 'Single-leg calf raise (step)',
+    gruppo: 'polpacci', pattern: 'isolamento', livello: 'principiante', attrezzo: 'altro', categoria: 'strength', multiarticolare: false,
+    primari: ['calves'], secondari: [], zone: ['caviglia'],
+    istruzioni: [
+      'Serve un gradino: salici con l’avampiede di una gamba, tallone nel vuoto, e tieniti al corrimano o al muro.',
+      'Scendi lentamente con il tallone sotto il livello del gradino.',
+      'Sali sulla punta il più in alto possibile, tieni 1 secondo e riscendi; i valori sono per gamba.',
+    ],
+    errori: ['Rimbalzare in fondo.', 'Fermarsi a metà movimento.'],
+    sicurezza: ['Tieniti sempre a un appoggio: sul gradino è facile perdere l’equilibrio.', 'Con dolore al tendine d’Achille fermati e chiedi un parere.'],
+  }),
+  es({
+    id: 'cali_stacco_una_gamba', nome: 'Stacco rumeno a una gamba a corpo libero', nomeEn: 'Single-leg Romanian deadlift',
+    gruppo: 'femorali', pattern: 'hinge', livello: 'principiante', attrezzo: 'corpo_libero', categoria: 'strength',
+    primari: ['hamstrings', 'glutes'], secondari: ['lower back', 'adductors', 'calves'], zone: ['schiena_bassa', 'anca'],
+    istruzioni: [
+      'In piedi su una gamba con il ginocchio appena sbloccato, braccia lungo il corpo.',
+      'Piegati in avanti dall’anca portando indietro la gamba libera tesa, schiena dritta, finché senti tirare dietro la coscia.',
+      'Torna su spingendo l’anca in avanti; per renderlo più duro tieni in mano uno zaino o una tanica d’acqua. I valori sono per gamba.',
+    ],
+    errori: ['Arrotondare la schiena per scendere di più.', 'Bacino che ruota aprendosi verso l’esterno.'],
+    sicurezza: ['Tieni un muro o una sedia a portata di mano per l’equilibrio.', S_DOLORE],
+  }),
+  es({
+    id: 'cali_leg_curl_asciugamano', nome: 'Leg curl con asciugamano sul pavimento', nomeEn: 'Sliding leg curl (towel)',
+    gruppo: 'femorali', pattern: 'isolamento', livello: 'principiante', attrezzo: 'altro', categoria: 'strength', multiarticolare: false,
+    primari: ['hamstrings'], secondari: ['glutes', 'calves'], zone: ['ginocchio', 'schiena_bassa'],
+    istruzioni: [
+      'Serve un pavimento liscio e un asciugamano: supino, talloni sull’asciugamano (o in calzini), braccia a terra lungo i fianchi.',
+      'Solleva il bacino in ponte e fai scivolare i talloni lontano fino a gambe quasi tese, tenendo il bacino alto.',
+      'Riporta i talloni verso i glutei tirando con i femorali; più facile a due gambe, più difficile con una.',
+    ],
+    errori: ['Bacino che scende mentre le gambe si allungano.', 'Spingere inarcando la schiena.'],
+    sicurezza: ['Il pavimento deve essere liscio (parquet o piastrelle) e l’asciugamano deve scorrere senza impuntarsi.', S_DOLORE],
+  }),
+  es({
+    id: 'cali_nordic_curl', nome: 'Nordic curl (discesa lenta sui femorali)', nomeEn: 'Nordic hamstring curl',
+    gruppo: 'femorali', pattern: 'isolamento', livello: 'intermedio', attrezzo: 'altro', categoria: 'strength', multiarticolare: false,
+    primari: ['hamstrings'], secondari: ['glutes', 'calves', 'lower back'], zone: ['ginocchio'],
+    istruzioni: [
+      'Serve un divano o un mobile basso e pesante: in ginocchio su un cuscino, blocca i talloni sotto il bordo.',
+      'Corpo dritto dalle ginocchia alla testa, scendi in avanti il più lentamente possibile frenando con i femorali.',
+      'Quando non riesci più a frenare appoggia le mani a terra, spingi per tornare su e ripeti: 3–6 discese lente bastano.',
+    ],
+    errori: ['Piegarsi alle anche per accorciare la leva.', 'Lasciarsi cadere nella seconda metà senza frenare.'],
+    sicurezza: ['È molto intenso: inizia con poche discese e aspettati indolenzimento nei giorni dopo.', 'Il mobile non deve spostarsi; metti un cuscino sotto le ginocchia.'],
+  }),
+]
+
+export const ESERCIZI_CALI: Esercizio[] = [...planche, ...base, ...frontLever, ...backLever, ...verticale, ...lsit, ...muscleUp, ...bandiera, ...pistol, ...casa]
 
 // ---------------------------------------------------------------------------
 // Esercizi esistenti riusati
@@ -859,6 +975,8 @@ export const INTEGRAZIONI: Record<string, Partial<Esercizio>> = {
   Muscle_Up: { zone: ['spalla', 'gomito', 'polso'] },
   Kipping_Muscle_Up: { zone: ['spalla', 'gomito', 'polso'] },
   'Single-Leg_High_Box_Squat': { calisthenics: true, sicurezza: ['Abbassa il box poco per volta: è il primo passo verso il pistol squat.'] },
+  // affondi a corpo libero: nessun attrezzo, lavoro vero per i quadricipiti nelle schede a corpo libero
+  Bodyweight_Walking_Lunge: { attrezzo: 'corpo_libero', calisthenics: true },
   // i piegamenti sono la spinta di base del calisthenics: contano per la prevalenza nel generatore
   Pushups: { calisthenics: true },
   'Push-Up_Wide': { calisthenics: true },
@@ -910,7 +1028,7 @@ export const SKILL: Record<SkillId, Skill> = {
   l_sit: {
     id: 'l_sit', nome: 'L-sit fino al V-sit', nomeEn: 'L-sit to V-sit',
     descrizione: 'Tenuta in appoggio sulle mani con le gambe tese davanti: prima a L, poi sempre più alte fino alla V. Si fa a terra o, più comodamente, sulle paralleline o sulle parallele.',
-    attrezzi: [], zone: ['polso', 'gomito'], livelloMinimo: 'principiante',
+    attrezzi: [], zone: ['polso', 'gomito', 'spalla'], livelloMinimo: 'principiante',
     passi: [sec('cali_tuck_sit', 10, 20), sec('cali_one_leg_l_sit', 10, 15), sec('cali_l_sit', 10, 20), sec('cali_l_sit_alto', 5, 10), sec('cali_v_sit', 5, 10)],
     propedeutiche: ['cali_support_hold', 'cali_compressione', '90_90_Hamstring'],
     potenziamento: ['cali_hollow_body', 'Hanging_Leg_Raise', 'Parallel_Bar_Dip'],
@@ -1000,6 +1118,15 @@ export const DESCRIZIONE_POSE: Record<string, string> = {
   pistol_assistito: 'In piedi su una gamba tenendosi a un appoggio, l’altra gamba tesa avanti; fotogrammi: in piedi / squat profondo su una gamba.',
   pistol_negativo: 'Su una gamba con braccia avanti; fotogrammi: in piedi / discesa a metà su una gamba con l’altra tesa avanti.',
   pistol: 'Su una gamba con braccia avanti e l’altra gamba tesa sollevata; fotogrammi: in piedi / squat completo su una gamba.',
+  rematore_tavolo: 'Supino sotto il bordo di un tavolo, talloni a terra e corpo teso inclinato; fotogrammi: braccia tese / petto al bordo con gomiti indietro.',
+  rematore_asciugamano: 'In piedi con i piedi vicino alla porta, inclinato all’indietro tenendo un asciugamano alle maniglie; fotogrammi: braccia tese / gomiti indietro e corpo più verticale.',
+  ytw_prono: 'Prono sul pavimento, gambe a terra; fotogrammi: braccia tese sollevate oltre la testa (Y) / gomiti piegati verso i fianchi (W).',
+  bulgaro_sedia: 'Piede posteriore sul sedile di una sedia, piede anteriore avanti a terra; fotogrammi: in piedi / coscia anteriore quasi orizzontale.',
+  shrimp_squat: 'Su una gamba, l’altra piegata dietro; fotogrammi: in piedi / squat profondo con il ginocchio posteriore vicino a terra.',
+  calf_gradino: 'In piedi su una gamba, l’altra piegata dietro; fotogrammi: piede piatto / sulla punta con il tallone alto.',
+  stacco_una_gamba: 'Su una gamba; fotogrammi: in piedi / busto quasi orizzontale con la gamba libera tesa all’indietro e le braccia verso terra.',
+  leg_curl_asciugamano: 'Supino in ponte con le spalle e le mani a terra; fotogrammi: gambe quasi tese con i talloni lontani / talloni verso i glutei con il bacino alto.',
+  nordic_curl: 'In ginocchio con le tibie a terra; fotogrammi: busto verticale / corpo dritto inclinato in avanti dalle ginocchia.',
 }
 
 export const POSE_RICHIESTE: string[] = [...new Set(ESERCIZI_CALI.map((e) => e.posa!))]

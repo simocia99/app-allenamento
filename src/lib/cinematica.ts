@@ -71,6 +71,8 @@ export interface Posa {
   muro?: 'sinistra' | 'destra'
   /** Fotogrammi in equilibrio: baricentro sulla verticale dell'appoggio (mani o piede). */
   equilibrio?: number[]
+  /** Rialzo (sedia, gradino) solo sotto il piede indicato, es. split squat bulgaro; senza, sotto entrambi. */
+  rialzoPiede?: 'S' | 'D'
   /** Ascissa del palo quando l'ancora non è la mano (es. pistol con appoggio). */
   paloX?: number
   /** Posa nel piano frontale (bandiera): niente profilo del viso. */
