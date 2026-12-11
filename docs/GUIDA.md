@@ -84,16 +84,16 @@ L'app può costruire la scheda anche a corpo libero e insegnarti fino a 2 skill 
 
 **Il test iniziale.** Quando scegli una skill l'app ti chiede l'ultimo passo della scala che riesci a fare: per le tenute basta tenerlo almeno 5 secondi, per i movimenti basta 1 ripetizione pulita. Se non riesci a fare nemmeno il primo passo scegli "Nessuno ancora": partirai dalle propedeutiche con un esercizio di forza specifico. Il test si può rifare quando vuoi, dal profilo o dalla pagina della skill; dopo un nuovo test **rigenera la scheda** perché il livello venga applicato.
 
-**Nella seduta.** Il blocco skill viene per primo, a mente fresca, in quest'ordine: attivazione (scapole, polsi, corpo cavo), il passo della scala, gli esercizi di forza propedeutici e infine il potenziamento. Il passo ha 3–4 serie con recuperi lunghi: chiudi ogni serie prima che la forma ceda. Per le tenute registra i secondi.
+**Nella seduta.** Il blocco skill viene per primo, a mente fresca, in quest'ordine: attivazione (scapole, polsi, corpo cavo), il passo della scala, gli esercizi di forza propedeutici e infine il potenziamento. Il passo ha 4 serie (3 se nella stessa seduta ci sono due skill) con recuperi lunghi: chiudi ogni serie prima che la forma ceda. Per le tenute registra i secondi.
 
-**Quando si sale di passo.** L'app ti propone il passo successivo solo quando, per **due sedute di fila**, arrivi al massimo dell'obiettivo in **tutte** le serie del passo. È una proposta: puoi accettarla o restare dove sei.
+**Quando si sale di passo.** L'app ti propone il passo successivo solo quando, per **due sedute di fila**, arrivi al massimo dell'obiettivo in **tutte** le serie del passo che la scheda ti prescrive (3 o 4). È una proposta: puoi accettarla o restare dove sei.
 
 **Quando si torna indietro.** Se per due sedute di fila resti sotto il minimo dell'obiettivo, l'app ti propone di tornare al passo precedente. Anche questo è facoltativo.
 
 **Settimana 5.** È la settimana di scarico: meno serie e nessuna proposta di cambio passo.
 
-**Frequenza.** Le skill a braccia tese (planche, leve, bandiera, L-sit) si allenano 2–3 volte a settimana, mai in giorni consecutivi: i tendini si adattano più lentamente dei muscoli. La verticale invece migliora con pratica breve e frequente, quindi la trovi anche nelle altre sedute con poche serie corte.
+**Frequenza.** Le skill a braccia tese (planche, leve, bandiera, L-sit) si allenano 2–3 volte a settimana. Se ti alleni 4 o più giorni, l'app non le mette mai in sedute consecutive; con 2 o 3 giorni lascia tu almeno un giorno di riposo tra una seduta e l'altra (la scheda te lo ricorda). I tendini si adattano più lentamente dei muscoli. La verticale invece migliora con pratica breve e frequente, quindi la trovi anche nelle altre sedute con poche serie corte.
 
 **Infortuni.** Se il passo a cui sei arrivato carica una zona che hai indicato nel profilo, la skill viene saltata e un avviso nella scheda ti suggerisce le skill compatibili. Riprendila solo con il via libera del medico o del fisioterapista.
 
-**Dove trovare tutto.** In **Esercizi** tocca **Calisthenics**: vedi le 8 skill e tutti gli esercizi a corpo libero, con sbarra, parallele e anelli. La pagina di ogni skill mostra la scala dei passi con figura e obiettivo (es. "3 × 10–15 s" per una tenuta, "3 × 5–8" per un movimento), le propedeutiche, il potenziamento e il tuo livello attuale. Anche dalla Home, nella sezione **Per gruppo muscolare**, la card **Calisthenics** porta allo stesso elenco. Le fonti sono in **Profilo → Impostazioni e offline → Fonti**.
+**Dove trovare tutto.** In **Esercizi** tocca **Calisthenics**: vedi le 8 skill e tutti gli esercizi a corpo libero, con sbarra, parallele e anelli. La pagina di ogni skill mostra la scala dei passi con figura e obiettivo (es. "3–4 × 10–15 s" per una tenuta, "3–4 × 5–8" per un movimento; con una scheda attiva vedi le serie vere del tuo passo), le propedeutiche, il potenziamento e il tuo livello attuale. Anche dalla Home, nella sezione **Per gruppo muscolare**, la card **Calisthenics** porta allo stesso elenco. Le fonti sono in **Profilo → Impostazioni e offline → Fonti**.

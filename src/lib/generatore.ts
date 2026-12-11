@@ -409,7 +409,8 @@ export function normalizzaPasso(skill: Skill, n: unknown): number {
   return typeof n === 'number' && Number.isInteger(n) ? Math.min(Math.max(n, -1), skill.passi.length - 1) : -1
 }
 
-function motivoPasso(skill: Skill, passo: number, p: Profilo): string | undefined {
+/** Perché il passo (o le propedeutiche al livello -1) non si può allenare con questo profilo, oppure undefined. */
+export function motivoPasso(skill: Skill, passo: number, p: Profilo): string | undefined {
   if (passo < 0) {
     return skill.propedeutiche.some((id) => { const e = perId.get(id); return !!e && eseguibileSkill(e, p) })
       ? undefined : 'nessuna propedeutica è eseguibile con la tua dotazione e le zone indicate'

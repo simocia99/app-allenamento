@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { SKILL, type PassoSkill, type Skill as SkillT } from '../data/calisthenics'
 import { perId } from '../data/esercizi'
 import { NOME_ATTREZZO, NOME_LIVELLO } from '../data/etichette'
-import { BRACCIA_TESE, motivoSkillEsclusa, normalizzaPasso } from '../lib/generatore'
+import { BRACCIA_TESE, motivoPasso, motivoSkillEsclusa, normalizzaPasso, type Piano } from '../lib/generatore'
 import { leggiLivelliSkill, salvaLivelloSkill, skillDaAggiornare } from '../lib/skill'
 import { leggiPianoAttivo } from '../lib/piano'
 import { db } from '../lib/db'
@@ -14,16 +14,28 @@ import TestSkill from '../components/TestSkill'
 import { IconaAvanti, IconaIndietro } from '../components/Icone'
 import type { Esercizio, SkillId } from '../types'
 
-/** Serie dell'obiettivo mostrate nella scala: il passo si considera superato a 3 serie all'obiettivo. */
-const SERIE_OBIETTIVO = 3
+/**
+ * Serie del passo senza una scheda: il generatore ne prescrive 4, oppure 3 quando due skill sono nella stessa seduta
+ * (prescrizionePasso). Per avanzare, ogni serie prescritta deve arrivare al massimo per 2 sedute di fila.
+ */
+const SERIE_PASSO = '3–4'
 /** Skill a una gamba: obiettivi per gamba (stessa regola del generatore). */
 const PER_GAMBA = new Set<SkillId>(['pistol_squat'])
 
-/** "3 × 10–15 s", "3 × 5–8", "3 × 5–8 per gamba". */
-export function obiettivoPasso(skill: SkillT, p: PassoSkill): string {
+const intervallo = (a: number, b: number) => (a === b ? `${a}` : `${a}–${b}`)
+
+/** "3–4 × 10–15 s", "4 × 5–8", "3–4 × 5–8 per gamba". `serie` = valore della scheda, se c'è. */
+export function obiettivoPasso(skill: SkillT, p: PassoSkill, serie = SERIE_PASSO): string {
   const { tipo, min, max } = p.obiettivo
-  const n = min === max ? `${min}` : `${min}–${max}`
-  return `${SERIE_OBIETTIVO} × ${n}${tipo === 'secondi' ? ' s' : ''}${PER_GAMBA.has(skill.id) ? ' per gamba' : ''}`
+  return `${serie} × ${intervallo(min, max)}${tipo === 'secondi' ? ' s' : ''}${PER_GAMBA.has(skill.id) ? ' per gamba' : ''}`
+}
+
+/** Serie del passo nella scheda attiva (sedute piene; la pratica breve della verticale è a parte), es. "4" o "3–4". */
+function serieNelPiano(piano: Piano | undefined | null, skill: SkillT, esercizioId: string): string | undefined {
+  const serie = (piano?.sedute ?? []).flatMap((s) => s.esercizi)
+    .filter((pr) => pr.skill === skill.id && pr.ruolo === 'skill' && pr.esercizioId === esercizioId && !pr.nota?.startsWith('Pratica breve'))
+    .map((pr) => pr.serie)
+  return serie.length ? intervallo(Math.min(...serie), Math.max(...serie)) : undefined
 }
 
 /** "Basta il pavimento" oppure i gruppi di attrezzi alternativi: "Sbarra o anelli". */
@@ -124,6 +136,9 @@ export default function Skill() {
   const passo = salvato === undefined ? undefined : normalizzaPasso(skill, salvato)
   const scelta = !!profilo?.skill?.includes(skill.id)
   const esclusa = profilo ? motivoSkillEsclusa(skill, profilo) : undefined
+  // stessa verifica del generatore sul passo attuale (zone d'infortunio, attrezzi): la skill può essere ammessa ma il passo no
+  const passoEscluso = profilo && passo !== undefined && !esclusa ? motivoPasso(skill, passo, profilo) : undefined
+  const obiettivo = (i: number) => obiettivoPasso(skill, skill.passi[i], serieNelPiano(piano, skill, skill.passi[i].esercizioId))
   const daRigenerare = !!piano && scelta && (skillDaAggiornare(piano, livelli ?? {}).includes(skill.id) || retestato)
   const n = skill.passi.length
 
@@ -155,12 +170,13 @@ export default function Skill() {
                 <p className="text-slate-800">
                   <span className="block text-sm text-slate-600">Passo {passo + 1} di {n}</span>
                   <span className="block text-lg font-medium text-slate-900">{nomeEsercizio(skill.passi[passo].esercizioId)}</span>
-                  <span className="block text-sm text-slate-700">Obiettivo: {obiettivoPasso(skill, skill.passi[passo])}</span>
+                  <span className="block text-sm text-slate-700">Obiettivo: {obiettivo(passo)}</span>
                 </p>
               )}
               <button type="button" onClick={() => setTest(true)} className="btn-secondario mt-3 min-h-[44px] px-5 text-sm">
                 {passo === undefined ? 'Fai il test' : 'Rifai il test'}
               </button>
+              {profilo !== undefined && !scelta && <p className="mt-2 text-sm text-slate-600">Il livello resta salvato: varrà quando sceglierai la skill nel profilo.</p>}
 
               {!profilo ? (
                 <p className="mt-4 text-sm text-slate-700">Per inserire la skill nella scheda serve il tuo profilo. <Link to="/profilo" className="font-medium text-acciaio-700 underline">Compila il profilo</Link></p>
@@ -168,6 +184,8 @@ export default function Skill() {
                 <p className="mt-4 text-sm text-slate-700">{skill.nome} non è tra le skill scelte nel profilo, quindi la scheda non la include. <Link to="/profilo" className="font-medium text-acciaio-700 underline">Sceglila nel profilo</Link></p>
               ) : esclusa ? (
                 <p className="avviso mt-4 text-sm">{esclusa}: la scheda per ora la salta. Controlla attrezzatura e zone nel <Link to="/profilo" className="font-medium underline">profilo</Link>.</p>
+              ) : passoEscluso ? (
+                <p className="avviso mt-4 text-sm">La scheda per ora salta {skill.nome}: {passoEscluso}. Riprendila solo con il via libera del medico o del fisioterapista, oppure scegli un’altra skill nel <Link to="/profilo" className="font-medium underline">profilo</Link>.</p>
               ) : null}
 
               {daRigenerare && (
@@ -182,11 +200,12 @@ export default function Skill() {
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <Card id="h-scala" titolo="La scala">
             <p className="text-sm text-slate-600">Dal passo più facile alla forma completa. Tocca un passo per vedere come si esegue.</p>
+            <p className="mt-2 text-sm text-slate-700">Nella scheda il passo ha 3–4 serie (4 se alleni una sola skill nella seduta). Per passare al successivo devi portare tutte le serie della scheda al massimo dell’obiettivo per 2 sedute di fila.</p>
             <ol aria-label="Passi della scala" className="mt-3 space-y-2">
               {skill.passi.map((p, i) => (
                 <RigaEsercizio key={p.esercizioId} id={p.esercizioId} attuale={passo === i}
                   titolo={<>{i + 1}. {nomeEsercizio(p.esercizioId)}</>}
-                  dettaglio={<>Obiettivo: <span className="whitespace-nowrap">{obiettivoPasso(skill, p)}</span></>} />
+                  dettaglio={<>Obiettivo: <span className="whitespace-nowrap">{obiettivo(i)}</span></>} />
               ))}
             </ol>
           </Card>
@@ -210,11 +229,11 @@ export default function Skill() {
           <ul className="list-disc space-y-2 pl-5 text-slate-800">
             <li><span className="font-medium">Test iniziale</span>: scegli l’ultimo passo che tieni almeno 5 secondi (o che fai per almeno 1 ripetizione pulita). Se non ne fai nessuno, parti dalle propedeutiche.</li>
             <li><span className="font-medium">Ordine nella seduta</span>: la skill viene per prima, a mente fresca. Prima l’attivazione, poi il passo, poi gli esercizi di forza e il potenziamento.</li>
-            <li><span className="font-medium">Passo successivo</span>: te lo propongo quando, per due sedute di fila, arrivi al massimo dell’obiettivo in tutte le serie del passo. Sei tu a decidere se accettare.</li>
+            <li><span className="font-medium">Passo successivo</span>: te lo propongo quando, per due sedute di fila, arrivi al massimo dell’obiettivo in tutte le serie del passo nella scheda. Sei tu a decidere se accettare.</li>
             <li><span className="font-medium">Passo indietro</span>: se per due sedute di fila resti sotto il minimo, ti propongo di tornare al passo precedente. Anche qui la scelta è tua.</li>
             <li><span className="font-medium">Settimana 5</span>: è di scarico, con meno serie e nessuna proposta di cambio passo.</li>
             {BRACCIA_TESE.has(skill.id) && (
-              <li><span className="font-medium">Braccia tese</span>: 2–3 sedute a settimana, mai in giorni consecutivi. I tendini si adattano più lentamente dei muscoli.</li>
+              <li><span className="font-medium">Braccia tese</span>: 2–3 sedute a settimana. Da 4 giorni in su l’app non le mette mai in sedute consecutive; con 2 o 3 giorni lascia almeno un giorno di riposo tra una seduta e l’altra. I tendini si adattano più lentamente dei muscoli.</li>
             )}
             {skill.id === 'verticale' && (
               <li><span className="font-medium">Pratica frequente</span>: la verticale migliora con sessioni brevi e spesso, per questo nelle altre sedute trovi qualche serie corta del passo.</li>

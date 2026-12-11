@@ -44,17 +44,17 @@ describe('Skill – pagina', () => {
     const passi = within(scala).getAllByRole('listitem')
     expect(passi).toHaveLength(SKILL.front_lever.passi.length)
     expect(within(passi[0]).getByRole('link')).toHaveAttribute('href', '/esercizio/cali_tuck_front_lever')
-    expect(passi[0]).toHaveTextContent('3 × 10–15 s')
+    expect(passi[0]).toHaveTextContent('3–4 × 10–15 s')
     expect(within(passi[0]).getByRole('img', { name: /Figura/ })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Propedeutiche' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Potenziamento' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Trazioni alla sbarra/ })).toHaveAttribute('href', '/esercizio/Pullups')
   })
 
-  it('obiettivo a ripetizioni: "3 × 5–8" (per gamba nel pistol)', () => {
+  it('obiettivo a ripetizioni: "3–4 × 5–8" (per gamba nel pistol)', () => {
     monta('pistol_squat')
     const passi = within(screen.getByRole('list', { name: 'Passi della scala' })).getAllByRole('listitem')
-    expect(passi[0]).toHaveTextContent('3 × 5–8 per gamba')
+    expect(passi[0]).toHaveTextContent('3–4 × 5–8 per gamba')
   })
 
   it('livello salvato: passo attuale evidenziato e "Rifai il test" apre il test con il fuoco dentro', async () => {
@@ -113,5 +113,46 @@ describe('Skill – pagina', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^2\./ }))
     expect(await screen.findByText(/Il livello di Planche è cambiato: rigenera la scheda per applicarlo/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Vai alla scheda' })).toHaveAttribute('href', '/scheda')
+  })
+
+  it('con una scheda attiva il passo attuale mostra le serie vere della scheda', async () => {
+    await db.profilo.put(PROF)
+    await db.impostazioni.put({ chiave: CHIAVE_LIVELLI_SKILL, valore: { planche: 0 } })
+    await db.piani.put({
+      id: 'p1', creatoIl: '2026-01-01', profilo: PROF, split: 'AB', settimane: 5, spiegazioni: [], avvisi: [], attivo: true,
+      sedute: [{ nome: 'A', focus: [], esercizi: [{ esercizioId: 'cali_planche_lean', serie: 4, ripMin: 20, ripMax: 30, rir: 2, recuperoSec: 150, skill: 'planche', ruolo: 'skill' }] }],
+    } as Piano)
+    monta('planche')
+    const passi = within(screen.getByRole('list', { name: 'Passi della scala' })).getAllByRole('listitem')
+    await waitFor(() => expect(passi[0]).toHaveTextContent('4 × 20–30 s'))
+    expect(passi[0]).not.toHaveTextContent('3–4 ×')
+    expect(passi[1]).toHaveTextContent('3–4 × 10–15 s')
+  })
+
+  it('spiega che per avanzare tutte le serie della scheda devono arrivare al massimo per 2 sedute di fila', () => {
+    monta('planche')
+    expect(screen.getByRole('region', { name: 'La scala' })).toHaveTextContent(/tutte le serie.*al massimo.*2 sedute di fila/)
+  })
+
+  it('braccia tese: niente sedute consecutive da 4 giorni in su, un giorno di riposo con 2–3 giorni', () => {
+    monta('front_lever')
+    const regole = screen.getByRole('region', { name: 'Come funziona nella scheda' })
+    expect(regole).toHaveTextContent(/da 4 giorni in su/i)
+    expect(regole).toHaveTextContent(/con 2 o 3 giorni.*almeno un giorno di riposo/i)
+    expect(regole).not.toHaveTextContent(/mai in giorni consecutivi/)
+  })
+
+  it('passo attuale escluso da una zona d’infortunio: lo spiega anche se la skill in sé è ammessa', async () => {
+    await db.profilo.put({ ...PROF, skill: ['verticale'], infortuni: ['gomito'] })
+    await db.impostazioni.put({ chiave: CHIAVE_LIVELLI_SKILL, valore: { verticale: 4 } })
+    monta('verticale')
+    const livello = await screen.findByRole('region', { name: 'Il tuo livello' })
+    await within(livello).findByText(/carica una zona che hai indicato/)
+  })
+
+  it('skill non scelta: il livello resta salvato per quando la sceglierai', async () => {
+    await db.profilo.put(PROF)
+    monta('verticale')
+    expect(await screen.findByText('Il livello resta salvato: varrà quando sceglierai la skill nel profilo.')).toBeInTheDocument()
   })
 })
