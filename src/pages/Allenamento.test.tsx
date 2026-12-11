@@ -142,6 +142,35 @@ describe('Allenamento – avanzamento skill', () => {
     expect(screen.queryByText(/Hai superato/)).not.toBeInTheDocument()
   })
 
+  it('storico: contano solo le sedute in cui l\'esercizio era il passo della skill (non la base di forza del livello -1)', async () => {
+    const box: Prescrizione = { esercizioId: 'Single-Leg_High_Box_Squat', serie: 3, ripMin: 5, ripMax: 8, rir: 2, recuperoSec: 150, skill: 'pistol_squat', ruolo: 'skill' }
+    // scheda vecchia: il box squat era la base di forza (propedeutica) del livello -1
+    await db.piani.put({ ...PIANO, id: 'old', attivo: false, sedute: [{ nome: 'Gambe', focus: [], esercizi: [{ ...box, ruolo: 'propedeutica' }] }] })
+    await db.sedute.put({ id: 'prev', pianoId: 'old', data: '2026-01-01T10:00:00.000Z', settimana: 1, indiceSeduta: 0, completata: true, serie: [8, 8, 8].map((rip) => ({ esercizioId: box.esercizioId, kg: 0, rip, rir: 2 })) })
+    await db.piani.put(pianoSkill([box]))
+    render(<MemoryRouter><Allenamento /></MemoryRouter>)
+    await screen.findByText('Skill · Pistol squat')
+    for (let i = 0; i < 3; i++) {
+      fireEvent.change(screen.getByRole('textbox', { name: `Ripetizioni serie ${i + 1}` }), { target: { value: '8' } })
+      fireEvent.click(screen.getAllByRole('button', { name: 'Serie fatta' })[0])
+      await attesa(20)
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Termina allenamento' }))
+    expect(await screen.findByRole('heading', { name: /Allenamento completato/ })).toBeInTheDocument()
+    expect(screen.queryByText(/Hai superato/)).not.toBeInTheDocument()
+  })
+
+  it('storico: dopo un cambio di passo contano solo le sedute successive', async () => {
+    await db.piani.put({ ...pianoSkill([passo]), skillDal: { front_lever: '2026-01-02T00:00:00.000Z' } })
+    await precedente('cali_tuck_front_lever', 15, 15, 15) // 1 gennaio: prima del passo indietro
+    render(<MemoryRouter><Allenamento /></MemoryRouter>)
+    await screen.findByText('Skill · Leva frontale')
+    await registra(15, 15, 15)
+    fireEvent.click(screen.getByRole('button', { name: 'Termina allenamento' }))
+    expect(await screen.findByRole('heading', { name: /Allenamento completato/ })).toBeInTheDocument()
+    expect(screen.queryByText(/Hai superato/)).not.toBeInTheDocument()
+  })
+
   it('2 sedute di fila sotto il minimo: propone (mai in automatico) di tornare al passo precedente', async () => {
     const passo1: Prescrizione = { ...passo, esercizioId: 'cali_advanced_tuck_front_lever' }
     await db.piani.put(pianoSkill([passo1]))
@@ -157,6 +186,7 @@ describe('Allenamento – avanzamento skill', () => {
     expect(await screen.findByText(/dalla prossima seduta lavori su Leva frontale raccolta \(tuck/)).toBeInTheDocument()
     expect(await leggiLivelliSkill()).toEqual({ front_lever: 0 })
     expect((await db.piani.get('ps'))!.sedute[0].esercizi[0].esercizioId).toBe('cali_tuck_front_lever')
+    expect((await db.piani.get('ps'))!.skillDal?.front_lever).toBeTruthy()
   })
 
   it('settimana 5 (scarico): nessuna proposta anche all\'obiettivo', async () => {

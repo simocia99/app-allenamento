@@ -1,7 +1,7 @@
 import type { Attrezzo, Dotazione, Esercizio, Gruppo, Livello, Obiettivo, Pattern, Profilo, SkillId, Zona } from '../types'
 import { SKILL, type Skill } from '../data/calisthenics'
 import type { LivelliSkill } from './skill'
-import type { SerieLog } from './db'
+import type { SedutaLog, SerieLog } from './db'
 import { prescrizioneSettimana } from './progressione'
 import { perId } from '../data/esercizi'
 
@@ -40,6 +40,8 @@ export interface Piano {
   spiegazioni: { testo: string; fonte: string }[]
   avvisi: string[]
   attivo: boolean
+  /** Quando è cambiato il passo di ogni skill in questa scheda (avanzamento o passo indietro): lo storico conta da lì. */
+  skillDal?: Partial<Record<SkillId, string>>
 }
 
 // ---------------------------------------------------------------------------
@@ -550,15 +552,37 @@ export function valutaAvanzamento(skill: Skill, passo: number, sedute: SerieLog[
 }
 
 /**
+ * Storico di un passo per `valutaAvanzamento`: le serie delle sedute completate (non di scarico), in ordine di data,
+ * la cui scheda aveva quell'esercizio come passo ('skill') di quella skill; dopo un cambio di passo nella stessa scheda
+ * (`skillDal`) contano solo le sedute successive. Così le registrazioni della base di forza del livello -1 o di prima
+ * di un passo indietro non fanno avanzare dopo una sola seduta.
+ */
+export function storicoPasso(log: SedutaLog[], piani: Piano[], skill: SkillId, esercizioId: string): SerieLog[][] {
+  const perIdPiano = new Map(piani.map((p) => [p.id, p]))
+  return log
+    .filter((l) => {
+      if (!l.completata || l.settimana === 5) return false
+      const piano = perIdPiano.get(l.pianoId)
+      const tpl = piano?.sedute[l.indiceSeduta]
+      if (!tpl?.esercizi.some((pr) => pr.esercizioId === esercizioId && pr.ruolo === 'skill' && pr.skill === skill)) return false
+      const dal = piano?.skillDal?.[skill]
+      return !dal || l.data >= dal
+    })
+    .sort((a, b) => a.data.localeCompare(b.data))
+    .map((l) => l.serie)
+}
+
+/**
  * Applica un nuovo passo al piano attivo: sostituisce, in ogni seduta, solo la voce 'skill' di quella skill
  * (esercizio e obiettivo; serie invariate). Il piano resta lo stesso (stesso id): mesociclo e storico continuano.
  * Se il nuovo passo era già in seduta (es. come propedeutica) quella voce viene tolta.
  */
-export function avanzaSkillNelPiano(piano: Piano, id: SkillId, nuovoPasso: number): Piano {
+export function avanzaSkillNelPiano(piano: Piano, id: SkillId, nuovoPasso: number, data?: string): Piano {
   const skill = SKILL[id]
   if (!skill || !Number.isInteger(nuovoPasso) || nuovoPasso < 0 || nuovoPasso >= skill.passi.length) return piano
   return {
     ...piano,
+    ...(data ? { skillDal: { ...piano.skillDal, [id]: data } } : {}),
     sedute: piano.sedute.map((s) => {
       const i = s.esercizi.findIndex((pr) => pr.skill === id && pr.ruolo === 'skill')
       if (i < 0) return s
