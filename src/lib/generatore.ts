@@ -151,6 +151,8 @@ export function idoneoPrincipale(e: Esercizio, p: Profilo): boolean {
   if (e.categoria === 'stretching' || e.categoria === 'cardio') return false
   // skill e propedeutiche di calisthenics entrano solo nel blocco skill, non nella scheda generica
   if (e.categoria === 'skill') return false
+  // oggetti di casa (tavolo, porta, sedia, gradino): solo a corpo libero senza palestra, anche se la palestra elenca "altro"
+  if (e.calisthenics && e.attrezzo === 'altro' && !oggettoDiCasa(e, p)) return false
   if (!(attrezziOk(e, p) || oggettoDiCasa(e, p)) || !livelloOk(e, p) || zonaInfortunata(e, p) || conPartner(e)) return false
   // prudenza: le varianti "dietro la nuca" stressano la spalla in extrarotazione e non offrono vantaggi
   if (/behind the neck|behind neck/i.test(e.nomeEn) || /dietro (la )?nuca/i.test(e.nome)) return false

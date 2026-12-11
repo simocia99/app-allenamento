@@ -454,3 +454,16 @@ describe('revisione PT: schede complete a corpo libero (T1, T7)', () => {
 })
 
 function isCompostoTest(e: Esercizio) { return e.multiarticolare && !['isolamento', 'core', 'mobilita', 'cardio'].includes(e.pattern) && !/scapular/i.test(e.nomeEn) }
+
+describe('revisione 2', () => {
+  it('I1: in palestra niente esercizi con oggetti di casa nella parte generica', () => {
+    const casa = (id: string) => !!es(id).calisthenics && es(id).attrezzo === 'altro'
+    for (const giorni of [2, 3, 4, 5, 6] as const) for (const obiettivo of ['massa', 'forza', 'dimagrimento'] as const)
+      for (const esperienza of ['principiante', 'intermedio', 'avanzato'] as const) for (const seed of [1, 2, 3]) {
+        for (const dotazione of [['palestra', 'corpo_libero'], ['palestra']] as Profilo['dotazione'][]) {
+          const piano = generaPiano({ ...BASE, giorni, obiettivo, esperienza, dotazione }, ESERCIZI, seed)
+          for (const pr of generici(piano)) expect(casa(pr.esercizioId), `${pr.esercizioId} ${giorni} ${obiettivo} ${esperienza}`).toBe(false)
+        }
+      }
+  })
+})
