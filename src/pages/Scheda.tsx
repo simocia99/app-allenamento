@@ -4,13 +4,12 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { leggiPianoAttivo } from '../lib/piano'
 import { db } from '../lib/db'
 import { ESERCIZI, perId } from '../data/esercizi'
-import { alternative, generaPiano, normalizzaPasso, seedRigenera, type Piano } from '../lib/generatore'
+import { alternative, generaPiano, seedRigenera, type Piano } from '../lib/generatore'
 import { posizione, prescrizioneSettimana } from '../lib/progressione'
 import { seduteCompletate, sostituisciEsercizio } from '../lib/sessione'
 import { etichettaSkill, formatPrescrizione, inSecondi } from '../lib/prescrizione'
-import { leggiLivelliSkill, type LivelliSkill } from '../lib/skill'
+import { leggiLivelliSkill, skillDaAggiornare, type LivelliSkill } from '../lib/skill'
 import { SKILL } from '../data/calisthenics'
-import type { SkillId } from '../types'
 import { minutiStimati } from '../lib/home'
 import { imgUrl } from '../lib/immagini'
 import { MiniaturaManichino } from '../components/Manichino'
@@ -23,17 +22,6 @@ export async function attivaNuovoPiano(p: Piano): Promise<void> {
   await db.transaction('rw', db.piani, async () => {
     await db.piani.toCollection().modify({ attivo: false })
     await db.piani.put(p)
-  })
-}
-
-/** Skill il cui livello salvato non corrisponde più al piano (es. test rifatto nel profilo): serve rigenerare. */
-function skillDaAggiornare(piano: Piano, livelli: LivelliSkill): SkillId[] {
-  const prs = piano.sedute.flatMap((s) => s.esercizi)
-  const ids = [...new Set(prs.map((pr) => pr.skill).filter((id): id is SkillId => !!id && !!SKILL[id]))]
-  return ids.filter((id) => {
-    const passo = prs.find((pr) => pr.skill === id && pr.ruolo === 'skill')
-    const nelPiano = passo ? SKILL[id].passi.findIndex((x) => x.esercizioId === passo.esercizioId) : -1
-    return livelli[id] !== undefined && normalizzaPasso(SKILL[id], livelli[id]) !== nelPiano
   })
 }
 

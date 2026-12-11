@@ -1,6 +1,6 @@
 import { SKILL, type Skill } from '../data/calisthenics'
 import { perId } from '../data/esercizi'
-import { motivoSkillEsclusa } from './generatore'
+import { motivoSkillEsclusa, normalizzaPasso, type Piano } from './generatore'
 import { db } from './db'
 import type { Dotazione, Profilo, SkillId } from '../types'
 
@@ -62,5 +62,16 @@ export async function salvaLivelloSkill(id: SkillId, passo: number): Promise<voi
   await db.transaction('rw', db.impostazioni, async () => {
     const attuali = await leggiLivelliSkill()
     await db.impostazioni.put({ chiave: CHIAVE_LIVELLI_SKILL, valore: { ...attuali, [id]: passo } })
+  })
+}
+
+/** Skill il cui livello salvato non corrisponde più al piano (es. test rifatto nel profilo): serve rigenerare. */
+export function skillDaAggiornare(piano: Piano, livelli: LivelliSkill): SkillId[] {
+  const prs = piano.sedute.flatMap((s) => s.esercizi)
+  const ids = [...new Set(prs.map((pr) => pr.skill).filter((id): id is SkillId => !!id && !!SKILL[id]))]
+  return ids.filter((id) => {
+    const passo = prs.find((pr) => pr.skill === id && pr.ruolo === 'skill')
+    const nelPiano = passo ? SKILL[id].passi.findIndex((x) => x.esercizioId === passo.esercizioId) : -1
+    return livelli[id] !== undefined && normalizzaPasso(SKILL[id], livelli[id]) !== nelPiano
   })
 }

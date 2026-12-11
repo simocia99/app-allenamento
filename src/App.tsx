@@ -5,6 +5,7 @@ import { db } from './lib/db'
 import Inizio from './pages/Inizio'
 import Catalogo from './pages/Catalogo'
 import Esercizio from './pages/Esercizio'
+import Skill from './pages/Skill'
 import Scheda from './pages/Scheda'
 import Allenamento from './pages/Allenamento'
 import Profilo from './pages/Profilo'
@@ -23,7 +24,7 @@ const GalleriaPose = import.meta.env.DEV ? lazy(() => import('./pages/dev/Galler
 interface Tab { to: string; label: string; Icona: ComponentType<{ size?: number }>; attivo: (p: string) => boolean }
 const tabs: Tab[] = [
   { to: '/', label: 'Home', Icona: IconaCasa, attivo: (p) => p === '/' || p.startsWith('/scheda') },
-  { to: '/esercizi', label: 'Esercizi', Icona: IconaCerca, attivo: (p) => p.startsWith('/esercizi') || p.startsWith('/esercizio/') },
+  { to: '/esercizi', label: 'Esercizi', Icona: IconaCerca, attivo: (p) => p.startsWith('/esercizi') || p.startsWith('/esercizio/') || p.startsWith('/skill/') },
   { to: '/progressi', label: 'Progressi', Icona: IconaGrafico, attivo: (p) => p.startsWith('/progressi') },
   { to: '/allenamento', label: 'Allenamento', Icona: IconaManubrio, attivo: (p) => p.startsWith('/allenamento') },
   { to: '/profilo', label: 'Profilo', Icona: IconaPersona, attivo: (p) => ['/profilo', '/impostazioni', '/fonti', '/guida-watch'].some((x) => p.startsWith(x)) },
@@ -111,6 +112,7 @@ export default function App() {
           <Route path="/" element={<Inizio />} />
           <Route path="/esercizi" element={<Catalogo />} />
           <Route path="/esercizio/:id" element={<Esercizio />} />
+          <Route path="/skill/:id" element={<Skill />} />
           <Route path="/scheda" element={<Scheda />} />
           <Route path="/allenamento" element={<Allenamento />} />
           <Route path="/progressi" element={<Progressi />} />
