@@ -4,10 +4,10 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import ImportaWatch from '../components/ImportaWatch'
 import { leggiPianoAttivo } from '../lib/piano'
 import { db, type SedutaLog, type SerieLog } from '../lib/db'
-import { avanzaSkillNelPiano, valutaAvanzamento, type Piano, type Prescrizione } from '../lib/generatore'
+import { avanzaSkillNelPiano, normalizzaPasso, valutaAvanzamento, type Piano, type Prescrizione } from '../lib/generatore'
 import { perId } from '../data/esercizi'
 import { SKILL } from '../data/calisthenics'
-import { salvaLivelloSkill } from '../lib/skill'
+import { leggiLivelliSkill, salvaLivelloSkill } from '../lib/skill'
 import type { SkillId } from '../types'
 import { posizione, prescrizioneSettimana, prossimoCarico } from '../lib/progressione'
 import { riconciliaRighe, riscaldamento, seduteCompletate, ultimoStorico } from '../lib/sessione'
@@ -25,41 +25,55 @@ const secondario = 'btn-secondario'
 const passo = 'vetro-forte flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-[28px] font-light text-slate-900 hover:bg-white active:bg-white'
 
 const fmtKg = (n: number) => String(n).replace('.', ',')
-const nomeEn = (id: string) => perId.get(id)?.nomeEn ?? id
+const nomeIt = (id: string) => perId.get(id)?.nome ?? id
 /** "ad" davanti a vocale ("Passare ad Advanced…"), altrimenti "a". */
 const a_ad = (t: string) => (/^[aeiouAEIOU]/.test(t) ? 'ad' : 'a')
 
-interface Proposta { skill: SkillId; passo: number; esito?: 'si' | 'no' | 'errore' }
+/** Proposta di fine seduta: passo successivo ('avanza') o precedente ('regredisci'); `verso` è il passo proposto. */
+interface Proposta { skill: SkillId; passo: number; tipo: 'avanza' | 'regredisci'; verso: number; esito?: 'si' | 'no' | 'errore' }
 
 /**
  * Proposte di fine seduta: per ogni passo di skill della seduta, `valutaAvanzamento` sulle serie registrate
  * (mai in settimana di scarico). Le skill ancora alle propedeutiche ricevono l'invito a rifare il test.
  */
-function proposteSkill(prs: Prescrizione[], serie: SerieLog[], settimana: number): Proposta[] {
+function proposteSkill(prs: Prescrizione[], storico: SedutaLog[], serie: SerieLog[], settimana: number): Proposta[] {
+  // sedute precedenti valide (completate, non di scarico) in ordine di data, poi quella appena finita
+  const sedute = [
+    ...storico.filter((l) => l.completata && l.settimana !== 5).sort((a, b) => a.data.localeCompare(b.data)).map((l) => l.serie),
+    serie,
+  ]
   const out: Proposta[] = []
   for (const pr of prs) {
     if (pr.ruolo !== 'skill' || !pr.skill || !SKILL[pr.skill]) continue
     const skill = SKILL[pr.skill]
     const passo = skill.passi.findIndex((x) => x.esercizioId === pr.esercizioId)
-    if (passo >= 0 && valutaAvanzamento(skill, passo, serie, settimana) === 'avanza') out.push({ skill: skill.id, passo })
+    if (passo < 0) continue
+    const esito = valutaAvanzamento(skill, passo, sedute, prescrizioneSettimana(pr, settimana).serie, settimana)
+    if (esito !== 'resta') out.push({ skill: skill.id, passo, tipo: esito, verso: esito === 'avanza' ? passo + 1 : passo - 1 })
   }
   return out
 }
 
 function PropostaSkill({ p, onRisposta }: { p: Proposta; onRisposta: (si: boolean) => void }) {
   const skill = SKILL[p.skill]
-  const attuale = nomeEn(skill.passi[p.passo].esercizioId)
-  const prossimo = nomeEn(skill.passi[p.passo + 1].esercizioId)
-  if (p.esito === 'si') return <p role="status" className="card mt-4 p-4 text-slate-800">Fatto: dalla prossima seduta lavori su {prossimo}.</p>
+  const ps = skill.passi[p.passo]
+  const attuale = nomeIt(ps.esercizioId)
+  const verso = nomeIt(skill.passi[p.verso].esercizioId)
+  const avanza = p.tipo === 'avanza'
+  if (p.esito === 'si') return <p role="status" className="card mt-4 p-4 text-slate-800">Fatto: dalla prossima seduta lavori su {verso}.</p>
   if (p.esito === 'no') return null
+  const u = ps.obiettivo.tipo === 'secondi' ? ' s' : ' ripetizioni'
   return (
-    <div className="card mt-4 p-4" role="group" aria-label={`Avanzamento ${skill.nome}`}>
+    <div className="card mt-4 p-4" role="group" aria-label={`${avanza ? 'Avanzamento' : 'Passo indietro'} ${skill.nome}`}>
       <p className="text-sm text-slate-600">Skill · {skill.nome}</p>
-      <p className="mt-1 text-lg text-slate-900">Hai superato {attuale}! Passare {a_ad(prossimo)} {prossimo}?</p>
+      {avanza
+        ? <p className="mt-1 text-lg text-slate-900">Hai superato {attuale}! Passare {a_ad(verso)} {verso}?</p>
+        : <p className="mt-1 text-lg text-slate-900">Per due sedute di fila sei rimasto sotto {ps.obiettivo.min}{u} in {attuale}. Vuoi tornare per un po’ {a_ad(verso)} {verso}?</p>}
+      {avanza && <p className="mt-1 text-sm text-slate-600">Hai raggiunto {ps.obiettivo.max}{u} in ogni serie per due sedute di fila.</p>}
       {p.esito === 'errore' && <p role="alert" className="errore mt-2">Non sono riuscito a salvare il nuovo passo, riprova.</p>}
       <div className="mt-3 flex gap-2">
-        <button type="button" className={`${secondario} min-h-[48px] flex-1`} onClick={() => onRisposta(false)}>Non ancora</button>
-        <button type="button" className={`${primario} min-h-[48px] flex-1`} onClick={() => onRisposta(true)}>Sì</button>
+        <button type="button" className={`${secondario} min-h-[48px] flex-1`} onClick={() => onRisposta(false)}>{avanza ? 'Non ancora' : 'No, resto qui'}</button>
+        <button type="button" className={`${primario} min-h-[48px] flex-1`} onClick={() => onRisposta(true)}>{avanza ? 'Sì' : 'Sì, torno indietro'}</button>
       </div>
     </div>
   )
@@ -91,8 +105,11 @@ function righePrescrizione(pr: Prescrizione, settimana: number, storico: SedutaL
   const e = perId.get(pr.esercizioId)
   const sug = prossimoCarico(ultimoStorico(storico, pr.esercizioId), p, e).kg
   const fatte = salvate.filter((s) => s.esercizioId === pr.esercizioId)
+  // passo di skill: si parte dal minimo (o dall'ultimo valore, se più basso); il massimo va scritto, non basta confermare
+  const ultimo = pr.ruolo === 'skill' ? ultimoStorico(storico, pr.esercizioId).map((x) => x.rip).filter(Number.isFinite) : []
+  const rip = pr.ruolo === 'skill' ? Math.min(p.ripMin, ...(ultimo.length ? [Math.max(...ultimo)] : [])) : p.ripMax
   return Array.from({ length: Math.max(p.serie, fatte.length) }, (_, i) =>
-    fatte[i] ? { kg: fatte[i].kg, rip: fatte[i].rip, rir: fatte[i].rir, fatta: true } : { kg: sug, rip: p.ripMax, rir: p.rir, fatta: false })
+    fatte[i] ? { kg: fatte[i].kg, rip: fatte[i].rip, rir: fatte[i].rir, fatta: true } : { kg: sug, rip, rir: p.rir, fatta: false })
 }
 
 function costruisciRighe(piano: Piano, indice: number, settimana: number, storico: SedutaLog[], salvate: SerieLog[]): Righe {
@@ -133,7 +150,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
     if (pr.ruolo === 'skill') {
       return { kg: 0, motivo: deload
         ? 'Settimana di scarico: tenute pulite e lontane dal limite, niente test del passo successivo.'
-        : `Obiettivo del passo: 3 serie da ${pr.ripMax}${sec ? ' s' : ' ripetizioni'} pulite; a fine allenamento ti propongo il passo successivo.` }
+        : `Obiettivo del passo: ${pr.ripMax}${sec ? ' s' : ' ripetizioni'} pulite in ogni serie, per due sedute di fila; scrivi il valore che fai davvero.` }
     }
     return prossimoCarico(ultimoStorico(storico, pr.esercizioId), prSett, esercizio)
   }, [pr, prSett, esercizio, storico, deload, sec])
@@ -177,7 +194,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
       await salva(righe, true)
       await db.sedute.where('pianoId').equals(piano.id).filter((l) => !l.completata && l.id !== idSeduta).delete()
     } catch { setErroreSalva(true); setConferma(false); return }
-    setProposte(proposteSkill(prs, appiattisci(righe), settimana))
+    setProposte(proposteSkill(prs, storico, appiattisci(righe), settimana))
     setErroreSalva(false); setTimer(null); setConferma(false); setFinito(true)
   }
 
@@ -188,9 +205,14 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
     let esito: Proposta['esito'] = 'no'
     if (si) {
       try {
-        await salvaLivelloSkill(skill, p.passo + 1)
+        // avanzando non si scende mai sotto il livello salvato (es. test rifatto più in alto nel frattempo);
+        // il passo indietro è una scelta esplicita
+        const salvato = normalizzaPasso(SKILL[skill], (await leggiLivelliSkill())[skill])
+        const nuovo = p.tipo === 'avanza' ? Math.max(salvato, p.verso) : p.verso
+        await salvaLivelloSkill(skill, nuovo)
         const attuale = (await db.piani.get(piano.id)) ?? piano
-        await db.piani.put(avanzaSkillNelPiano(attuale, skill, p.passo + 1))
+        await db.piani.put(avanzaSkillNelPiano(attuale, skill, nuovo))
+        setProposte((l) => l.map((x) => (x.skill === skill ? { ...x, verso: nuovo } : x)))
         esito = 'si'
       } catch { esito = 'errore' }
     }
@@ -229,7 +251,7 @@ function Sessione({ piano, storico, inCorso, settimana, indice, deload }: { pian
           return (
             <div key={id} className="card mt-4 p-4">
               <p className="text-sm text-slate-600">Skill · {SKILL[id].nome}</p>
-              <p className="mt-1 text-slate-800">Quando riesci a {primo.obiettivo.tipo === 'secondi' ? 'tenere' : 'fare una ripetizione pulita di'} {nomeEn(primo.esercizioId)}{primo.obiettivo.tipo === 'secondi' ? ' per 5 secondi' : ''}, rifai il test nel profilo e rigenera la scheda.</p>
+              <p className="mt-1 text-slate-800">Quando riesci a {primo.obiettivo.tipo === 'secondi' ? 'tenere' : 'fare una ripetizione pulita di'} {nomeIt(primo.esercizioId)}{primo.obiettivo.tipo === 'secondi' ? ' per 5 secondi' : ''}, rifai il test nel profilo e rigenera la scheda.</p>
               <Link to="/profilo" className={`${secondario} mt-3 min-h-[48px] w-full`}>Prova il primo passo</Link>
             </div>
           )

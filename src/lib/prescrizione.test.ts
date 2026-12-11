@@ -19,4 +19,10 @@ describe('prescrizione', () => {
     expect(formatPrescrizione(pr, false)).toBe('3 × 8–12 · RIR 2 · recupero 90 s')
     expect(formatPrescrizione({ ...pr, ripMin: 30, ripMax: 30 }, true)).toBe('3 × 30 s · RIR 2 · recupero 90 s')
   })
+  it('tenute del blocco skill: margine in secondi al posto del RIR', () => {
+    const pr = { esercizioId: 'cali_tuck_front_lever', serie: 4, ripMin: 10, ripMax: 15, rir: 2, recuperoSec: 150, skill: 'front_lever' as const, ruolo: 'skill' as const }
+    expect(formatPrescrizione(pr, true)).toBe('4 × 10–15 s · chiudi 2–3 s prima del massimo · recupero 150 s')
+    expect(formatPrescrizione({ ...pr, ruolo: 'propedeutica' }, true)).toBe('4 × 10–15 s · chiudi 2–3 s prima del massimo · recupero 150 s')
+    expect(formatPrescrizione({ ...pr, esercizioId: 'cali_pistol', ripMin: 3, ripMax: 5 }, false)).toBe('4 × 3–5 · RIR 2 · recupero 150 s')
+  })
 })

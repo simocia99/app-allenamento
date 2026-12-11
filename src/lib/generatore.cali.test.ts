@@ -140,8 +140,8 @@ describe('blocco skill', () => {
     // in Scheda/Allenamento la settimana si applica alla prescrizione salvata: stesso risultato
     expect(prescrizioneSettimana(base[0], 5).serie).toBe(scarico[0].serie)
     const serie = [15, 15, 15].map((rip) => ({ esercizioId: 'cali_tuck_front_lever', kg: 0, rip, rir: 2 }))
-    expect(valutaAvanzamento(SKILL.front_lever, 0, serie)).toBe('avanza')
-    expect(valutaAvanzamento(SKILL.front_lever, 0, serie, 5)).toBe('resta')
+    expect(valutaAvanzamento(SKILL.front_lever, 0, [serie, serie], 3)).toBe('avanza')
+    expect(valutaAvanzamento(SKILL.front_lever, 0, [serie, serie], 3, 5)).toBe('resta')
   })
 
   it('due skill: mai oltre la durata, ciascuna almeno 2 volte; con 6 giorni su sedute diverse', () => {
@@ -186,6 +186,8 @@ describe('blocco skill', () => {
     const piano1 = generaPiano(p1, ESERCIZI, undefined, { front_lever: 2, pistol_squat: 0 })
     expect(tutte(piano1).some((pr) => pr.skill === 'front_lever')).toBe(false)
     expect(piano1.avvisi.some((a) => a.startsWith('Leva frontale') && /sbarra/.test(a))).toBe(true)
+    expect(piano1.avvisi.some((a) => /aggiungi l’attrezzatura nel profilo per allenarla/.test(a))).toBe(true)
+    expect(piano1.avvisi.some((a) => /aggiungili/.test(a))).toBe(false)
     // pistol squat: il primo passo è il box squat (attrezzo "altro"), ammesso per le skill
     expect(tutte(piano1).some((pr) => pr.esercizioId === 'Single-Leg_High_Box_Squat' && pr.ruolo === 'skill')).toBe(true)
     const p2 = conSkill({ dotazione: ['corpo_libero'] }, ['verticale', 'planche'])
@@ -209,8 +211,9 @@ describe('blocco skill', () => {
   it('spiegazioni: una riga per skill', () => {
     const piano = generaPiano(conSkill({}, ['front_lever', 'l_sit']), ESERCIZI, undefined, { front_lever: 0, l_sit: -1 })
     const testi = piano.spiegazioni.map((x) => x.testo)
-    expect(testi).toContain(testi.find((t) => t.startsWith('Front lever: lavori su Tuck front lever, obiettivo 3 × 15 s')))
-    expect(testi.some((t) => t.startsWith('L-sit to V-sit: lavori sulle propedeutiche'))).toBe(true)
+    expect(testi.some((t) => t.startsWith('Leva frontale (front lever): lavori su Leva frontale raccolta (tuck front lever), obiettivo 15 s in ogni serie'))).toBe(true)
+    expect(testi.some((t) => t.startsWith('L-sit fino al V-sit (l-sit to v-sit): lavori sulle propedeutiche'))).toBe(true)
+    expect(testi.some((t) => /due sedute di fila/.test(t))).toBe(true)
   })
 
   it('profili e livelli vecchi: senza skill, senza livelli, id sconosciuti → nessun blocco, nessun errore', () => {
@@ -227,22 +230,38 @@ describe('blocco skill', () => {
   })
 })
 
-describe('valutaAvanzamento', () => {
+describe('valutaAvanzamento (2 sedute di fila, tutte le serie prescritte)', () => {
   const s = (esercizioId: string, ...rips: number[]) => rips.map((rip) => ({ esercizioId, kg: 0, rip, rir: 2 }))
-  it('isometrico: ultime 3 serie del passo ≥ massimo in secondi', () => {
-    expect(valutaAvanzamento(SKILL.front_lever, 0, s('cali_tuck_front_lever', 15, 15, 16))).toBe('avanza')
-    expect(valutaAvanzamento(SKILL.front_lever, 0, s('cali_tuck_front_lever', 10, 15, 15, 15))).toBe('avanza')
-    expect(valutaAvanzamento(SKILL.front_lever, 0, s('cali_tuck_front_lever', 15, 14, 15))).toBe('resta')
-    expect(valutaAvanzamento(SKILL.front_lever, 0, s('cali_tuck_front_lever', 15, 15))).toBe('resta')
-    expect(valutaAvanzamento(SKILL.front_lever, 0, [...s('cali_tuck_front_lever', 15, 15), ...s('Pullups', 20)])).toBe('resta')
+  const FL = 'cali_tuck_front_lever'
+  it('avanza solo se in 2 sedute consecutive ogni serie prescritta arriva al massimo', () => {
+    expect(valutaAvanzamento(SKILL.front_lever, 0, [s(FL, 15, 15, 16), s(FL, 15, 15, 15)], 3)).toBe('avanza')
+    // una sola seduta all'obiettivo non basta
+    expect(valutaAvanzamento(SKILL.front_lever, 0, [s(FL, 15, 15, 15)], 3)).toBe('resta')
+    expect(valutaAvanzamento(SKILL.front_lever, 0, [s(FL, 15, 14, 15), s(FL, 15, 15, 15)], 3)).toBe('resta')
+    // serie prescritte 4: tre serie al massimo non bastano
+    expect(valutaAvanzamento(SKILL.front_lever, 0, [s(FL, 15, 15, 15, 10), s(FL, 15, 15, 15, 15)], 4)).toBe('resta')
+    expect(valutaAvanzamento(SKILL.front_lever, 0, [s(FL, 15, 15, 15, 15), s(FL, 15, 15, 15, 15)], 4)).toBe('avanza')
+    // contano le ultime 2 sedute con il passo; altri esercizi ignorati
+    expect(valutaAvanzamento(SKILL.front_lever, 0, [s(FL, 15, 15, 15), [...s(FL, 15, 15, 15), ...s('Pullups', 3)], s('Pullups', 8)], 3)).toBe('avanza')
+    expect(valutaAvanzamento(SKILL.front_lever, 0, [s(FL, 15, 15, 15), s(FL, 12, 15, 15), s(FL, 15, 15, 15)], 3)).toBe('resta')
   })
-  it('dinamico: ripetizioni al massimo del range', () => {
-    expect(valutaAvanzamento(SKILL.pistol_squat, 0, s('Single-Leg_High_Box_Squat', 8, 8, 8))).toBe('avanza')
-    expect(valutaAvanzamento(SKILL.pistol_squat, 0, s('Single-Leg_High_Box_Squat', 8, 7, 8))).toBe('resta')
+  it('dinamico (pistol): ripetizioni al massimo in ogni serie, per due sedute', () => {
+    const B = 'Single-Leg_High_Box_Squat'
+    expect(valutaAvanzamento(SKILL.pistol_squat, 0, [s(B, 8, 8, 8), s(B, 8, 8, 8)], 3)).toBe('avanza')
+    expect(valutaAvanzamento(SKILL.pistol_squat, 0, [s(B, 8, 8, 8), s(B, 8, 7, 8)], 3)).toBe('resta')
   })
-  it('ultimo passo o propedeutiche: resta', () => {
-    expect(valutaAvanzamento(SKILL.front_lever, 4, s('cali_full_front_lever', 10, 10, 10))).toBe('resta')
-    expect(valutaAvanzamento(SKILL.front_lever, -1, s('cali_hollow_body', 60, 60, 60))).toBe('resta')
+  it('regredisci: 2 sedute di fila con la serie migliore sotto il minimo (mai dal primo passo)', () => {
+    const AT = 'cali_advanced_tuck_front_lever'
+    expect(valutaAvanzamento(SKILL.front_lever, 1, [s(AT, 6, 5, 4), s(AT, 8, 7)], 3)).toBe('regredisci')
+    expect(valutaAvanzamento(SKILL.front_lever, 1, [s(AT, 6, 5, 4), s(AT, 10, 7, 6)], 3)).toBe('resta')
+    expect(valutaAvanzamento(SKILL.front_lever, 1, [s(AT, 6, 5, 4)], 3)).toBe('resta')
+    expect(valutaAvanzamento(SKILL.front_lever, 0, [s(FL, 5, 5), s(FL, 4, 4)], 3)).toBe('resta')
+  })
+  it('ultimo passo, propedeutiche o settimana 5: nessuna proposta di avanzamento', () => {
+    expect(valutaAvanzamento(SKILL.front_lever, 4, [s('cali_full_front_lever', 10, 10, 10), s('cali_full_front_lever', 10, 10, 10)], 3)).toBe('resta')
+    expect(valutaAvanzamento(SKILL.front_lever, -1, [s('cali_hollow_body', 60, 60, 60), s('cali_hollow_body', 60, 60, 60)], 3)).toBe('resta')
+    expect(valutaAvanzamento(SKILL.front_lever, 0, [s(FL, 15, 15, 15), s(FL, 15, 15, 15)], 3, 5)).toBe('resta')
+    expect(valutaAvanzamento(SKILL.front_lever, 1, [s('cali_advanced_tuck_front_lever', 2), s('cali_advanced_tuck_front_lever', 2)], 3, 5)).toBe('resta')
   })
 })
 
