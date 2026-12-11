@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto'
 import '@testing-library/jest-dom/vitest'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Home from './Home'
 import { db, type ProfiloRecord, type SedutaLog } from '../lib/db'
@@ -132,5 +132,14 @@ describe('Home – novità calisthenics', () => {
     monta()
     await screen.findByText(/Non hai ancora una/)
     expect(screen.queryByText('Novità: calisthenics')).not.toBeInTheDocument()
+  })
+})
+
+describe('Home – card Calisthenics tra i gruppi', () => {
+  it('porta al catalogo filtrato sul calisthenics', async () => {
+    monta()
+    const gruppi = await screen.findByRole('region', { name: 'Per gruppo muscolare' })
+    const link = within(gruppi).getByRole('link', { name: /^Calisthenics: \d+ esercizi e 8 skill$/ })
+    expect(link).toHaveAttribute('href', '/esercizi?cali=1')
   })
 })
