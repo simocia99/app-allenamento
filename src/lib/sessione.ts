@@ -1,5 +1,6 @@
 import type { SedutaLog, SerieLog } from './db'
-import type { Piano } from './generatore'
+import { prescrizioneSostituto, type Piano } from './generatore'
+import { perId } from '../data/esercizi'
 
 /** Sedute completate del solo piano indicato (dopo una rigenerazione si riparte da 0, lo storico resta). */
 export function seduteCompletate(log: SedutaLog[], pianoId: string): number {
@@ -26,14 +27,20 @@ export function ultimoStorico(log: SedutaLog[], esercizioId: string): SerieLog[]
   return ultima ? ultima.serie.filter((s) => s.esercizioId === esercizioId) : []
 }
 
-/** Sostituisce un esercizio in una seduta mantenendo la prescrizione (immutabile). */
+/**
+ * Sostituisce un esercizio in una seduta mantenendo la prescrizione (immutabile).
+ * Voci del blocco skill: vedi `prescrizioneSostituto` (fuori dalle liste della skill diventano voci normali).
+ */
 export function sostituisciEsercizio(piano: Piano, indiceSeduta: number, vecchioId: string, nuovoId: string): Piano {
   const seduta = piano.sedute[indiceSeduta]
   if (!seduta || seduta.esercizi.some((p) => p.esercizioId === nuovoId)) return piano // niente doppioni nella stessa seduta
+  const nuovo = perId.get(nuovoId)
+  const cambia = (p: Piano['sedute'][number]['esercizi'][number]) =>
+    p.skill && nuovo && piano.profilo ? prescrizioneSostituto(p, nuovo, piano.profilo) : { ...p, esercizioId: nuovoId }
   return {
     ...piano,
     sedute: piano.sedute.map((s, i) =>
-      i !== indiceSeduta ? s : { ...s, esercizi: s.esercizi.map((p) => (p.esercizioId === vecchioId ? { ...p, esercizioId: nuovoId } : p)) }),
+      i !== indiceSeduta ? s : { ...s, esercizi: s.esercizi.map((p) => (p.esercizioId === vecchioId ? cambia(p) : p)) }),
   }
 }
 
