@@ -59,7 +59,7 @@ describe('App', () => {
     const nav = await screen.findByRole('navigation', { name: 'Navigazione principale' })
     expect(nav.querySelectorAll('a')).toHaveLength(5)
     expect(screen.getByRole('link', { name: 'Esercizi' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByLabelText('Cerca esercizio')).toBeInTheDocument()
+    expect(await screen.findByLabelText('Cerca esercizio')).toBeInTheDocument() // pagina caricata in lazy
   })
 
   describe('finestra desktop (≥1024px)', () => {

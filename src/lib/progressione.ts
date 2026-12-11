@@ -20,10 +20,13 @@ export function posizione(piano: Piano, seduteCompletate: number): { settimana: 
  */
 export function prescrizioneSettimana(pr: Prescrizione, settimana: number): Prescrizione {
   if (settimana === 5) {
-    const nota = 'Settimana di scarico: metà delle serie, carico più leggero, lontano dal cedimento.'
+    const nota = pr.ruolo === 'skill'
+      ? 'Settimana di scarico: metà delle serie, tenute più corte e pulite; questa settimana niente proposta di avanzamento.'
+      : 'Settimana di scarico: metà delle serie, carico più leggero, lontano dal cedimento.'
     return { ...pr, serie: Math.max(1, Math.round(pr.serie / 2)), rir: pr.rir + 2, nota: pr.nota ? `${pr.nota} ${nota}` : nota }
   }
-  if (settimana === 4) return { ...pr, rir: Math.max(1, pr.rir - 1) }
+  // il passo della skill resta a qualità costante: niente spinta verso il cedimento in 4ª settimana
+  if (settimana === 4) return pr.ruolo === 'skill' ? { ...pr } : { ...pr, rir: Math.max(1, pr.rir - 1) }
   return { ...pr }
 }
 

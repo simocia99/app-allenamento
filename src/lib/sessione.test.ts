@@ -101,3 +101,28 @@ describe('riconciliaRighe', () => {
     expect(riconciliaRighe<R, P>(righe, [pr('a')], crea)).toBe(righe)
   })
 })
+
+describe('sostituisciEsercizio: voci del blocco skill', () => {
+  const profilo = { sesso: 'M', eta: 30, altezzaCm: 178, pesoKg: 78, obiettivo: 'massa', esperienza: 'intermedio', giorni: 4, durataMin: 60, dotazione: ['corpo_libero', 'sbarra', 'anelli'], infortuni: [], attivita: 'moderato' }
+  const passo = { esercizioId: 'cali_tuck_front_lever', serie: 4, ripMin: 10, ripMax: 15, rir: 2, recuperoSec: 150, nota: 'Tenuta: i valori sono secondi.', skill: 'front_lever', ruolo: 'skill' }
+  const piano = { id: 'p', profilo, sedute: [{ nome: 'A', focus: [], esercizi: [passo] }] } as unknown as Piano
+  const dopo = (nuovo: string) => sostituisciEsercizio(piano, 0, 'cali_tuck_front_lever', nuovo).sedute[0].esercizi[0]
+  it('sostituto nelle liste della skill e dello stesso tipo: tiene skill, ruolo e nota', () => {
+    expect(dopo('cali_advanced_tuck_front_lever')).toEqual({ ...passo, esercizioId: 'cali_advanced_tuck_front_lever' })
+  })
+  it('sostituto fuori dalle liste: via skill, ruolo e nota, ripetizioni normali', () => {
+    const n = dopo('Barbell_Squat')
+    expect(n.esercizioId).toBe('Barbell_Squat')
+    expect(n.skill).toBeUndefined()
+    expect(n.ruolo).toBeUndefined()
+    expect(n.nota ?? '').not.toMatch(/secondi/)
+    expect(n.serie).toBe(4)
+    expect([n.ripMin, n.ripMax]).not.toEqual([10, 15])
+  })
+  it('sostituto nelle liste ma dinamico al posto di una tenuta: i secondi non diventano ripetizioni', () => {
+    const n = dopo('Pullups')
+    expect(n.skill).toBeUndefined()
+    expect(n.nota ?? '').not.toMatch(/secondi/)
+    expect([n.ripMin, n.ripMax]).not.toEqual([10, 15])
+  })
+})

@@ -73,3 +73,27 @@ Crei una volta sola un Comando Rapido su iPhone: alla fine di ogni allenamento r
 **Limiti:** se l'allenamento è stato avviato con Siri l'automazione può non partire: esegui il Comando a mano dalla app Comandi Rapidi. I valori su finestra di 2 ore possono differire dall'app Fitness (informativi, non medici). I dati restano solo sul telefono.
 
 **Se qualcosa non va:** esegui il Comando a mano dalla app Comandi Rapidi, poi tocca Importa nell'app. Con **Impostazioni → Prova importazione** controlli il formato.
+
+## 8. Calisthenics e skill
+
+L'app può costruire la scheda anche a corpo libero e insegnarti fino a 2 skill di calisthenics: planche, leva frontale, leva dorsale, verticale, L-sit fino al V-sit, muscle-up, bandiera e pistol squat.
+
+**Attrezzatura.** In **Profilo → Attrezzatura disponibile** indica cosa hai: **Sbarra per trazioni**, **Parallele**, **Paralleline**, **Anelli** oltre a **Corpo libero**. Con il corpo libero la scheda preferisce gli esercizi di calisthenics. Se non hai attrezzi, usa oggetti di casa (rematore sotto un tavolo robusto, rematore con un asciugamano chiuso nella porta, split squat con il piede su una sedia): li trovi nel catalogo con attrezzo "Altro". Una sedia o un tavolo devono essere stabili e non scivolare.
+
+**Scegliere le skill.** In **Profilo → Skill da imparare** spunta al massimo 2 skill. Alcune skill non si possono scegliere se manca l'attrezzo (es. leva frontale senza sbarra né anelli) o se hai indicato un infortunio nella zona che caricano.
+
+**Il test iniziale.** Quando scegli una skill l'app ti chiede l'ultimo passo della scala che riesci a fare: per le tenute basta tenerlo almeno 5 secondi, per i movimenti basta 1 ripetizione pulita. Se non riesci a fare nemmeno il primo passo scegli "Nessuno ancora": partirai dalle propedeutiche con un esercizio di forza specifico. Il test si può rifare quando vuoi, dal profilo o dalla pagina della skill; dopo un nuovo test **rigenera la scheda** perché il livello venga applicato.
+
+**Nella seduta.** Il blocco skill viene per primo, a mente fresca, in quest'ordine: attivazione (scapole, polsi, corpo cavo), il passo della scala, gli esercizi di forza propedeutici e infine il potenziamento. Il passo ha di solito 4 serie, 3 con due skill o quando la seduta è corta (conta il numero scritto nella scheda), con recuperi lunghi: chiudi ogni serie prima che la forma ceda. Per le tenute registra i secondi.
+
+**Quando si sale di passo.** L'app ti propone il passo successivo solo quando, per **due sedute di fila**, arrivi al massimo dell'obiettivo in **tutte** le serie del passo che la scheda ti prescrive (3 o 4). È una proposta: puoi accettarla o restare dove sei.
+
+**Quando si torna indietro.** Se per due sedute di fila resti sotto il minimo dell'obiettivo, l'app ti propone di tornare al passo precedente. Anche questo è facoltativo.
+
+**Settimana 5.** È la settimana di scarico: meno serie e nessuna proposta di cambio passo.
+
+**Frequenza.** Le skill a braccia tese (planche, leve, bandiera, L-sit) si allenano 2–3 volte a settimana. Se ti alleni 4 o più giorni, l'app non le mette mai in sedute consecutive; con 2 o 3 giorni lascia tu almeno un giorno di riposo tra una seduta e l'altra (la scheda te lo ricorda). I tendini si adattano più lentamente dei muscoli. La verticale invece migliora con pratica breve e frequente, quindi la trovi anche nelle altre sedute con poche serie corte.
+
+**Infortuni.** Se la skill, o il passo a cui sei arrivato, carica una zona che hai indicato nel profilo, la skill viene saltata. Un avviso nella scheda te lo dice, ti suggerisce le skill compatibili con quelle zone e adatte al tuo livello, e ti ricorda di riprenderla solo con il via libera del medico o del fisioterapista. Se invece la skill viene saltata per l'attrezzatura, l'avviso ti chiede di aggiungerla nel profilo o di rifare il test.
+
+**Dove trovare tutto.** In **Esercizi** tocca **Calisthenics**: vedi le 8 skill e tutti gli esercizi a corpo libero, con sbarra, parallele e anelli. La pagina di ogni skill mostra la scala dei passi con figura e obiettivo (es. "3–4 × 10–15 s" per una tenuta, "3–4 × 5–8" per un movimento; con una scheda attiva vedi le serie vere del tuo passo), le propedeutiche, il potenziamento e il tuo livello attuale. Anche dalla Home, nella sezione **Per gruppo muscolare**, la card **Calisthenics** porta allo stesso elenco. Le fonti sono in **Profilo → Impostazioni e offline → Fonti**.

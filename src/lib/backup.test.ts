@@ -167,3 +167,24 @@ describe('backup', () => {
     })
   })
 })
+
+describe('livelliSkill nel backup', () => {
+  it('round-trip', async () => {
+    await db.impostazioni.put({ chiave: 'livelliSkill', valore: { planche: 2, verticale: -1 } })
+    const r = await importaBackup(await esportaBackup(true))
+    expect(r.ok).toBe(true)
+    expect((await db.impostazioni.get('livelliSkill'))?.valore).toEqual({ planche: 2, verticale: -1 })
+  })
+  it.each([['stringa', 'x'], ['intero negativo', { planche: -2 }], ['non intero', { planche: 1.2 }], ['array', [1]], ['null', null]])('rifiuta valore malformato: %s', async (_n, valore) => {
+    const r = await importaBackup(await zipConDati({ ...base, impostazioni: [{ chiave: 'livelliSkill', valore }] }))
+    expect(r.ok).toBe(false)
+  })
+  it('importa il valore ripulito: id ignoti scartati, passi fuori scala portati all’ultimo', async () => {
+    const r = await importaBackup(await zipConDati({ ...base, impostazioni: [{ chiave: 'livelliSkill', valore: { planche: 99, zzz: 1, verticale: 0 } }] }))
+    expect(r.ok).toBe(true)
+    expect((await db.impostazioni.get('livelliSkill'))?.valore).toEqual({ planche: 4, verticale: 0 })
+  })
+  it('backup senza livelliSkill resta valido', async () => {
+    expect((await importaBackup(await zipConDati(base))).ok).toBe(true)
+  })
+})

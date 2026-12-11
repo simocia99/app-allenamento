@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { imgUrl } from '../lib/immagini'
 import { IconaPausa, IconaPlay } from './Icone'
+import Manichino, { LegendaMuscoli, type MuscoliManichino } from './Manichino'
+import { POSE } from '../data/pose'
 
 function preferisceMenoMovimento(): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -10,10 +12,44 @@ function preferisceMenoMovimento(): boolean {
 interface Props {
   immagini: string[]
   nome?: string
+  /** Figura disegnata (src/data/pose.ts) da usare quando non ci sono foto. */
+  posa?: string
+  muscoli?: MuscoliManichino
 }
 
 /** Alterna i due fotogrammi (posizione iniziale / finale) con dissolvenza ogni 1,2 s. */
-export default function AnimazioneEsercizio({ immagini, nome = 'esercizio' }: Props) {
+export default function AnimazioneEsercizio({ immagini, nome = 'esercizio', posa, muscoli }: Props) {
+  if (immagini.length === 0 && posa && POSE[posa]) return <FiguraEsercizio posa={posa} nome={nome} muscoli={muscoli} />
+  return <Foto immagini={immagini} nome={nome} />
+}
+
+/**
+ * Esercizi senza foto (calisthenics): manichino animato. Con prefers-reduced-motion i fotogrammi
+ * del movimento (primo e ultimo) stanno affiancati, come per le foto.
+ */
+function FiguraEsercizio({ posa, nome, muscoli }: { posa: string; nome: string; muscoli?: MuscoliManichino }) {
+  const [ridotto] = useState(preferisceMenoMovimento)
+  const n = POSE[posa].fotogrammi.length
+  const box = 'relative aspect-[3/2] w-full overflow-hidden rounded-[28px] bg-gradient-to-b from-white/95 to-acciaio-200/80 shadow-vetro'
+  if (ridotto && n > 1) {
+    return (
+      <div>
+        <div className="grid grid-cols-2 gap-2">
+          <div className={box}><Manichino posa={posa} fotogramma={0} titolo={`${nome}: posizione iniziale`} muscoli={muscoli} legenda={false} className="h-full w-full" /></div>
+          <div className={box}><Manichino posa={posa} fotogramma={n - 1} titolo={`${nome}: posizione finale`} muscoli={muscoli} legenda={false} className="h-full w-full" /></div>
+        </div>
+        {muscoli && <LegendaMuscoli className="mt-2 px-1" />}
+      </div>
+    )
+  }
+  return (
+    <div className={box}>
+      <Manichino posa={posa} animato titolo={`${nome}: figura${n > 1 ? ' animata' : ''} con i muscoli che lavorano`} muscoli={muscoli} className="h-full w-full" />
+    </div>
+  )
+}
+
+function Foto({ immagini, nome }: { immagini: string[]; nome: string }) {
   const fotogrammi = immagini.slice(0, 2)
   const [ridotto] = useState(preferisceMenoMovimento)
   const [attivo, setAttivo] = useState(0)
@@ -63,9 +99,9 @@ export default function AnimazioneEsercizio({ immagini, nome = 'esercizio' }: Pr
       ))}
       <div className="velo-acciaio bg-[#4f6b88]/20" aria-hidden="true" />
       <button type="button" onClick={() => setInPlay((v) => !v)} aria-pressed={!inPlay}
-        aria-label={inPlay ? 'Metti in pausa l’animazione' : 'Riproduci l’animazione'}
+        aria-label="Pausa animazione"
         className="vetro-forte absolute bottom-3 right-3 flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium text-slate-900">
-        {inPlay ? <><IconaPausa size={16} />Pausa</> : <><IconaPlay size={16} />Riproduci</>}
+        {inPlay ? <IconaPausa size={16} /> : <IconaPlay size={16} />}Pausa
       </button>
     </div>
   )
