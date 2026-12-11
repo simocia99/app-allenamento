@@ -32,7 +32,7 @@ describe('Skill – pagina', () => {
   it('id sconosciuto: "Skill non trovata" con link al catalogo calisthenics', () => {
     monta('boh')
     expect(screen.getByRole('heading', { level: 1, name: /Skill non trovata/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Vai alle skill' })).toHaveAttribute('href', '/esercizi?cali=1')
+    expect(screen.getByRole('link', { name: 'Vai al catalogo' })).toHaveAttribute('href', '/esercizi?cali=1')
   })
 
   it('mostra descrizione, attrezzi e la scala dei passi con obiettivi e link agli esercizi', async () => {

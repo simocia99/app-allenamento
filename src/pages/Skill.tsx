@@ -28,7 +28,7 @@ export function obiettivoPasso(skill: SkillT, p: PassoSkill): string {
 
 /** "Basta il pavimento" oppure i gruppi di attrezzi alternativi: "Sbarra o anelli". */
 function testoAttrezzi(s: SkillT): string {
-  if (s.attrezzi.length === 0) return 'Basta il pavimento (e un muro)'
+  if (s.attrezzi.length === 0) return 'Nessun attrezzo: basta il pavimento'
   const t = s.attrezzi.map((g) => g.map((a) => NOME_ATTREZZO[a].toLowerCase()).join(' e ')).join(' o ')
   return t.charAt(0).toUpperCase() + t.slice(1)
 }
@@ -60,13 +60,13 @@ function RigaEsercizio({ id, titolo, dettaglio, attuale = false }: { id: string;
       className={`relative flex min-h-[76px] items-center gap-3 rounded-[24px] p-2 pr-4 transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-notte-700 ${attuale ? 'border border-acciaio-400 bg-acciaio-100/90' : 'vetro hover:bg-white/80'}`}>
       <Figura e={e} />
       <span className="min-w-0 flex-1">
+        {attuale && <span className="mb-1 inline-block rounded-full bg-notte-800 px-2.5 py-0.5 text-xs font-medium text-white">Sei qui</span>}
         <Link to={`/esercizio/${encodeURIComponent(id)}`}
           className="block font-medium leading-snug text-slate-900 outline-none after:absolute after:inset-0 after:rounded-[24px] after:content-['']">
           {titolo}
         </Link>
         {dettaglio && <span className="mt-0.5 block text-sm text-slate-600">{dettaglio}</span>}
       </span>
-      {attuale && <span className="shrink-0 rounded-full bg-notte-800 px-2.5 py-1 text-xs font-medium text-white">Sei qui</span>}
       <span aria-hidden="true" className="text-slate-500"><IconaAvanti size={18} /></span>
     </li>
   )
@@ -105,7 +105,7 @@ export default function Skill() {
         {indietro}
         <h1 className="titolo-pagina mt-5">Skill <b>non trovata</b></h1>
         <p className="mt-3 testo-2">Questa skill non esiste nell’app. Forse il link è vecchio o incompleto.</p>
-        <Link to="/esercizi?cali=1" className="btn-primario mt-5">Vai alle skill</Link>
+        <Link to="/esercizi?cali=1" className="btn-primario mt-5">Vai al catalogo</Link>
       </section>
     )
   }
@@ -186,7 +186,7 @@ export default function Skill() {
               {skill.passi.map((p, i) => (
                 <RigaEsercizio key={p.esercizioId} id={p.esercizioId} attuale={passo === i}
                   titolo={<>{i + 1}. {nomeEsercizio(p.esercizioId)}</>}
-                  dettaglio={<>Obiettivo: {obiettivoPasso(skill, p)}</>} />
+                  dettaglio={<>Obiettivo: <span className="whitespace-nowrap">{obiettivoPasso(skill, p)}</span></>} />
               ))}
             </ol>
           </Card>
