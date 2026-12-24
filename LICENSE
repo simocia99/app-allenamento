@@ -1,0 +1,10 @@
+Copyright © 2026 Simone Ciacchi. Tutti i diritti riservati.
+
+L'app di allenamento, con il suo codice, i testi e la grafica, è stata creata da
+Simone Ciacchi ed è di sua proprietà esclusiva. Nessuna parte può essere copiata,
+modificata, distribuita o usata senza il suo permesso scritto.
+
+Fanno eccezione i materiali di terzi, che restano dei rispettivi autori e seguono le
+loro licenze:
+- fonti, esercizi e immagini elencati nella pagina "Fonti" dell'app (src/pages/Fonti.tsx);
+- librerie open source elencate in package.json.

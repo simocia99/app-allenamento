@@ -1,6 +1,8 @@
 {
   "name": "app-allenamento",
   "private": true,
+  "author": "Simone Ciacchi",
+  "license": "UNLICENSED",
   "version": "0.0.0",
   "type": "module",
   "scripts": {
